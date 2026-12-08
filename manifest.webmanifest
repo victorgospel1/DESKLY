@@ -1,0 +1,29 @@
+{
+  "id": "/app/dashboard.html",
+  "name": "Deckly: your work, your money",
+  "short_name": "Deckly",
+  "description": "Record sales, see your real profit, chase who owes you, and run your tasks, invoices and files in one app.",
+  "start_url": "/app/dashboard.html?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#F7F6F1",
+  "theme_color": "#F7F6F1",
+  "lang": "en-NG",
+  "dir": "ltr",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Record a sale", "short_name": "Sale", "url": "/app/dashboard.html?do=sale", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Who owes me", "short_name": "Owed", "url": "/app/customers.html?source=shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My tasks", "short_name": "Tasks", "url": "/app/m.html?k=tasks&source=shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ask Tally AI", "short_name": "Tally AI", "url": "/app/ai.html?source=shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

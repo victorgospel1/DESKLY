@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Links · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' aria-hidden='true'%3E%3Crect x='2.5' y='7.5' width='20' height='21' rx='6' fill='%23DDFF4A' transform='rotate(-12 12.5 18)'/%3E%3Crect x='9' y='3' width='20.5' height='22' rx='6.2' fill='%233D2EFF' transform='rotate(8 19.25 14)'/%3E%3Cg transform='rotate(8 19.25 14)' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M17 8.3v9.6c0 1.9 1.1 2.9 2.9 2.9h1.3'/%3E%3Cpath d='M13.6 12.4h7.2'/%3E%3C/g%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/app.css?v=9.037105">
+<link rel="stylesheet" href="css/motion.css?v=9.037105">
+<link rel="stylesheet" href="css/site.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="js/config.js?v=9.037105"></script>
+<script src="js/core.js?v=9.037105"></script>
+<script src="js/motion.js?v=9.037105"></script>
+
+</head>
+<body class="min-h-screen">
+<main id="page" class="max-w-md mx-auto px-5 py-14"><div class="bz-skel h-24 w-24 rounded-3xl mx-auto"></div></main>
+<script>
+(async () => {
+  const slug = BZ.param("u") || "";
+  const p = await BZ.api.q("links:publicGet", { slug }, { auth: false }).catch(() => null);
+  const main = document.getElementById("page");
+  if (!p) { main.innerHTML = `<h1 class="text-2xl font-extrabold text-center">Page not found</h1><p class="text-center mt-3"><a href="index.html" class="text-blue font-bold">Go to tallyo</a></p>`; return; }
+  document.title = p.name;
+  const groups = {}; p.links.forEach((l) => (groups[l.category || ""] ??= []).push(l));
+  main.innerHTML = `<div class="rounded-[28px] p-7 text-center text-white" style="background:${BZ.esc(p.bannerColor)}">
+      ${p.logoUrl ? `<img src="${BZ.esc(p.logoUrl)}" alt="" class="w-24 h-24 mx-auto rounded-full object-cover bg-white ring-4 ring-white/30 shadow-xl">` : `<div class="w-24 h-24 mx-auto rounded-full bg-white/20 ring-4 ring-white/25 grid place-items-center text-3xl font-extrabold">${BZ.esc(p.name[0] || "?")}</div>`}
+      <h1 class="text-2xl font-extrabold mt-4">${BZ.esc(p.name)}</h1>${p.phone ? `<a href="https://wa.me/${p.phone.replace(/[^\d]/g, "").replace(/^0/, "234")}" class="inline-flex items-center gap-2 mt-4 bz-btn !bg-white !text-ink"><i class="fa-brands fa-whatsapp"></i>Chat on WhatsApp</a>` : ""}</div>
+    ${Object.entries(groups).map(([g, ls]) => `${g ? `<div class="bz-kicker mt-8 mb-2 px-1">${BZ.esc(g)}</div>` : '<div class="mt-6"></div>'}<div class="space-y-2.5">${ls.map((l) => `<a href="${BZ.esc(l.url)}" data-id="${l.id}" target="_blank" rel="noopener" class="flex items-center gap-3 bz-panel !rounded-2xl px-4 py-3.5 bz-hover"><img src="https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(l.url)}" alt="" class="w-6 h-6 rounded"><span class="font-bold flex-1">${BZ.esc(l.title)}</span><i class="fa-solid fa-arrow-up-right-from-square text-muted text-sm"></i></a>`).join("")}</div>`).join("")}
+    <p class="text-center text-xs text-muted mt-12">Made with <a href="index.html" class="font-bold text-ink">tallyo</a></p>`;
+  main.querySelectorAll("[data-id]").forEach((a) => a.addEventListener("click", () => BZ.api.m("links:click", { id: a.dataset.id }, { auth: false }).catch(() => {})));
+})();
+</script></body></html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Customers · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-users"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Customers</h2><p class="text-muted">Saved once, used for sales, orders and credit tracking.</p></div></div>
+  <button id="add" class="bz-btn bz-btn-primary"><i class="fa-solid fa-plus"></i>Add customer</button>
+</div>
+<input id="search" class="bz-input mt-6 sm:!w-72" placeholder="Search customers" aria-label="Search customers">
+<div id="tbl" class="mt-5"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "customers", title: "Customers" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+let rows = [];
+const PL = (window.Mods && Mods.prof(me.profession)?.people) || "Customers", ONE = PL === "Customers" ? "customer" : PL === "Patients" ? "patient" : PL === "Buyers" ? "buyer" : PL === "Brands" ? "brand" : "client";
+document.querySelector("main h2").textContent = PL; (document.querySelector("header h1") || {}).textContent = PL; document.title = PL + " · tallyo";
+document.getElementById("add").innerHTML = `<i class="fa-solid fa-plus"></i>Add ${ONE}`; document.getElementById("search").placeholder = "Search " + PL.toLowerCase();
+function form(c = {}) {
+  const m = modal(`<form class="p-6 space-y-4"><h3 class="font-display font-bold text-xl pr-10">${c._id ? "Edit " + ONE : "Add " + ONE}</h3>
+    <div><label class="bz-label" for="n">Name</label><input id="n" name="name" class="bz-input" value="${esc(c.name || "")}" required></div>
+    <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="p">Phone</label><input id="p" name="phone" type="tel" class="bz-input" value="${esc(c.phone || "")}"></div>
+    <div><label class="bz-label" for="e">Email</label><input id="e" name="email" type="email" class="bz-input" value="${esc(c.email || "")}"></div></div>
+    <div><label class="bz-label" for="a">Address</label><input id="a" name="address" class="bz-input" value="${esc(c.address || "")}"></div>
+    <div class="flex justify-end gap-2"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Saving…">Save customer</button></div></form>`);
+  m.el.querySelector("form").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector(".bz-btn-primary"), async () => {
+    const d = formData(e.target); await api.m("customers:save", { id: c._id, name: d.name, phone: d.phone || undefined, email: d.email || undefined, address: d.address || undefined });
+    m.close(); toast("Customer saved"); load(); }); };
+}
+document.getElementById("add").onclick = () => form();
+document.getElementById("search").oninput = render;
+const HUES = ["#0E0E10", "#3A3D46", "#3D2EFF", "#55585F"];
+const hue = (n) => HUES[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
+const ini = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join("");
+const wa = (p) => "https://wa.me/" + p.replace(/[^\d]/g, "").replace(/^0/, "234");
+let owed = {};
+function render() {
+  const q = document.getElementById("search").value.toLowerCase(); const el = document.getElementById("tbl");
+  if (!rows.length) { el.innerHTML = `<div class="bz-card">${empty("fa-users", "No " + PL.toLowerCase() + " yet", "Save the people you work with so you can pick them quickly for sales, invoices and bookings.", `<button class="bz-btn bz-btn-primary" onclick="document.getElementById('add').click()">Add ${ONE}</button>`)}</div>`; return; }
+  const list = rows.filter((c) => !q || [c.name, c.phone, c.email, c.address].join(" ").toLowerCase().includes(q));
+  el.innerHTML = list.length ? `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">${list.map((c) => { const o = owed[c.name.toLowerCase()];
+    return `<article class="bz-rcard" style="--acc:${hue(c.name)}" data-c="${c._id}">
+      <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full grid place-items-center font-extrabold text-white" style="background:${hue(c.name)}">${esc(ini(c.name))}</span>
+        <div class="min-w-0 flex-1"><div class="font-extrabold text-[15.5px] truncate">${esc(c.name)}</div><div class="text-xs text-muted truncate">${esc(c.address || (c.email ? c.email : c.phone || "No contact details yet"))}</div></div>
+        ${o ? `<span class="bz-chip bz-chip-yellow shrink-0" title="Owes you">Owes ${moneyShort(o)}</span>` : ""}</div>
+      <div class="space-y-1.5 text-[13px]">${c.phone ? `<div class="flex items-center gap-2.5"><i class="fa-solid fa-phone w-4 text-center text-muted text-xs"></i><a href="tel:${esc(c.phone)}" class="font-semibold hover:text-blue">${esc(c.phone)}</a></div>` : ""}${c.email ? `<div class="flex items-center gap-2.5"><i class="fa-solid fa-envelope w-4 text-center text-muted text-xs"></i><a href="mailto:${esc(c.email)}" class="font-semibold hover:text-blue truncate">${esc(c.email)}</a></div>` : ""}</div>
+      <div class="flex items-center gap-1.5 mt-auto pt-3 border-t border-[#F0F0EB]">
+        <button class="bz-btn bz-btn-sm bz-btn-dark" data-sale="${c._id}"><i class="fa-solid fa-plus"></i>Record sale</button><span class="flex-1"></span>
+        ${c.phone ? `<a class="bz-icbtn" href="${wa(c.phone)}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>` : ""}
+        <button class="bz-icbtn" data-edit="${c._id}" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></button>
+        <button class="bz-icbtn hover:!text-danger" data-del="${c._id}" title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></div></article>`; }).join("")}</div>` : `<div class="bz-card p-6 text-muted">Nobody matches “${esc(q)}”.</div>`;
+}
+document.getElementById("tbl").onclick = async (e) => {
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]"), sale = e.target.closest("[data-sale]");
+  if (sale) { const c = rows.find((r) => r._id === sale.dataset.sale); return Slat.entryForm({ type: "sale", prefill: { party: c.name }, onSaved: load }); }
+  if (ed) form(rows.find((r) => r._id === ed.dataset.edit));
+  if (del && await BZ.confirm(`Delete ${ONE}? Their past entries stay.`)) { await api.m("customers:remove", { id: del.dataset.del }); toast("Deleted"); load(); }
+};
+async function load() { const now = Date.now(); const [c, S] = await Promise.all([api.q("customers:list"), api.q("ledger:summary", { from: now - 365 * 864e5, to: now }).catch(() => null)]);
+  rows = c; owed = {}; (S?.owedToYou || []).forEach((o) => (owed[o.name.toLowerCase()] = o.amount)); render(); }
+load();
+
+})();
+</script>
+</body></html>

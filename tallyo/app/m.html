@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Section · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+<div id="mod"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "m", title: "Section" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const k = param("k"); await Mods.page(k, document.getElementById("mod"));
+
+})();
+</script>
+</body></html>

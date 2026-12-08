@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Products & services · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-box"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Products</h2><p class="text-muted">Add your cost price to see profit per product in analytics.</p></div></div>
+  <button id="add" class="bz-btn bz-btn-primary"><i class="fa-solid fa-plus"></i>Add product</button>
+</div>
+<div class="flex flex-wrap gap-3 mt-6" id="pstats"></div><div class="pr2-card"><div class="pr2-bar"><div class="pr2-pills" id="pflt"><button data-f="all" class="on">All</button><button data-f="low">Low stock</button><button data-f="out">Out of stock</button></div><label class="pr2-srch"><i class="fa-solid fa-magnifying-glass"></i><input id="psearch" placeholder="Search products" aria-label="Search products"></label></div><div id="tbl"></div></div><style>.pa svg,.pa img{display:block;width:100%;height:100%;border-radius:16px;object-fit:cover}</style>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "products", title: "Products & services" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+let rows = [], flt = new URLSearchParams(location.search).get("low") === "1" ? "low" : "all";
+const isLow = (p) => typeof p.stock === "number" && p.stock <= (typeof p.lowAt === "number" ? p.lowAt : 0);
+function form(p = {}) {
+  const m = modal(`<form class="p-6 space-y-4"><h3 class="font-display font-bold text-xl">${p._id ? "Edit product" : "Add product or service"}</h3>
+    <div><label class="bz-label" for="n">Name</label><input id="n" name="name" class="bz-input" value="${esc(p.name || "")}" required></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="bz-label" for="pr">Selling price (₦)</label><input id="pr" name="price" type="number" min="0" step="any" class="bz-input" value="${p.price ?? ""}" required></div>
+    <div><label class="bz-label" for="c">Cost price (₦)</label><input id="c" name="cost" type="number" min="0" step="any" class="bz-input" value="${p.cost ?? ""}"><p class="bz-help">Optional, for profit</p></div></div>
+    <div><label class="bz-label" for="u">Unit</label><input id="u" name="unit" class="bz-input" placeholder="e.g. piece, yard, carton, hour" value="${esc(p.unit || "")}"></div>
+    <div class="rounded-2xl bg-paper p-4 space-y-3"><label class="flex items-center gap-2.5 font-bold text-[14.5px] cursor-pointer"><input type="checkbox" id="trk" ${typeof p.stock === "number" ? "checked" : ""} style="width:18px;height:18px;accent-color:#E4572E">Track stock for this item</label>
+      <div id="stkf" class="grid grid-cols-2 gap-3" ${typeof p.stock === "number" ? "" : "hidden"}><div><label class="bz-label" for="st">In stock now</label><input id="st" name="stock" type="number" min="0" step="any" class="bz-input" value="${p.stock ?? ""}" placeholder="e.g. 40"></div>
+      <div><label class="bz-label" for="lo">Warn me at</label><input id="lo" name="lowAt" type="number" min="0" step="any" class="bz-input" value="${p.lowAt ?? ""}" placeholder="e.g. 5"></div>
+      <p class="bz-help col-span-2" style="margin:0">Sales take items out of stock and purchases put them back. You get a notification when it runs low.</p></div></div>
+    <div class="flex justify-end gap-2"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Saving…">Save product</button></div></form>`);
+  const trk = m.el.querySelector("#trk"); trk.onchange = () => { m.el.querySelector("#stkf").hidden = !trk.checked; if (trk.checked) m.el.querySelector("#st").focus(); };
+  m.el.querySelector("form").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector(".bz-btn-primary"), async () => {
+    const d = formData(e.target), on = trk.checked;
+    if (on && d.stock === "") throw new Error("How many do you have in stock now?");
+    await api.m("products:save", { id: p._id, name: d.name, price: Number(d.price), cost: d.cost ? Number(d.cost) : undefined, unit: d.unit || undefined,
+      stock: on ? Number(d.stock) : (typeof p.stock === "number" ? null : undefined), lowAt: on && d.lowAt !== "" ? Number(d.lowAt) : (on || typeof p.lowAt === "number" ? null : undefined) });
+    m.close(); toast("Product saved"); load(); }); };
+}
+document.getElementById("add").onclick = () => form();
+document.getElementById("psearch").oninput = () => render();
+document.getElementById("pflt").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; flt = b.dataset.f; render(); };
+function render() {
+  document.querySelectorAll("#pflt button").forEach((b) => b.classList.toggle("on", b.dataset.f === flt));
+  const el = document.getElementById("tbl"), q = document.getElementById("psearch").value.toLowerCase();
+  if (!rows.length) { document.getElementById("pstats").innerHTML = ""; el.innerHTML = `<div class="bz-card">${empty("fa-box", "No products yet", "Save what you sell so prices fill in automatically on sales, orders and invoices.", `<button class="bz-btn bz-btn-primary" onclick="document.getElementById('add').click()">Add product</button>`)}</div>`; return; }
+  const withCost = rows.filter((p) => p.cost && p.price), avg = withCost.length ? Math.round(withCost.reduce((s, p) => s + (p.price - p.cost) / p.price, 0) / withCost.length * 100) : null;
+  const lowN = rows.filter(isLow).length;
+  const tracked = rows.filter((p) => typeof p.stock === "number"), ps = document.getElementById("pstats"), K = window.TLKpi;
+  if (K) { ps.className = "mt-6"; ps.innerHTML = K.bar([
+    { label: "Products", value: String(rows.length), money: false, chip: tracked.length ? `${tracked.length} tracked` : "", tone: "g", sub: "Saved with prices" },
+    { label: "Average margin", value: avg === null ? "—" : avg + "%", money: false, chip: avg === null ? "" : avg >= 30 ? "Healthy" : "Low", tone: avg !== null && avg >= 30 ? "" : "g", sub: avg === null ? "Add cost prices to see this" : "Profit on each sale" },
+    { label: "Highest price", value: Math.max(...rows.map((p) => p.price)), sub: (rows.slice().sort((a, b) => b.price - a.price)[0] || {}).name || "" },
+    { label: "Low on stock", value: String(lowN), money: false, chip: flt === "low" ? "Showing" : lowN ? "Restock" : "", tone: lowN ? "" : "g", sub: tracked.length ? (lowN ? "Tap to see them" : "Nothing running low") : "Turn on stock for a product" }]);
+    const cells = ps.querySelectorAll(".kb-cell"); if (cells[3] && tracked.length) { cells[3].id = "lowbtn"; cells[3].style.cursor = "pointer"; cells[3].setAttribute("role", "button"); cells[3].tabIndex = 0; } }
+  const lb = document.getElementById("lowbtn"); if (lb) lb.onclick = () => { flt = flt === "low" ? "all" : "low"; render(); };
+  const list = rows.filter((p) => (!q || p.name.toLowerCase().includes(q)) && (flt === "all" || (flt === "low" ? isLow(p) : typeof p.stock === "number" && p.stock <= 0)));
+  if (!list.length) { el.innerHTML = `<div class="pr2-none">No products match.</div>`; return; }
+  el.innerHTML = `<div class="pr2-r pr2-h"><span>Product</span><span class="c-s">Stock</span><span class="c-c">Cost</span><span>Price</span><span class="c-m">Margin</span><span></span></div>` + list.map((p) => { const mg = p.cost && p.price ? Math.round(((p.price - p.cost) / p.price) * 100) : null;
+    const stk = typeof p.stock !== "number" ? `<span class="pr2-st n">Not tracked</span>` : p.stock <= 0 ? `<span class="pr2-st x">Out of stock</span>` : isLow(p) ? `<span class="pr2-st u">${p.stock} left</span>` : `<span class="pr2-st p">${p.stock} in stock</span>`;
+    return `<div class="pr2-r pr2-row"><div class="who"><span class="pr2-pic lg" aria-hidden="true"></span><div><b>${esc(p.name)}</b><small>${p.unit ? "per " + esc(p.unit) : "Product / service"}</small></div></div>
+      <span class="c-s">${stk}</span><span class="c-c">${p.cost ? money(p.cost) : "-"}</span><span class="pr2-pc">${money(p.price)}</span>
+      <span class="c-m">${mg !== null ? `<span class="pr2-mg"><i style="width:${Math.max(4, Math.min(100, mg))}%" class="${mg >= 30 ? "g" : mg >= 10 ? "o" : "r"}"></i></span><em>${mg}%</em>` : `<small class="pr2-na">Add cost</small>`}</span>
+      <span class="pr2-act"><button class="pr2-sell" data-sell="${p._id}"><i class="fa-solid fa-plus"></i>Sell</button><button class="bz-icbtn" data-edit="${p._id}" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></button><button class="bz-icbtn" data-del="${p._id}" title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></span></div>`; }).join("");
+}
+document.getElementById("tbl").onclick = async (e) => {
+  const pk = e.target.closest("[data-pick]"); if (pk && window.TLArt) { const p = rows.find((r) => r._id === pk.dataset.pick); return TLArt.choose({ product: p, onDone: load }); }
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if (ed) form(rows.find((r) => r._id === ed.dataset.edit));
+  const sell = e.target.closest("[data-sell]"); if (sell) { const p = rows.find((r) => r._id === sell.dataset.sell); return Slat.entryForm({ type: "sale", prefill: { item: p.name, amount: p.price, qty: 1 }, onSaved: () => toast("Sale recorded") }); }
+  if (del) { const p = rows.find((r) => r._id === del.dataset.del); const tid = await api.m("products:remove", { id: p._id }); load();
+    toast(`Moved “${p.name}” to the recycle bin`, "ok", { icon: "fa-trash", action: { label: "Undo", run: async () => { await api.m("trash:restore", { id: tid }); toast("Brought back"); load(); } } }); }
+};
+async function load() { rows = await api.q("products:list"); render(); }
+load();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/art2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

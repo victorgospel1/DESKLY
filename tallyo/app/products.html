@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Products & services · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-box"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Products</h2><p class="text-muted">Add your cost price to see profit per product in analytics.</p></div></div>
+  <button id="add" class="bz-btn bz-btn-primary"><i class="fa-solid fa-plus"></i>Add product</button>
+</div>
+<div class="flex flex-wrap gap-3 mt-6" id="pstats"></div><input id="psearch" class="bz-input mt-4 sm:!w-72" placeholder="Search products" aria-label="Search products"><div id="tbl" class="mt-4"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "products", title: "Products & services" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+let rows = [];
+function form(p = {}) {
+  const m = modal(`<form class="p-6 space-y-4"><h3 class="font-display font-bold text-xl">${p._id ? "Edit product" : "Add product or service"}</h3>
+    <div><label class="bz-label" for="n">Name</label><input id="n" name="name" class="bz-input" value="${esc(p.name || "")}" required></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="bz-label" for="pr">Selling price (₦)</label><input id="pr" name="price" type="number" min="0" step="any" class="bz-input" value="${p.price ?? ""}" required></div>
+    <div><label class="bz-label" for="c">Cost price (₦)</label><input id="c" name="cost" type="number" min="0" step="any" class="bz-input" value="${p.cost ?? ""}"><p class="bz-help">Optional, for profit</p></div></div>
+    <div><label class="bz-label" for="u">Unit</label><input id="u" name="unit" class="bz-input" placeholder="e.g. piece, yard, carton, hour" value="${esc(p.unit || "")}"></div>
+    <div class="flex justify-end gap-2"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Saving…">Save product</button></div></form>`);
+  m.el.querySelector("form").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector(".bz-btn-primary"), async () => {
+    const d = formData(e.target); await api.m("products:save", { id: p._id, name: d.name, price: Number(d.price), cost: d.cost ? Number(d.cost) : undefined, unit: d.unit || undefined });
+    m.close(); toast("Product saved"); load(); }); };
+}
+document.getElementById("add").onclick = () => form();
+document.getElementById("psearch").oninput = () => render();
+function render() {
+  const el = document.getElementById("tbl"), q = document.getElementById("psearch").value.toLowerCase();
+  if (!rows.length) { document.getElementById("pstats").innerHTML = ""; el.innerHTML = `<div class="bz-card">${empty("fa-box", "No products yet", "Save what you sell so prices fill in automatically on sales, orders and invoices.", `<button class="bz-btn bz-btn-primary" onclick="document.getElementById('add').click()">Add product</button>`)}</div>`; return; }
+  const withCost = rows.filter((p) => p.cost && p.price), avg = withCost.length ? Math.round(withCost.reduce((s, p) => s + (p.price - p.cost) / p.price, 0) / withCost.length * 100) : null;
+  document.getElementById("pstats").innerHTML = [["Products", rows.length], ["Average margin", avg === null ? "—" : avg + "%"], ["Highest price", money(Math.max(...rows.map((p) => p.price)))]].map(([l, v]) => `<div class="bz-kpi !py-3 min-w-[150px]"><div class="bz-label-xs">${l}</div><div class="bz-figure text-xl mt-1">${v}</div></div>`).join("");
+  const list = rows.filter((p) => !q || p.name.toLowerCase().includes(q));
+  el.innerHTML = `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">${list.map((p) => { const mg = p.cost && p.price ? Math.round(((p.price - p.cost) / p.price) * 100) : null;
+    return `<article class="bz-rcard" style="--acc:${mg === null ? "#D6D6CF" : mg >= 30 ? "#3D2EFF" : mg >= 10 ? "#DDFF4A" : "#E5484D"}">
+      <div class="flex items-start gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-paper grid place-items-center text-lg"><i class="fa-solid fa-tag"></i></span>
+        <div class="min-w-0 flex-1"><div class="font-extrabold text-[15.5px] leading-snug">${esc(p.name)}</div><div class="text-xs text-muted">${p.unit ? "per " + esc(p.unit) : "Product / service"}</div></div>
+        <div class="text-right"><div class="bz-figure text-lg">${money(p.price)}</div>${p.cost ? `<div class="text-[11px] text-muted font-semibold">cost ${moneyShort(p.cost)}</div>` : ""}</div></div>
+      ${mg !== null ? `<div><div class="flex justify-between text-[11px] font-bold text-muted"><span>Profit per sale ${moneyShort(p.price - p.cost)}</span><span>${mg}% margin</span></div><div class="h-2 rounded-full bg-paper mt-1.5 overflow-hidden"><div class="h-full rounded-full ${mg >= 30 ? "bg-blue" : mg >= 10 ? "bg-yellow" : "bg-danger"}" style="width:${Math.max(3, Math.min(100, mg))}%"></div></div></div>` : `<div class="text-xs text-muted">Add a cost price to see your profit.</div>`}
+      <div class="flex items-center gap-1.5 mt-auto pt-3 border-t border-[#F0F0EB]"><button class="bz-btn bz-btn-sm bz-btn-dark" data-sell="${p._id}"><i class="fa-solid fa-cash-register"></i>Sell</button><span class="flex-1"></span>
+        <button class="bz-icbtn" data-edit="${p._id}" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></button><button class="bz-icbtn hover:!text-danger" data-del="${p._id}" title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></div></article>`; }).join("")}</div>`;
+}
+document.getElementById("tbl").onclick = async (e) => {
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if (ed) form(rows.find((r) => r._id === ed.dataset.edit));
+  const sell = e.target.closest("[data-sell]"); if (sell) { const p = rows.find((r) => r._id === sell.dataset.sell); return Slat.entryForm({ type: "sale", prefill: { item: p.name, amount: p.price, qty: 1 }, onSaved: () => toast("Sale recorded") }); }
+  if (del && await BZ.confirm("Delete this product?")) { await api.m("products:remove", { id: del.dataset.del }); toast("Deleted"); load(); }
+};
+async function load() { rows = await api.q("products:list"); render(); }
+load();
+
+})();
+</script>
+</body></html>

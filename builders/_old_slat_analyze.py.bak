@@ -1,0 +1,124 @@
+from base import *
+app_page("app/analyze.html", "Analyse Excel", "analyze", '''
+<div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-magnifying-glass-chart"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Analyse an Excel file</h2><p class="text-muted">Upload a sales or expense sheet. Tallyo finds the totals, best sellers and trends, and can add the rows to your ledger.</p></div></div>
+<div id="start" class="grid md:grid-cols-2 gap-3 mt-6">
+  <label class="bz-panel p-6 cursor-pointer bz-hover border-2 border-dashed !border-[#D9D9D2] flex items-center gap-4" id="drop">
+    <span class="w-14 h-14 rounded-full bg-blue text-white grid place-items-center text-xl"><i class="fa-solid fa-file-arrow-up"></i></span>
+    <div><div class="font-extrabold text-lg">Upload a file</div><div class="text-sm text-muted">.xlsx, .xls or .csv · or drop it here</div></div>
+    <input type="file" id="file" accept=".xlsx,.xls,.csv" class="sr-only"></label>
+  <div class="bz-panel p-6 flex items-center gap-4"><span class="w-14 h-14 rounded-full bg-yellow text-ink grid place-items-center text-xl"><i class="fa-solid fa-table-cells"></i></span>
+    <div class="flex-1 min-w-0"><div class="font-extrabold text-lg">From my spreadsheets</div><select id="saved" class="bz-input mt-2"><option value="">Choose a sheet…</option></select></div></div>
+</div>
+<section id="map" hidden class="bz-panel p-5 md:p-6 mt-5">
+  <div class="flex flex-wrap items-center justify-between gap-3"><div><div class="bz-kicker">Step 1</div><h3 class="text-lg font-extrabold mt-1">Check the columns</h3><p class="text-sm text-muted" id="fileinfo"></p></div>
+    <div class="flex gap-2 items-center"><select id="tab" class="bz-input !w-auto" aria-label="Worksheet"></select><button id="reset" class="bz-btn bz-btn-ghost bz-btn-sm">Choose another file</button></div></div>
+  <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 mt-4" id="roles"></div>
+  <div class="bz-scroll-x mt-4 rounded-xl border border-line"><table class="bz-table text-[13px]" id="preview"></table></div>
+</section>
+<section id="out" hidden class="mt-5 space-y-4"></section>''', r'''
+const S = window.SheetEngine, $ = (id) => document.getElementById(id);
+let table = [], wbook = null, fname = "", roles = {};
+const ROLES = [["header", "Header row"], ["date", "Date"], ["item", "Item / product"], ["qty", "Quantity"], ["price", "Unit price"], ["amount", "Amount / total"], ["category", "Category"]];
+const GUESS = { date: /date|day|time|period|month/i, item: /item|product|description|name|goods|particular|detail|service/i, qty: /qty|quantity|units|pcs|pieces|no\.? ?of|count/i,
+  amount: /amount|total|value|sales|revenue|naira|₦|sum|paid|income|expense|spent/i, price: /price|rate|unit ?cost|cost/i, category: /categor|type|group|class|dept|section/i };
+
+// sheets list
+const sheets = await api.q("sheets:list");
+$("saved").innerHTML += sheets.map((s) => `<option value="${s._id}">${esc(s.title)}</option>`).join("");
+$("saved").onchange = async (e) => { if (!e.target.value) return; const doc = await api.q("sheets:get", { id: e.target.value });
+  const cells = (JSON.parse(doc.data || "{}").cells) || {}, eng = new S.Engine((r) => cells[r]?.v); let mr = 0, mc = 0;
+  Object.keys(cells).forEach((r) => { const p = S.parseRef(r); if (p) { mr = Math.max(mr, p.r); mc = Math.max(mc, p.c); } });
+  const t = []; for (let r = 0; r <= mr; r++) { const row = []; for (let c = 0; c <= mc; c++) { const v = eng.value(S.refName(c, r)); row.push(S.isErr(v) ? "" : v); } t.push(row); }
+  wbook = null; fname = doc.title; loadTable(t); };
+$("file").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) readFile(f); };
+const drop = $("drop"); ["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("!border-blue"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("!border-blue"); }));
+drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+async function readFile(f) {
+  try { wbook = XLSX.read(await f.arrayBuffer(), { cellDates: true }); fname = f.name;
+    $("tab").innerHTML = wbook.SheetNames.map((n) => `<option>${esc(n)}</option>`).join(""); $("tab").hidden = wbook.SheetNames.length < 2; useTab(wbook.SheetNames[0]); }
+  catch { toast("Couldn't read that file. Use .xlsx, .xls or .csv.", "err"); } }
+$("tab").onchange = () => useTab($("tab").value);
+function useTab(n) { loadTable(XLSX.utils.sheet_to_json(wbook.Sheets[n], { header: 1, raw: true, defval: "" })); }
+$("reset").onclick = () => { $("map").hidden = true; $("out").hidden = true; $("start").hidden = false; $("saved").value = ""; window.BZ_CHAT_CONTEXT = null; };
+
+const num = (v) => { if (typeof v === "number") return v; if (v instanceof Date) return NaN; let s = String(v ?? "").trim(); if (!s) return NaN; const neg = /^\(.*\)$/.test(s); s = s.replace(/[₦,\s()]|NGN|N(?=\d)/gi, ""); const n = parseFloat(s); return isNaN(n) ? NaN : neg ? -n : n; };
+const toDate = (v) => { if (v instanceof Date) return v.getTime(); if (typeof v === "number" && v > 20000 && v < 80000) return Math.round((v - 25569) * 864e5); const s = String(v ?? "").trim(); if (!s) return NaN;
+  const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, +m[2] - 1, +m[1], 12).getTime(); } const t = Date.parse(s); return isNaN(t) ? NaN : t; };
+function loadTable(t, forceH) {
+  table = t.filter((r) => r.some((c) => c !== "" && c !== null && c !== undefined)); if (!table.length) return toast("That sheet looks empty.", "err");
+  const taken = (j) => Object.entries(roles).some(([k, v]) => k !== "header" && v === j);
+  let h = 0; for (let i = 0; i < Math.min(10, table.length); i++) { const r = table[i], filled = r.filter((c) => c !== ""), texty = filled.filter((c) => typeof c === "string" && isNaN(num(c))); if (filled.length >= 2 && texty.length >= filled.length * .6) { h = i; break; } }
+  if (forceH !== undefined) h = forceH;
+  roles = { header: h }; const head = table[h].map((x) => String(x));
+  for (const k of ["date", "qty", "price", "amount", "category", "item"]) { const i = head.findIndex((x, j) => GUESS[k].test(x) && !taken(j)); if (i >= 0) roles[k] = i; }
+  if (roles.amount === undefined && roles.price === undefined) { let best = -1, bi = -1; head.forEach((_, j) => { const s = table.slice(h + 1).reduce((t, r) => t + (isNaN(num(r[j])) ? 0 : 1), 0); if (s > best && !taken(j)) { best = s; bi = j; } }); if (bi >= 0) roles.amount = bi; }
+  if (roles.item === undefined) { const j = head.findIndex((_, j) => !taken(j) && table.slice(h + 1, h + 20).some((r) => typeof r[j] === "string" && isNaN(num(r[j])))); if (j >= 0) roles.item = j; }
+  $("start").hidden = true; $("map").hidden = false; drawRoles(); analyse();
+}
+function drawRoles() {
+  const h = roles.header, head = (table[h] || []).map((x, j) => String(x || S.colName(j)));
+  $("fileinfo").textContent = `${fname} · ${Math.max(0, table.length - h - 1).toLocaleString()} rows`;
+  $("roles").innerHTML = ROLES.map(([k, l]) => `<div><label class="bz-label !text-xs" for="r-${k}">${l}</label><select id="r-${k}" data-k="${k}" class="bz-input !py-2 !text-sm">${k === "header" ? table.slice(0, 10).map((_, i) => `<option value="${i}" ${i === h ? "selected" : ""}>Row ${i + 1}</option>`).join("") : `<option value="">Not in file</option>` + head.map((x, j) => `<option value="${j}" ${roles[k] === j ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>`).join("");
+  $("roles").querySelectorAll("select").forEach((s) => (s.onchange = () => { const k = s.dataset.k; if (k === "header") { loadTable(table, Number(s.value)); return; } roles[k] = s.value === "" ? undefined : Number(s.value); drawRoles(); analyse(); }));
+  const sample = table.slice(h, h + 7);
+  $("preview").innerHTML = sample.map((r, i) => `<tr>${head.map((_, j) => { const role = Object.entries(roles).find(([k, v]) => k !== "header" && v === j); const v = r[j] instanceof Date ? r[j].toLocaleDateString("en-GB") : r[j];
+    return i === 0 ? `<th class="${role ? "!bg-blue-soft !text-blue-deep" : ""}">${esc(v)}${role ? `<div class="text-[10px] uppercase tracking-wide">${ROLES.find((x) => x[0] === role[0])[1]}</div>` : ""}</th>` : `<td class="${role ? "bg-blue-soft/40" : ""}">${esc(v)}</td>`; }).join("")}</tr>`).join("");
+}
+let RES = null;
+function analyse() {
+  const h = roles.header, recs = [];
+  for (const r of table.slice(h + 1)) {
+    const qty = roles.qty !== undefined ? num(r[roles.qty]) : NaN, price = roles.price !== undefined ? num(r[roles.price]) : NaN;
+    let amt = roles.amount !== undefined ? num(r[roles.amount]) : NaN; if (isNaN(amt) && !isNaN(price)) amt = price * (isNaN(qty) ? 1 : qty);
+    if (isNaN(amt) || amt === 0) continue;
+    const item = roles.item !== undefined ? String(r[roles.item] ?? "").trim() : ""; if (/^(total|grand total|sum)$/i.test(item)) continue;
+    recs.push({ amt, qty: isNaN(qty) ? null : qty, item: item || "(no item)", date: roles.date !== undefined ? toDate(r[roles.date]) : NaN, cat: roles.category !== undefined ? String(r[roles.category] ?? "").trim() || "Other" : null });
+  }
+  const out = $("out"); out.hidden = false;
+  if (!recs.length) { out.innerHTML = `<div class="bz-panel p-6"><b>No amounts found.</b> <span class="text-muted">Pick the column that holds the money in "Amount / total" above.</span></div>`; RES = null; return; }
+  const total = recs.reduce((t, x) => t + x.amt, 0), dated = recs.filter((x) => !isNaN(x.date));
+  const group = (key) => { const m = {}; recs.forEach((x) => { const k = key(x); if (k === null) return; const g = (m[k.toLowerCase()] ??= { name: k, amt: 0, qty: 0, n: 0 }); g.amt += x.amt; g.qty += x.qty ?? 1; g.n++; }); return Object.values(m).sort((a, b) => b.amt - a.amt); };
+  const items = group((x) => x.item), cats = roles.category !== undefined ? group((x) => x.cat) : [];
+  let series = [], monthly = false, best = null, worst = null, span = "";
+  if (dated.length) { const min = Math.min(...dated.map((x) => x.date)), max = Math.max(...dated.map((x) => x.date)); monthly = max - min > 62 * 864e5;
+    const m = {}; dated.forEach((x) => { const k = new Date(x.date).toISOString().slice(0, monthly ? 7 : 10); m[k] = (m[k] || 0) + x.amt; });
+    series = Object.keys(m).sort().map((k) => ({ k, v: m[k] })); const s = [...series].sort((a, b) => b.v - a.v); best = s[0]; worst = s[s.length - 1];
+    span = `${date(min)} to ${date(max)}`; }
+  const lbl = (k) => monthly ? new Date(k + "-01").toLocaleString("en-GB", { month: "short", year: "numeric" }) : new Date(k).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  RES = { recs, total, items, cats, series, monthly };
+  const kpi = (l, v, sub = "", cls = "bg-white border border-line") => `<div class="rounded-2xl p-5 ${cls}"><div class="text-sm font-bold opacity-75">${l}</div><div class="text-[1.6rem] font-extrabold tracking-tight bz-num mt-1">${v}</div><div class="text-xs mt-1 opacity-70">${sub}</div></div>`;
+  out.innerHTML = `<div class="bz-kicker">Step 2 · Results</div>
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">${kpi("Total", money(total), `${recs.length.toLocaleString()} rows with amounts`, "bg-blue text-white")}${kpi("Average per row", money(total / recs.length))}${kpi(monthly ? "Best month" : "Best day", best ? lbl(best.k) : "—", best ? money(best.v) : "Add a date column to see trends")}${kpi("Top item", esc(items[0]?.name || "—"), items[0] ? `${((items[0].amt / total) * 100).toFixed(0)}% of the total` : "", "bg-ink text-white")}</div>
+    ${series.length > 1 ? `<section class="bz-panel p-5"><div class="flex justify-between flex-wrap gap-2"><h3 class="font-extrabold">Over time</h3><span class="text-sm text-muted">${span}</span></div><div class="h-[260px] mt-3"><canvas id="ch"></canvas></div>${worst ? `<p class="text-sm text-muted mt-2">Lowest ${monthly ? "month" : "day"}: <b class="text-ink">${lbl(worst.k)}</b> at ${money(worst.v)}.</p>` : ""}</section>` : ""}
+    <div class="grid lg:grid-cols-2 gap-4">
+      <section class="bz-panel overflow-hidden"><div class="px-5 py-4 border-b border-line flex justify-between"><h3 class="font-extrabold">By item</h3><span class="text-sm text-muted">${items.length} items</span></div><div class="bz-scroll-x max-h-[420px] overflow-y-auto"><table class="bz-table"><thead><tr><th>Item</th><th class="text-right">Qty</th><th class="text-right">Amount</th><th class="text-right">Share</th></tr></thead><tbody>${items.slice(0, 50).map((x, i) => `<tr><td class="font-semibold">${i < 3 ? `<span class="inline-grid place-items-center w-5 h-5 rounded-md text-[11px] mr-2 ${i === 0 ? "bg-yellow" : "bg-paper"}">${i + 1}</span>` : ""}${esc(x.name)}</td><td class="text-right bz-num">${x.qty.toLocaleString("en-NG")}</td><td class="text-right bz-num font-bold">${money(x.amt)}</td><td class="text-right bz-num text-muted">${((x.amt / total) * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="bz-panel p-5">${cats.length ? `<h3 class="font-extrabold">By category</h3><div class="mt-4 space-y-3.5">${cats.slice(0, 8).map((c) => `<div><div class="flex justify-between text-sm"><span class="font-semibold">${esc(c.name)}</span><span class="bz-num text-muted font-semibold">${money(c.amt)}</span></div><div class="h-2 rounded-full bg-paper mt-1.5 overflow-hidden"><div class="h-full rounded-full bg-yellow" style="width:${(c.amt / cats[0].amt) * 100}%"></div></div></div>`).join("")}</div>` : ""}
+        <h3 class="font-extrabold ${cats.length ? "mt-7" : ""}">Biggest rows</h3><div class="mt-3 divide-y divide-line">${[...recs].sort((a, b) => b.amt - a.amt).slice(0, 6).map((x) => `<div class="flex justify-between gap-3 py-2 text-sm"><span class="truncate"><b>${esc(x.item)}</b>${!isNaN(x.date) ? ` <span class="text-muted">· ${date(x.date)}</span>` : ""}</span><b class="bz-num">${money(x.amt)}</b></div>`).join("")}</div></section>
+    </div>
+    <section class="bz-panel p-5 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[220px]"><div class="bz-kicker">Step 3</div><h3 class="font-extrabold text-lg mt-1">Use these numbers</h3><p class="text-sm text-muted">Add the rows to your ledger, or ask Tallyo about this file.</p></div>
+      <button class="bz-btn bz-btn-dark" id="ask"><i class="fa-solid fa-comment-dots text-yellow"></i>Ask about this file</button>
+      <button class="bz-btn bz-btn-primary" data-imp="sale"><i class="fa-solid fa-plus"></i>Add as sales</button><button class="bz-btn bz-btn-yellow" data-imp="expense"><i class="fa-solid fa-minus"></i>Add as expenses</button>
+      <button class="bz-btn bz-btn-ghost" id="dl" title="${me.plan === "pro" ? "Download summary" : "Pro feature"}"><i class="fa-solid fa-download"></i>Summary${me.plan === "pro" ? "" : ' <span class="bz-chip !py-0">Pro</span>'}</button></section>`;
+  if (series.length > 1) new Chart($("ch"), { type: "bar", data: { labels: series.map((s) => lbl(s.k)), datasets: [{ data: series.map((s) => s.v), backgroundColor: series.map((s) => (s === best ? "#DDFF4A" : "#3D2EFF")), borderRadius: 6, maxBarThickness: 26 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => " " + money(c.parsed.y) } } }, scales: { y: { ticks: { callback: (v) => moneyShort(v) }, grid: { color: "#EFEFEA" }, border: { display: false } }, x: { grid: { display: false } } } } });
+  window.BZ_CHAT_CONTEXT = `The user is analysing the file "${fname}". Total ${money(total)} across ${recs.length} rows${span ? ", dated " + span : ""}. ` +
+    `Top items by amount: ${items.slice(0, 15).map((x) => `${x.name} ${money(x.amt)} (qty ${x.qty})`).join("; ")}. ` + (cats.length ? `By category: ${cats.slice(0, 10).map((c) => `${c.name} ${money(c.amt)}`).join("; ")}. ` : "") +
+    (series.length ? `By ${monthly ? "month" : "day"}: ${series.slice(-36).map((s) => `${s.k} ${money(s.v)}`).join("; ")}.` : "");
+  $("ask").onclick = () => Slat.openChat("Give me the 3 most important things this file tells me about my business.");
+  out.querySelectorAll("[data-imp]").forEach((b) => (b.onclick = async () => {
+    const type = b.dataset.imp; if (!(await BZ.confirm(`Add ${recs.length.toLocaleString()} rows to your ledger as ${type === "sale" ? "sales" : "expenses"}?`, { ok: "Add to ledger", danger: false }))) return;
+    busy(b, async () => { let n = 0; const rows = recs.map((x) => ({ item: x.item.slice(0, 160), amount: Math.abs(x.amt), date: isNaN(x.date) ? Date.now() : x.date, qty: x.qty && x.qty > 0 ? x.qty : undefined, category: x.cat || undefined }));
+      for (let i = 0; i < rows.length; i += 500) n += await api.m("ledger:importMany", { type, rows: rows.slice(i, i + 500) });
+      toast(`${n} entries added to your ledger`); });
+  }));
+  $("dl").onclick = () => { if (me.plan !== "pro") return toast("Summary downloads are part of Pro.", "err");
+    const wb = XLSX.utils.book_new(), add = (n, r) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r), n);
+    add("Summary", [{ Measure: "File", Value: fname }, { Measure: "Total", Value: total }, { Measure: "Rows", Value: recs.length }, { Measure: "Average", Value: total / recs.length }]);
+    add("By item", items.map((x) => ({ Item: x.name, Qty: x.qty, Amount: x.amt, Share: +(x.amt / total * 100).toFixed(2) })));
+    if (cats.length) add("By category", cats.map((c) => ({ Category: c.name, Amount: c.amt })));
+    if (series.length) add(monthly ? "By month" : "By day", series.map((s) => ({ Period: s.k, Amount: s.v })));
+    XLSX.writeFile(wb, "tallyo-analysis.xlsx"); };
+}
+''', extra='<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script><script src="../js/sheet-engine.js"></script><script src="../js/kit.js"></script>')
+print("ok")

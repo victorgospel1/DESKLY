@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Staff · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="tl-ph flex flex-wrap items-end justify-between gap-4"><div><h2>Staff</h2><p class="text-muted">Let a shop assistant record sales on their own phone, without your password and without seeing your profit.</p></div></div>
+<div class="sf-grid mt-5">
+  <form class="bz-card p-5" id="inv" autocomplete="off">
+    <h3 class="sf-h">Add a staff member</h3>
+    <div class="grid sm:grid-cols-2 gap-3 mt-4">
+      <div><label class="bz-label" for="sn">Their name</label><input id="sn" class="bz-input" required maxlength="80" placeholder="e.g. Ada"></div>
+      <div><label class="bz-label" for="se">Email they log in with</label><input id="se" type="email" class="bz-input" required placeholder="ada@gmail.com"></div>
+    </div>
+    <div class="sf-perm mt-4"><label><input type="checkbox" id="pe"> <span><b>Can record expenses</b><small>e.g. transport, nylon bags</small></span></label>
+      <label><input type="checkbox" id="pc"> <span><b>Can sell on credit</b><small>record a customer who pays later</small></span></label></div>
+    <div class="flex flex-wrap items-center gap-3 mt-5"><button class="bz-btn bz-btn-primary" data-busy="Adding…"><i class="fa-solid fa-user-plus"></i>Add staff</button><small class="text-muted" id="lim"></small></div>
+  </form>
+  <div class="bz-card p-5 sf-what"><h3 class="sf-h">What staff can and can't do</h3>
+    <ul class="mt-3"><li class="y">Record sales from your product list, at your prices</li><li class="y">See only the sales they recorded today</li><li class="y">Add the customer and how they paid</li>
+      <li class="n">See your ledger, totals or profit</li><li class="n">Delete or change anything</li><li class="n">See your settings, files, docs or billing</li></ul>
+    <p class="text-[13px] text-muted mt-3">Everything they record shows in your ledger marked with their name, and in your Activity history.</p></div>
+</div>
+<h3 class="sf-h mt-8 mb-3">Your staff</h3>
+<div id="list"></div>
+<details class="bz-card p-5 mt-4 sf-how"><summary><b>How does my staff member start?</b></summary>
+  <ol><li>Add them here with the email they use.</li><li>They open Deckly on their phone and log in, or sign up with that same email.</li><li>They see your invitation and tap Accept.</li><li>They tap <b>Shop counter</b> and start recording sales.</li></ol></details>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "staff", title: "Staff" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id);
+let rows = [];
+const pro = me.plan === "pro";
+function draw() {
+  $("lim").textContent = pro ? `${rows.length} of 10 staff on Pro` : rows.length ? "The Free plan has 1 staff member. Pro allows up to 10." : "The Free plan includes 1 staff member.";
+  $("list").innerHTML = rows.length ? `<div class="sf-list">${rows.map((r) => `<div class="bz-card sf-card" data-id="${r._id}">
+    <div class="flex items-center gap-3"><span class="sf-av">${esc(r.name[0].toUpperCase())}</span><div class="min-w-0 flex-1"><b class="block truncate">${esc(r.name)}</b><small class="text-muted truncate block">${esc(r.email)}</small></div>
+      <span class="sf-st ${r.status}">${r.status === "active" ? "Active" : "Invited"}</span></div>
+    <div class="sf-today"><span>Sales today</span><b class="bz-num">${money(r.todaySales || 0)}</b><small>${r.todayCount || 0} sale${r.todayCount === 1 ? "" : "s"}</small></div>
+    <div class="sf-perm sm"><label><input type="checkbox" data-pe ${r.canExpense ? "checked" : ""}> <span><b>Expenses</b></span></label><label><input type="checkbox" data-pc ${r.canCredit ? "checked" : ""}> <span><b>Credit sales</b></span></label></div>
+    <div class="flex gap-2 mt-3"><a class="bz-btn bz-btn-ghost bz-btn-sm" href="ledger.html"><i class="fa-solid fa-book"></i>See in ledger</a><button class="bz-btn bz-btn-ghost bz-btn-sm ml-auto" data-rm><i class="fa-solid fa-user-minus"></i>Remove</button></div>
+    ${r.status === "invited" ? `<p class="text-[12.5px] text-muted mt-3">Waiting for ${esc(r.name)} to log in with ${esc(r.email)} and accept.</p>` : ""}</div>`).join("")}</div>`
+    : `<div class="bz-card"><div class="text-center py-12 px-6"><div class="w-12 h-12 mx-auto rounded-full grid place-items-center"><i class="fa-solid fa-user-group"></i></div><h3 class="mt-4 font-semibold text-lg">No staff yet</h3><p class="text-muted mt-1 max-w-sm mx-auto text-[15px]">Add a shop assistant above. They'll record sales straight into your ledger.</p></div></div>`;
+}
+$("inv").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("[data-busy]"), async () => {
+  await api.m("staff:invite", { name: $("sn").value, email: $("se").value, canExpense: $("pe").checked, canCredit: $("pc").checked });
+  toast(`Added ${$("sn").value}. Ask them to log in with ${$("se").value}.`); e.target.reset(); await load(); }).catch(() => {}); };
+$("list").addEventListener("change", async (e) => { const card = e.target.closest("[data-id]"); if (!card) return;
+  await api.m("staff:update", { id: card.dataset.id, canExpense: card.querySelector("[data-pe]").checked, canCredit: card.querySelector("[data-pc]").checked }); toast("Saved"); });
+$("list").onclick = async (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; const r = rows.find((x) => x._id === b.closest("[data-id]").dataset.id);
+  if (!(await BZ.confirm(`Remove ${r.name}? They won't be able to record sales any more. Sales they already recorded stay in your ledger.`, { ok: "Remove" }))) return;
+  await api.m("staff:remove", { id: r._id }); toast(`${r.name} removed`); load(); };
+async function load() { rows = await api.q("staff:list"); draw(); }
+load();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

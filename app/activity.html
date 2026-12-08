@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Activity history · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="tl-ph flex flex-wrap items-end justify-between gap-4"><div><h2>Activity history</h2><p class="text-muted">Every add, change, payment and delete in your workspace, and who did it. Nobody can edit or remove this list.</p></div></div>
+<div class="flex flex-wrap items-center gap-2 mt-5"><div class="bz-seg" id="acts"></div>
+  <select id="kind" class="bz-input !w-auto"><option value="">Everything</option><option value="entry">Sales & expenses</option><option value="record">Section items</option><option value="customer">Clients</option><option value="product">Products</option><option value="order">Orders</option><option value="receipt">Receipts</option><option value="staff">Staff</option></select></div>
+<div id="list" class="mt-4"></div>
+<div class="text-center mt-4"><button id="more" class="bz-btn bz-btn-ghost" hidden>Show older</button></div>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "activity", title: "Activity history" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id);
+const ACT = { add: ["Added", "fa-plus", "#E4572E"], edit: ["Changed", "fa-pen", "#E4572E"], payment: ["Payment", "fa-money-bill-wave", "#E4572E"], delete: ["Deleted", "fa-trash", "#E4572E"], restore: ["Restored", "fa-rotate-left", "#E4572E"], purge: ["Deleted for good", "fa-xmark", "#E4572E"], login: ["Signed in", "fa-right-to-bracket", "#45474D"], staff: ["Staff", "fa-user-group", "#E4572E"] };
+let rows = [], act = "", kind = "", done = false;
+$("acts").innerHTML = [["", "All"], ["add", "Added"], ["edit", "Changed"], ["payment", "Payments"], ["delete", "Deleted"], ["restore", "Restored"]].map(([k, l]) => `<button data-a="${k}" class="${k === act ? "on" : ""}">${l}</button>`).join("");
+const dayLabel = (t) => { const d = new Date(t), today = new Date(); const y = new Date(); y.setDate(y.getDate() - 1);
+  return d.toDateString() === today.toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); };
+function draw() {
+  if (!rows.length) { $("list").innerHTML = `<div class="bz-card"><div class="text-center py-14 px-6"><div class="w-12 h-12 mx-auto rounded-full grid place-items-center"><i class="fa-solid fa-clock-rotate-left"></i></div><h3 class="mt-4 font-semibold text-lg">Nothing here yet</h3><p class="text-muted mt-1 max-w-sm mx-auto text-[15px]">From now on, every change in your workspace is listed here.</p></div></div>`; return; }
+  const groups = []; rows.forEach((r) => { const k = dayLabel(r.at), g = groups[groups.length - 1]; if (g && g.k === k) g.rows.push(r); else groups.push({ k, rows: [r] }); });
+  $("list").innerHTML = groups.map((g) => `<section class="bz-card overflow-hidden mb-3"><div class="tb-day">${g.k}</div>${g.rows.map((r) => { const [l, ic, c] = ACT[r.action] || [r.action, "fa-circle", "#45474D"];
+    return `<div class="tb-row"><span class="tb-ic" style="--c:${c}"><i class="fa-solid ${ic}"></i></span><div class="min-w-0 flex-1"><b class="block truncate">${esc(r.label)}</b>
+      <small class="text-muted">${l} · ${new Date(r.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}${r.actorName ? " · by " + esc(r.actorId === me._id ? "you" : r.actorName) : ""}</small></div>${r.amount != null ? `<b class="bz-num whitespace-nowrap">${money(r.amount)}</b>` : ""}</div>`; }).join("")}</section>`).join("");
+}
+async function load(more) {
+  const before = more && rows.length ? rows[rows.length - 1].at : undefined;
+  const got = await api.q("auditlog:list", { before, action: act || undefined, kind: kind || undefined });
+  rows = more ? rows.concat(got) : got; done = got.length < 60; $("more").hidden = done; draw();
+}
+$("acts").onclick = (e) => { const b = e.target.closest("[data-a]"); if (!b) return; act = b.dataset.a; document.querySelectorAll("#acts button").forEach((x) => x.classList.toggle("on", x === b)); load(); };
+$("kind").onchange = () => { kind = $("kind").value; load(); };
+$("more").onclick = (e) => busy(e.currentTarget, () => load(true)).catch(() => {});
+load();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

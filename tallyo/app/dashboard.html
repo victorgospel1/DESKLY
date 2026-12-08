@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' aria-hidden='true'%3E%3Crect x='2.5' y='7.5' width='20' height='21' rx='6' fill='%23DDFF4A' transform='rotate(-12 12.5 18)'/%3E%3Crect x='9' y='3' width='20.5' height='22' rx='6.2' fill='%233D2EFF' transform='rotate(8 19.25 14)'/%3E%3Cg transform='rotate(8 19.25 14)' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M17 8.3v9.6c0 1.9 1.1 2.9 2.9 2.9h1.3'/%3E%3Cpath d='M13.6 12.4h7.2'/%3E%3C/g%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<link rel="stylesheet" href="../css/site.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<header class="tl-dh">
+  <div class="flex flex-wrap items-start justify-between gap-5">
+    <div class="min-w-0">
+      <div class="flex items-center gap-3"><span class="relative shrink-0 group"><span id="me-pic" class="tl-avatar"></span>
+        <button id="pic-edit" class="tl-avedit" aria-label="Change picture" title="Change picture"><i class="fa-solid fa-camera"></i></button></span>
+        <div class="tl-eyebrow" id="today"></div></div>
+      <h2 class="tl-hello-h mt-5" id="hello"></h2>
+      <p class="tl-hello-sub" id="todayLine"></p>
+      <div class="flex flex-wrap gap-1.5 mt-4" id="jobs"></div>
+    </div>
+    <div class="flex items-center gap-2"><div class="bz-seg" id="period"><button data-p="today">Today</button><button data-p="week">Week</button><button data-p="month" class="on">Month</button><button data-p="year">Year</button></div>
+      <button id="customize" class="bz-icbtn !w-10 !h-10" title="Customise your dashboard" aria-label="Customise your dashboard"><i class="fa-solid fa-sliders"></i></button></div>
+  </div>
+  <div class="tl-qrow mt-6" id="quick"></div>
+</header>
+
+<section data-w="foryou" class="mt-10"><div class="tl-sec-h"><h3>For you <span class="fade">today.</span></h3><small>Based on your records</small></div><div class="tl-fy" id="foryou"></div></section>
+
+<section data-w="money" class="tl-mstrip mt-4" id="money"></section>
+
+<div class="tl-row tl-row-21 mt-4">
+  <section data-w="chart" class="tl-panel p-5 flex flex-col min-w-0">
+    <div class="flex flex-wrap justify-between items-center gap-3"><div class="tl-pt !m-0"><h3>Cash flow</h3><span class="text-[13px] text-muted" id="flowTitle"></span></div>
+      <div class="flex gap-4 text-xs font-bold text-muted"><span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-blue"></i>Money in</span><span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-yellow"></i>Money out</span></div></div>
+    <div class="flex-1 min-h-[230px] mt-4 relative"><canvas id="chart"></canvas></div>
+  </section>
+  <section data-w="assistant" class="tl-aicard min-w-0">
+    <div class="tl-fluid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="relative z-[1] flex flex-col h-full p-5">
+      <div class="flex items-center gap-3"><span class="tl-tally tl-tally-sm" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span><div class="min-w-0"><h3 class="text-[16px] font-extrabold leading-tight">Tally AI</h3><p class="text-[12.5px] text-muted">Answers from your whole workspace</p></div>
+        <a href="ai.html" class="ml-auto bz-icbtn" title="Open Tally AI" aria-label="Open Tally AI"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></a></div>
+      <form id="askForm" class="tl-minicomp"><input id="askIn" placeholder="Ask about your work…" aria-label="Ask Tally AI"><button class="tl-send !w-9 !h-9" aria-label="Ask"><i class="fa-solid fa-arrow-up"></i></button></form>
+      <div class="grid grid-cols-2 gap-2 mt-3" id="asks"></div>
+      <div class="mt-auto pt-4 text-[12px] text-muted flex items-center gap-1.5"><i class="fa-regular fa-keyboard"></i>Press <b class="text-ink">Ctrl J</b> anywhere</div>
+    </div></section>
+</div>
+
+<div class="tl-row tl-row-3 mt-5">
+  <section data-w="tasks" class="tl-panel flex flex-col overflow-hidden min-w-0">
+    <div class="px-5 pt-5"><div class="tl-pt"><h3>My tasks</h3><a href="m.html?k=tasks" class="tl-plink">All tasks</a></div></div>
+    <div class="tl-views px-4 pb-2" id="ttabs"></div>
+    <form id="taskAdd" class="tl-taskadd mx-4 mb-2"><i class="fa-solid fa-plus text-muted text-xs"></i><input id="taskIn" placeholder="Add a task, press Enter" aria-label="New task"><button class="sr-only">Add</button></form>
+    <div id="tasks" class="flex-1 pb-2"></div>
+  </section>
+  <section data-w="agenda" class="tl-panel flex flex-col overflow-hidden min-w-0"><div class="px-5 pt-5"><div class="tl-pt"><h3>Coming up</h3><span class="text-[12px] text-muted font-semibold">Next 7 days</span></div></div><div id="agenda" class="flex-1 pb-2"></div></section>
+  <section data-w="goals" class="tl-panel p-5 flex flex-col min-w-0"><div class="tl-pt"><h3>Goals</h3><button id="goalAdd" class="tl-plink" aria-label="New goal">New goal</button></div><div id="goals" class="mt-2 space-y-4 flex-1"></div></section>
+</div>
+
+<section class="mt-10">
+  <div class="tl-sec-h"><h3 id="workTitle">Your work</h3><small class="truncate" id="workSub"></small></div>
+  <div id="widgets" class="tl-wgrid"></div>
+  <div id="wempty" class="mt-3"></div>
+</section>
+
+<div class="tl-row tl-row-21 mt-5">
+  <section data-w="insights" class="tl-panel p-5 min-w-0"><div class="tl-pt"><h3>What your records are saying</h3><span class="text-[12px] text-muted font-semibold hidden sm:inline">From your entries</span></div>
+    <div id="insights" class="grid sm:grid-cols-2 gap-3 mt-3"></div></section>
+  <section data-w="owed" class="tl-panel overflow-hidden flex flex-col min-w-0"><div class="px-5 pt-5 pb-1"><div class="tl-pt"><h3>Who owes you</h3><span class="bz-figure text-[15px]" id="owedTotal"></span></div></div><div id="owed" class="flex-1 pb-2"></div></section>
+</div>
+
+<div class="tl-row tl-row-2 mt-5 mb-4">
+  <section data-w="docs" class="tl-panel overflow-hidden min-w-0"><div class="px-5 pt-5"><div class="tl-pt"><h3>Recent docs</h3><a href="doc.html?new=1" class="tl-plink">New doc</a></div></div><div id="rdocs" class="pb-2"></div></section>
+  <section data-w="receipts" class="tl-panel p-5 min-w-0"><div class="tl-pt"><h3>Latest receipts</h3><a href="receipts.html" class="tl-plink">All receipts</a></div><div id="rcpts" class="flex flex-wrap gap-x-5 gap-y-4 mt-3"></div></section>
+</div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "dashboard", title: "Dashboard" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id), DAY = 864e5, hr = new Date().getHours();
+const HID = BZ.hiddenSet(me), P = Mods.prof(me.profession), MODS = Mods.myModules(me).filter((k) => !HID.has("m-" + k));
+$("today").innerHTML = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + (P ? ` <span class="text-blue">· ${esc(P.label.split(" /")[0].split(" (")[0])}</span>` : "");
+$("hello").innerHTML = (hr < 12 ? "Good morning," : hr < 17 ? "Good afternoon," : "Good evening,") + ` <span class="fade">${esc(me.name.split(" ")[0])}.</span>`;
+$("jobs").innerHTML = [me.profession, ...(me.sideJobs || [])].filter(Boolean).map((k, i) => { const p = Mods.prof(k); return p ? `<span class="bz-dchip ${i ? "" : "on"}"><i class="fa-solid ${p.icon}"></i>${esc(p.label.split(" /")[0].split(" (")[0])}</span>` : ""; }).join("") + `<a href="onboarding.html" class="bz-dchip" title="Change what you do"><i class="fa-solid fa-pen"></i>Change</a>`;
+const firstMod = MODS.find((m) => m !== "orders");
+const QUICK = [["sale", "fa-plus", "Record sale", () => Slat.entryForm({ type: "sale", onSaved: load }), "primary"], ["expense", "fa-minus", "Add expense", () => Slat.entryForm({ type: "expense", onSaved: load })],
+  ["task", "fa-list-check", "New task", () => Mods.form("tasks", {}, load)], ...(firstMod ? [["mod", Mods.M[firstMod].icon, "New " + Mods.M[firstMod].singular, () => Mods.form(firstMod, {}, load)]] : MODS.includes("orders") ? [["order", "fa-bag-shopping", "New order", () => Slat.orderForm({}, load)]] : []),
+  ["doc", "fa-file-lines", "New doc", () => (location.href = "doc.html?new=1")], ["receipt", "fa-camera", "Snap receipt", () => (location.href = "receipts.html?snap=1")]];
+$("quick").innerHTML = QUICK.map(([k, i, l, , pr]) => `<button data-qk="${k}" class="bz-qbtn ${pr ? "on" : ""}"><i class="fa-solid ${i}"></i>${esc(l)}</button>`).join("");
+$("quick").onclick = (e) => { const b = e.target.closest("[data-qk]"); if (b) QUICK.find((x) => x[0] === b.dataset.qk)[3](); };
+$("taskAdd").onsubmit = async (e) => { e.preventDefault(); const t = $("taskIn").value.trim(); if (!t) return; $("taskIn").value = "";
+  try { await api.m("records:save", { module: "tasks", title: t, status: "todo", data: { priority: "Normal" } }); toast("Task added"); load(); } catch (err) { toast(err.message, "err"); } };
+$("goalAdd").onclick = () => Mods.form("goals", {}, load);
+const drawPic = (m) => { $("me-pic").innerHTML = Slat.heroMedia(m) || Slat.pattern(m.bannerColor); };
+drawPic(me); $("pic-edit").onclick = () => Slat.heroPicker(BZ.me, drawPic);
+if (param("welcome")) toast(P ? `Tallyo is set up for ${P.label.split(" /")[0].toLowerCase()}s. Your sections are in the sidebar.` : "Welcome to Tallyo");
+const ASKS = [["plan", "fa-sun", "Plan my day"], ["owed", "fa-hand-holding-dollar", "Who owes me"], ["scan", "fa-wave-square", "Scan workspace"], ["month", "fa-chart-line", "Monthly report"]];
+$("asks").innerHTML = ASKS.map(([k, i, l]) => `<a href="ai.html?skill=${k}" class="tl-askbtn"><i class="fa-solid ${i}"></i>${esc(l)}</a>`).join("");
+$("asks").onclick = (e) => { const b = e.target.closest("[data-q]"); if (b) Slat.openChat(b.dataset.q); };
+$("askForm").onsubmit = (e) => { e.preventDefault(); const q = $("askIn").value.trim(); if (q) { $("askIn").value = ""; Slat.openChat(q); } };
+
+// ---- customise (hide/show blocks) ----
+const HKEY = "bz_dash_hidden"; let hidden = []; try { hidden = JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch {}
+const BLOCKS = [["foryou", "For you today"], ["money", "Money summary"], ["tasks", "My work"], ["goals", "Goals"], ["docs", "Recent docs"], ["agenda", "Agenda"], ["chart", "Cash flow chart"], ...MODS.map((m) => ["mod-" + m, Mods.M[m].label]), ["insights", "Insights"], ["owed", "Who owes you"], ["receipts", "Receipts"], ["assistant", "Assistant"]];
+const applyHidden = () => document.querySelectorAll("[data-w]").forEach((el) => el.classList.toggle("hidden", hidden.includes(el.dataset.w) || HID.has("w:" + el.dataset.w)));
+$("customize").onclick = () => { const m = modal(`<div class="p-6"><h3 class="text-xl font-extrabold pr-10">Customise your dashboard</h3><p class="text-sm text-muted mt-1">Choose what shows. Saved on this device.</p>
+  <div class="grid sm:grid-cols-2 gap-2 mt-5">${BLOCKS.map(([k, l]) => `<label class="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5 font-semibold text-sm cursor-pointer hover:bg-paper"><input type="checkbox" data-b="${k}" class="w-4 h-4 accent-[#3D2EFF]" ${hidden.includes(k) ? "" : "checked"}>${esc(l)}</label>`).join("")}</div>
+  <p class="text-[12.5px] text-muted mt-4">Want to hide something for a set time, on every device? Use <a href="privacy.html" class="font-semibold text-ink underline">Lock &amp; privacy</a>.</p>
+  <div class="flex justify-end gap-2 mt-6"><button class="bz-btn bz-btn-ghost" data-reset>Show all</button><button class="bz-btn bz-btn-primary" data-close>Done</button></div></div>`);
+  m.el.addEventListener("change", (e) => { const c = e.target.closest("[data-b]"); if (!c) return; hidden = c.checked ? hidden.filter((x) => x !== c.dataset.b) : [...hidden, c.dataset.b]; localStorage.setItem(HKEY, JSON.stringify(hidden)); applyHidden(); });
+  m.el.querySelector("[data-reset]").onclick = () => { hidden = []; localStorage.setItem(HKEY, "[]"); applyHidden(); m.el.querySelectorAll("[data-b]").forEach((c) => (c.checked = true)); }; };
+
+let period = "month", chart;
+$("period").onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b) return; period = b.dataset.p; $("period").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); load(); };
+function startOf(p) { const n = new Date(), d = new Date(n); d.setHours(0, 0, 0, 0); if (p === "today") return d.getTime(); if (p === "week") { d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); } if (p === "year") return new Date(n.getFullYear(), 0, 1).getTime(); return new Date(n.getFullYear(), n.getMonth(), 1).getTime(); }
+const delta = (cur, prev, inv) => { if (!prev) return `<span class="text-xs text-muted">${cur ? "No earlier data" : "—"}</span>`; const p = BZ.pct(cur, prev), good = inv ? p <= 0 : p >= 0;
+  return `<span class="text-xs font-bold ${good ? "text-blue" : "text-danger"}"><i class="fa-solid fa-arrow-${p >= 0 ? "up" : "down"} text-[10px]"></i> ${Math.abs(p).toFixed(0)}%</span> <span class="text-xs text-muted">vs previous</span>`; };
+window.BZ_RELOAD = () => load();
+
+async function load() {
+  const now = Date.now(), from = startOf(period), t0 = startOf("today");
+  const recMods = MODS.filter((m) => m !== "orders"), allMods = [...recMods, "tasks", "goals", "notes"];
+  const [K, C, rc, R] = await Promise.all([
+    api.q("ledger:summary", { from, to: now }), period === "today" ? api.q("ledger:summary", { from: now - 13 * DAY, to: now }) : null,
+    api.q("receipts:list"), api.q("records:overview", { modules: allMods }),
+  ]);
+  const S = C || K, T = K.totals, Pv = K.previous;
+  // KPI cards with sparklines
+  const spark = (vals, color, fill) => { const mx = Math.max(1, ...vals), mn = Math.min(0, ...vals), W = 120, H = 34, pts = vals.map((v, i) => [(i / Math.max(1, vals.length - 1)) * W, H - ((v - mn) / (mx - mn || 1)) * (H - 4) - 2]);
+    const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-9 mt-3" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L ${W} ${H} L 0 ${H} Z" fill="${fill}"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`; };
+  const ser = S.series, cum = (f) => { let t = 0; return ser.map((x) => (t += f(x))); };
+  const kpi = (l, id, ic, ib, sub, svg, cls = "") => `<div class="tl-m ${cls === "lime" ? "tl-m-lime" : cls ? "tl-m-hero" : ""}"><div class="tl-m-l"><i class="fa-solid ${ic}"></i>${l}</div><div class="tl-m-v" id="${id}">₦0</div><div class="mt-1">${sub}</div>${svg}</div>`;
+  const collected = T.sales ? Math.round((T.received / T.sales) * 100) : 0;
+  $("money").innerHTML = kpi("Money in", "mi", "fa-arrow-down-long", "bg-blue-soft text-blue", delta(T.sales, Pv.sales), spark(cum((x) => x.sales), "#0E0E10", "rgba(21,23,31,.05)"))
+    + kpi("Money out", "mo", "fa-arrow-up-long", "bg-yellow-soft text-yellow-deep", delta(T.expenses, Pv.expenses, true), spark(cum((x) => x.expenses), "#8B8E98", "rgba(139,142,152,.10)"))
+    + kpi("Profit", "mp", "fa-sack-dollar", "bg-white/15 text-white", `<span class="text-xs font-semibold text-muted">${T.sales ? "You keep ₦" + Math.round(T.margin) + " of every ₦100" : "No sales yet"}</span>`, spark(cum((x) => x.sales - x.expenses), "#3D2EFF", "rgba(61,46,255,.10)"), "bz-kpi-blue")
+    + kpi("Owed to you", "mw", "fa-hand-holding-dollar", "bg-paper", `<span class="text-xs text-muted">${K.owedToYou.length} ${K.owedToYou.length === 1 ? "person" : "people"}${K.youOweTotal ? " · you owe " + moneyShort(K.youOweTotal) : ""}</span>`,
+      `<div class="mt-4"><div class="flex justify-between text-[11px] font-bold text-muted"><span>Collected</span><span>${collected}%</span></div><div class="h-2 rounded-full bg-paper mt-1.5 overflow-hidden"><div class="h-full bg-blue rounded-full" style="width:${collected}%"></div></div></div>`, "lime");
+  BZ.countTo($("mi"), T.sales, money); BZ.countTo($("mo"), T.expenses, money); BZ.countTo($("mp"), T.profit, money); BZ.countTo($("mw"), K.owedTotal, money);
+  // My work: tabs like Today / Overdue / Next / No date
+  const allT = (R.tasks || []).filter((r) => r.status !== "done").sort((a, b) => (a.date || 9e15) - (b.date || 9e15));
+  const TT = { today: ["Today", (r) => r.date && r.date >= t0 && r.date < t0 + DAY], overdue: ["Overdue", (r) => r.date && r.date < now && r.date < t0 + DAY && !(r.date >= t0)], next: ["Next", (r) => r.date && r.date >= t0 + DAY], none: ["No date", (r) => !r.date] };
+  if (!window.__ttab) window.__ttab = allT.some(TT.overdue[1]) ? "overdue" : allT.some(TT.today[1]) ? "today" : allT.some(TT.next[1]) ? "next" : "none";
+  $("ttabs").innerHTML = Object.entries(TT).map(([k, [l, f]]) => `<button data-tt="${k}" class="${window.__ttab === k ? "on" : ""}">${l}<span class="text-[11px] font-bold ${k === "overdue" && allT.filter(f).length ? "text-danger" : "text-muted"}">${allT.filter(f).length}</span></button>`).join("");
+  $("ttabs").onclick = (e) => { const b = e.target.closest("[data-tt]"); if (b) { window.__ttab = b.dataset.tt; load(); } };
+  const tasks = allT.filter(TT[window.__ttab][1]);
+  const pr = { Urgent: "text-danger", High: "text-yellow-deep", Low: "text-muted" };
+  $("tasks").innerHTML = tasks.length ? tasks.slice(0, 5).map((r) => { const late = r.date && r.date < now, c = r.data?.checklist || [];
+    return `<div class="bz-trow" data-t="${r._id}"><button class="bz-tcheck" data-done aria-label="Mark done"><i class="fa-solid fa-check"></i></button>
+      <button class="flex-1 min-w-0 text-left" data-open><span class="block font-bold text-sm truncate">${esc(r.title)}</span><span class="block text-xs ${late ? "text-danger font-bold" : "text-muted"} truncate">${[r.date ? (late ? "Overdue · " : "Due ") + date(r.date) : "No due date", r.party, c.length ? c.filter((x) => x.done).length + "/" + c.length + " done" : ""].filter(Boolean).map(esc).join(" · ")}</span></button>
+      ${r.data?.priority && r.data.priority !== "Normal" ? `<i class="fa-solid fa-flag text-xs ${pr[r.data.priority] || ""}" title="${esc(r.data.priority)}"></i>` : ""}</div>`; }).join("")
+    : `<div class="px-5 py-6 text-center"><span class="w-12 h-12 mx-auto rounded-full bg-blue-soft text-blue grid place-items-center"><i class="fa-solid fa-mug-hot"></i></span><p class="font-bold mt-3 text-sm">Nothing ${TT[window.__ttab][0].toLowerCase() === "no date" ? "without a date" : TT[window.__ttab][0].toLowerCase()}</p><p class="text-xs text-muted">Add a task above to plan your day.</p></div>`;
+  $("tasks").querySelectorAll("[data-t]").forEach((row) => { const r = tasks.find((x) => x._id === row.dataset.t);
+    row.querySelector("[data-done]").onclick = async () => { row.classList.add("done"); try { await api.m("records:patchData", { id: r._id, status: "done" }); toast("Nice, task done"); setTimeout(load, 350); } catch (err) { toast(err.message, "err"); } };
+    row.querySelector("[data-open]").onclick = () => Mods.view("tasks", r, load); });
+  // recent docs
+  const docs = (R.notes || []).slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 5);
+  $("rdocs").innerHTML = docs.length ? docs.map((d) => `<a href="doc.html?id=${d._id}" class="bz-row"><i class="fa-solid fa-file-lines text-blue w-5 text-center"></i><span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">${esc(d.title)}</span><span class="block text-xs text-muted">${esc(d.data?.folder || "Docs")} · edited ${date(d.updatedAt || d.createdAt)}</span></span>${d.data?.pinned ? '<i class="fa-solid fa-thumbtack text-yellow-deep text-xs"></i>' : ""}</a>`).join("")
+    : `<p class="px-5 pb-4 pt-1 text-sm text-muted">No docs yet. <a href="docs.html" class="font-bold text-blue">Create one</a></p>`;
+  // goals
+  const goals = R.goals || [];
+  $("goals").innerHTML = goals.length ? goals.slice(0, 3).map((r) => `<button class="block w-full text-left group" data-g="${r._id}"><div class="flex justify-between items-baseline gap-3"><b class="text-sm truncate group-hover:text-blue">${esc(r.title)}</b><span class="text-xs text-muted shrink-0">${r.date ? "by " + date(r.date) : ""}</span></div>${Mods.M.goals.preview(r)}</button>`).join("")
+    : `<div class="text-center py-4"><span class="w-12 h-12 mx-auto rounded-full bg-yellow-soft text-yellow-deep grid place-items-center"><i class="fa-solid fa-bullseye"></i></span><p class="font-bold mt-3 text-sm">Set your first goal</p><p class="text-xs text-muted">Sales this quarter, new clients, savings…</p><button class="bz-btn bz-btn-primary bz-btn-sm mt-3" onclick="Mods.form('goals', {}, BZ_RELOAD)">New goal</button></div>`;
+  $("goals").querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => Mods.view("goals", goals.find((x) => x._id === b.dataset.g), load)));
+  // today line
+  const dueToday = allT.filter((r) => r.date && r.date < t0 + DAY).length;
+  $("todayLine").innerHTML = [`<b class="text-ink">${money(K.today?.sales || 0)}</b> in today`, `<b class="text-ink">${dueToday}</b> task${dueToday === 1 ? "" : "s"} due`, K.owedTotal ? `<b class="text-ink">${moneyShort(K.owedTotal)}</b> to collect` : ""].filter(Boolean).join('<span class="mx-2 text-[#D0D0D4]">/</span>');
+  // agenda
+  const items = [];
+  K.orders.dueSoon.forEach((o) => items.push({ at: o.dueDate, text: `Order for ${o.customerName}`, icon: "fa-bag-shopping", href: "orders.html", red: o.dueDate < now }));
+  recMods.forEach((m) => (R[m] || []).forEach((r) => { const a = Mods.M[m].agenda && Mods.M[m].agenda(r); if (a && a.at < t0 + 8 * DAY && a.at >= t0 - 7 * DAY) items.push({ ...a, icon: Mods.M[m].icon, href: Mods.href(m, "../").replace("../app/", "") }); }));
+  items.sort((a, b) => a.at - b.at);
+  $("agenda").innerHTML = items.length ? items.slice(0, 5).map((i) => { const d = new Date(i.at), isToday = i.at >= t0 && i.at < t0 + DAY, late = i.red || i.at < t0;
+    return `<a href="${i.href}" class="bz-row"><span class="w-11 h-11 shrink-0 rounded-full grid place-content-center text-center leading-none ${late ? "bg-[#FDECEC] text-danger" : isToday ? "bg-blue text-white" : "bg-paper"}"><span class="text-[9px] font-bold uppercase">${isToday ? "Today" : d.toLocaleDateString("en-GB", { weekday: "short" })}</span><span class="font-extrabold ${isToday && (d.getHours() || d.getMinutes()) ? "text-[10px]" : "text-sm"}">${isToday && (d.getHours() || d.getMinutes()) ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : d.getDate()}</span></span>
+      <span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">${esc(i.text)}</span><span class="block text-xs ${late ? "text-danger font-bold" : "text-muted"}">${late ? "Overdue" : date(i.at)}</span></span><i class="fa-solid ${i.icon} text-muted text-sm"></i></a>`; }).join("")
+    : `<div class="px-5 pb-6 pt-2 text-center"><span class="w-14 h-14 mx-auto rounded-full bg-blue-soft text-blue grid place-items-center text-xl"><i class="fa-solid fa-mug-hot"></i></span><p class="font-bold mt-3">Nothing due this week</p><p class="text-sm text-muted">Bookings, deadlines and orders will show here.</p></div>`;
+  // chart
+  const labels = S.series.map((s) => S.monthlySeries ? new Date(s.label + "-01").toLocaleString("en-GB", { month: "short" }) : new Date(s.label).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+  Chart.defaults.font.family = '"Inter", sans-serif'; Chart.defaults.color = "#8B8E98"; Chart.defaults.font.size = 11;
+  const ctx = $("chart").getContext("2d");
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, { type: "bar", data: { labels, datasets: [{ label: "Money in", data: S.series.map((s) => s.sales), backgroundColor: "#3D2EFF", borderRadius: 6, borderSkipped: false, maxBarThickness: 18, categoryPercentage: .7, barPercentage: .9 }, { label: "Money out", data: S.series.map((s) => s.expenses), backgroundColor: "#DDFF4A", borderRadius: 6, borderSkipped: false, maxBarThickness: 18, categoryPercentage: .7, barPercentage: .9 }] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: "#0E0E10", padding: 10, cornerRadius: 10, callbacks: { label: (c) => ` ${c.dataset.label}: ${money(c.parsed.y)}` } } },
+      scales: { y: { ticks: { callback: (v) => moneyShort(v), maxTicksLimit: 5 }, grid: { color: "#F0F0EB" }, border: { display: false } }, x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } } } } });
+  const inT = S.series.reduce((a, x) => a + x.sales, 0), outT = S.series.reduce((a, x) => a + x.expenses, 0), best = S.series.reduce((a, x) => (x.sales > (a?.sales || 0) ? x : a), null);
+  $("flowTitle").innerHTML = `${{ today: "Last 14 days", week: "This week", month: "This month", year: "This year" }[period]} · <b class="text-ink">${moneyShort(inT - outT)}</b> kept`;
+  // job widgets
+  $("workTitle").textContent = P ? "Your work" : "Your sections"; $("workSub").textContent = P ? P.label : "";
+  const W_ = MODS.map((m) => { const cfg = Mods.M[m]; const w = m === "orders" ? { stat: K.orders.pending + K.orders.ready, statLabel: "open orders", list: K.orders.dueSoon.slice(0, 4).map((o) => ({ t: o.customerName, s: "Due " + date(o.dueDate), v: moneyShort(o.total - o.deposit), red: o.dueDate < now })) } : cfg.widget(R[m] || []); return { m, cfg, w, has: m === "orders" ? (K.orders.pending + K.orders.ready) > 0 || K.orders.dueSoon.length > 0 : (R[m] || []).length > 0 }; });
+  const fullW = W_.filter((x) => x.has), emptyW = W_.filter((x) => !x.has);
+  $("wempty").innerHTML = emptyW.length ? `<div class="tl-wempty"><span class="text-[12.5px] font-bold text-muted mr-1">Start using</span>${emptyW.map(({ m, cfg }) => `<button class="tl-wchip" ${m === "orders" ? "data-new-order" : `data-new="${m}"`} data-w="mod-${m}"><i class="fa-solid ${cfg.icon}"></i>${esc(cfg.label)}<span><i class="fa-solid fa-plus"></i></span></button>`).join("")}</div>` : "";
+  $("wempty").querySelectorAll("[data-new]").forEach((b) => (b.onclick = () => Mods.form(b.dataset.new, {}, load)));
+  $("wempty").querySelectorAll("[data-new-order]").forEach((b) => (b.onclick = () => Slat.orderForm({}, load)));
+  $("widgets").innerHTML = (fullW.length ? fullW : W_.slice(0, 4)).map(({ m }) => m).map((m) => { const cfg = Mods.M[m];
+    const w = m === "orders" ? { stat: K.orders.pending + K.orders.ready, statLabel: "open orders", list: K.orders.dueSoon.slice(0, 4).map((o) => ({ t: o.customerName, s: "Due " + date(o.dueDate), v: moneyShort(o.total - o.deposit), red: o.dueDate < now })) } : cfg.widget(R[m] || []);
+    const href = Mods.href(m, "../").replace("../app/", ""), top = w.list[0];
+    return `<section data-w="mod-${m}" class="tl-wtile"><div class="flex items-center gap-2.5"><span class="tl-wic"><i class="fa-solid ${cfg.icon}"></i></span><a href="${href}" class="font-bold text-[14px] truncate flex-1 min-w-0 hover:text-blue">${cfg.label}</a>
+      <button class="tl-wplus" ${m === "orders" ? "data-new-order" : `data-new="${m}"`} aria-label="New ${esc(cfg.singular || "item")}" title="New ${esc(cfg.singular || "item")}"><i class="fa-solid fa-plus"></i></button></div>
+      <a href="${href}" class="block mt-3"><span class="bz-figure text-[1.55rem] tracking-tight">${esc(String(w.stat))}</span> <span class="text-[13px] text-muted font-semibold">${esc(w.statLabel)}</span></a>
+      <div class="tl-wnext">${top ? `<span class="min-w-0 truncate ${top.red ? "text-danger font-bold" : ""}">${esc(top.t)}${top.s ? `<span class="text-muted font-normal"> · ${esc(top.s)}</span>` : ""}</span>${top.v ? `<b class="bz-num shrink-0 ${top.red ? "text-danger" : ""}">${esc(top.v)}</b>` : ""}` : `<span class="text-muted">Nothing yet</span><a href="${href}" class="font-bold text-blue shrink-0">Open</a>`}</div>
+      </section>`; }).join("");
+  $("widgets").querySelectorAll("[data-new]").forEach((b) => (b.onclick = () => Mods.form(b.dataset.new, {}, load)));
+  $("widgets").querySelectorAll("[data-new-order]").forEach((b) => (b.onclick = () => Slat.orderForm({}, load)));
+  // insights
+  const tone = { good: "bg-blue-soft text-blue", warn: "bg-yellow-soft text-yellow-deep", neutral: "bg-white text-ink ring-1 ring-line" };
+  $("insights").innerHTML = Slat.insights(K, { today: "today", week: "this week", month: "this month", year: "this year" }[period]).slice(0, 4).map((i) => `<div class="rounded-2xl bg-[#FAFAF8] p-4 flex gap-3 items-start"><span class="w-9 h-9 shrink-0 rounded-full grid place-items-center text-sm ${tone[i.tone]}"><i class="fa-solid ${i.icon}"></i></span><p class="text-[13.5px] leading-snug">${i.text}</p></div>`).join("");
+  // owed
+  $("owedTotal").textContent = K.owedTotal ? money(K.owedTotal) : "";
+  $("owed").innerHTML = K.owedToYou.length ? K.owedToYou.slice(0, 5).map((c) => `<div class="bz-row"><span class="w-9 h-9 shrink-0 rounded-full bg-blue-soft text-blue grid place-items-center text-sm font-extrabold">${esc((c.name[0] || "?").toUpperCase())}</span><span class="flex-1 min-w-0"><span class="block font-bold text-sm truncate">${esc(c.name)}</span><span class="block text-xs text-muted">${c.entries} unpaid</span></span><span class="bz-figure text-sm">${money(c.amount)}</span></div>`).join("")
+    : `<p class="px-5 pb-5 pt-2 text-sm text-muted">Nobody owes you right now.</p>`;
+  // receipts
+  const rr = rc.slice(0, 6), circle = (inner, l, s, h) => `<a href="${h}" class="group w-[78px] text-center">${inner}<div class="text-[12px] font-bold truncate mt-2">${l}</div><div class="text-[11px] text-muted truncate">${s}</div></a>`;
+  $("rcpts").innerHTML = rr.map((r) => circle(`<span class="block w-[78px] h-[78px] rounded-full overflow-hidden ring-1 ring-line group-hover:ring-[3px] group-hover:ring-blue transition-all"><img src="${esc(r.url)}" alt="" loading="lazy" class="w-full h-full object-cover"></span>`, esc(r.vendor || "Unlabelled"), r.amount ? moneyShort(r.amount) : date(r.date), "receipts.html")).join("")
+    + circle(`<span class="w-[78px] h-[78px] rounded-full border-2 border-dashed border-[#D6D6CF] grid place-items-center text-muted group-hover:border-blue group-hover:text-blue transition"><i class="fa-solid fa-camera"></i></span>`, "Snap one", "Add receipt", "receipts.html?snap=1");
+
+  // For you today: short, useful nudges from the data
+  const fyC = [];
+  const ovd = allT.filter((r) => r.date && r.date < t0);
+  if (ovd.length) fyC.push({ i: "fa-triangle-exclamation", c: "bg-[#FDECEC] text-danger", t: `${ovd.length} overdue task${ovd.length > 1 ? "s" : ""}`, s: ovd[0].title, a: "Open tasks", h: "m.html?k=tasks" });
+  if (K.owedTotal > 0) fyC.push({ i: "fa-hand-holding-dollar", c: "bg-blue-soft text-blue", t: `Collect ${moneyShort(K.owedTotal)}`, s: K.owedToYou.slice(0, 2).map((x) => x.name).join(", ") + (K.owedToYou.length > 2 ? ` +${K.owedToYou.length - 2}` : "") + " owe you", a: "Who owes me", h: "ai.html?skill=owed" });
+  const nextA = items.find((i) => i.at >= now); if (nextA) fyC.push({ i: "fa-calendar-day", c: "bg-yellow-soft text-yellow-deep", t: nextA.text, s: (nextA.at < t0 + DAY ? "Today" : date(nextA.at)) + (new Date(nextA.at).getHours() ? " · " + new Date(nextA.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : ""), a: "Open", h: nextA.href });
+  const g0 = (R.goals || [])[0]; if (g0 && g0.data?.target) { const p = Math.round(((Number(g0.data.current) || 0) / Number(g0.data.target)) * 100); fyC.push({ i: "fa-bullseye", c: "bg-paper text-ink", t: `${p}% to “${g0.title}”`, s: g0.date ? "Target date " + date(g0.date) : "Keep going", a: "Update", h: "m.html?k=goals" }); }
+  if (!T.sales && !T.expenses) fyC.push({ i: "fa-plus", c: "bg-blue text-white", t: "Record your first sale", s: "Your profit and charts fill in as you go", a: "Record sale", fn: () => Slat.entryForm({ type: "sale", onSaved: load }) });
+  const bizOff = ["staff", "suppliers", "leads", "budgets"].filter((k) => Mods.M[k] && !MODS.includes(k));
+  if (bizOff.length) fyC.push({ i: Mods.M[bizOff[0]].icon, c: "bg-ink text-yellow", t: `Try ${Mods.M[bizOff[0]].label}`, s: Mods.M[bizOff[0]].desc.split(".")[0], a: "Add section", h: "sections.html" });
+  fyC.push({ i: "fa-gamepad", c: "bg-paper text-ink", t: "Take a 5-minute break", s: "Chess, Tag, Sudoku and 37 more", a: "Play", h: "games.html" });
+  $("foryou").innerHTML = fyC.slice(0, 5).map((x, n) => `<${x.h ? `a href="${x.h}"` : `button data-fy="${n}"`} class="tl-fycard"><span class="tl-fyic ${x.c}"><i class="fa-solid ${x.i}"></i></span><span class="min-w-0 flex-1"><b>${esc(x.t)}</b><small>${esc(x.s || "")}</small></span><span class="tl-fya">${esc(x.a)} <i class="fa-solid fa-arrow-right"></i></span></${x.h ? "a" : "button"}>`).join("");
+  $("foryou").querySelectorAll("[data-fy]").forEach((b) => (b.onclick = () => fyC[+b.dataset.fy].fn()));
+  applyHidden();
+}
+load();
+
+})();
+</script>
+</body></html>

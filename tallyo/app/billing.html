@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan & billing · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="grid lg:grid-cols-3 gap-4">
+  <section class="bz-panel bz-panel-pad lg:col-span-2" id="plan"></section>
+  <section class="bz-panel bz-panel-pad"><div class="text-sm text-muted">Credits</div><div class="font-display font-bold text-4xl mt-1 bz-num" id="cr"></div><p class="text-sm text-muted mt-2">Used for AI writing, AI insights and AI image edits after your free daily uses.</p></section>
+</div>
+<h2 class="font-display font-bold text-xl mt-8">Upgrade or top up</h2>
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4" id="buy"></div>
+<p class="text-sm text-muted mt-3"><i class="fa-solid fa-lock mr-1"></i>Payments are processed securely by Paystack: card, bank transfer or USSD.</p>
+<h2 class="font-display font-bold text-xl mt-8">Payment history</h2>
+<section class="bz-panel mt-4 overflow-hidden"><div id="hist" class="bz-scroll-x"></div></section>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "billing", title: "Plan & billing" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const ref = param("reference") || param("trxref");
+if (ref) { toast("Confirming your payment…");
+  try { const r = await api.a("billing:verify", { reference: ref }); if (r.status === "success") toast("Payment confirmed. Thank you!"); else toast("Payment was not completed (" + r.status + ").", "err"); }
+  catch (e) { toast(e.message, "err"); }
+  history.replaceState(null, "", "billing.html"); }
+const m = await BZ.refreshMe();
+const [prices, hist] = await Promise.all([api.q("billing:prices", {}, { auth: false }), api.q("billing:history")]);
+document.getElementById("cr").textContent = m.credits;
+document.getElementById("plan").innerHTML = m.plan === "pro"
+  ? `<div class="text-sm text-muted">Current plan</div><div class="font-display font-bold text-3xl mt-1">Pro</div><p class="mt-2">Active until <b>${date(m.planExpiresAt)}</b>. Buying more Pro time extends this date.</p>`
+  : `<div class="text-sm text-muted">Current plan</div><div class="font-display font-bold text-3xl mt-1">Free</div><p class="mt-2 text-ink/80">20 documents a month, 30 days of analytics, daily free AI uses. Pro removes the limits and adds 300 credits a month.</p><a href="../pricing.html" class="text-ledger font-semibold text-sm mt-2 inline-block">Compare plans</a>`;
+const ITEMS = [["pro_monthly", "fa-crown", "300 credits included"], ["pro_yearly", "fa-crown", "3,600 credits included · 2 months free"], ["credits_100", "fa-coins", "Never expire"], ["credits_500", "fa-coins", "Best value · never expire"]];
+document.getElementById("buy").innerHTML = ITEMS.map(([k, ic, sub]) => `<div class="bz-panel p-5 flex flex-col"><i class="fa-solid ${ic} text-ledger"></i><div class="font-semibold mt-2">${esc(prices[k].label)}</div>
+  <div class="font-display font-bold text-2xl bz-num mt-1">${money(prices[k].amount / 100)}</div><div class="text-xs text-muted mt-1 flex-1">${sub}</div>
+  <button class="bz-btn ${k.startsWith("pro") ? "bz-btn-primary" : "bz-btn-ghost"} mt-4" data-buy="${k}" data-busy="Opening Paystack…">${k.startsWith("pro") ? (m.plan === "pro" ? "Extend Pro" : "Upgrade") : "Buy credits"}</button></div>`).join("");
+document.getElementById("buy").onclick = (e) => { const b = e.target.closest("[data-buy]"); if (!b) return;
+  busy(b, async () => { const r = await api.a("billing:initialize", { purpose: b.dataset.buy }); location.href = r.url; }).catch(() => {}); };
+document.getElementById("hist").innerHTML = hist.length ? `<table class="bz-table"><thead><tr><th>Date</th><th>Item</th><th>Reference</th><th class="text-right">Amount</th><th>Status</th></tr></thead><tbody>` +
+  hist.map((p) => `<tr><td class="text-muted">${date(p.createdAt)}</td><td>${esc(prices[p.purpose]?.label || p.purpose)}</td><td class="text-muted text-xs">${esc(p.reference)}</td><td class="text-right bz-num">${money(p.amount / 100)}</td><td><span class="bz-chip bz-chip-${p.status}">${p.status}</span></td></tr>`).join("") + `</tbody></table>`
+  : `<p class="p-6 text-muted">No payments yet.</p>`;
+
+})();
+</script>
+</body></html>

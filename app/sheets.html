@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spreadsheets · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="/vendor/xlsx.full.min.js"></script><script src="../js/sheet-engine.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-table-cells"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Spreadsheets</h2><p class="text-muted">Formulas, templates and Excel import/export. Saved as you type.</p><p class="text-sm font-semibold mt-1" id="lim"></p></div></div>
+  <a href="analyze.html" class="bz-btn bz-btn-dark"><i class="fa-solid fa-magnifying-glass-chart text-yellow"></i>Analyse an Excel file</a>
+</div>
+<h3 class="font-extrabold text-lg mt-8">Start something new</h3>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mt-3" id="tpls"><button data-tpl="blank" class="bz-panel p-4 text-left hover:-translate-y-1 hover:shadow-lg transition group" style="--c:#fff">
+  <span class="w-12 h-12 rounded-full grid place-items-center text-lg group-hover:rotate-12 group-hover:scale-110 transition" style="background:#E4572E;color:#fff"><i class="fa-solid fa-plus"></i></span>
+  <div class="font-semibold mt-3">Blank spreadsheet</div><div class="text-sm text-muted">Start from an empty grid</div></button><button data-tpl="sales" class="bz-panel p-4 text-left hover:-translate-y-1 hover:shadow-lg transition group" style="--c:#E4572E">
+  <span class="w-12 h-12 rounded-full grid place-items-center text-lg group-hover:rotate-12 group-hover:scale-110 transition" style="background:#FDEBDD;color:#121212"><i class="fa-solid fa-cash-register"></i></span>
+  <div class="font-semibold mt-3">Daily sales log</div><div class="text-sm text-muted">Item, quantity, price and totals</div></button><button data-tpl="stock" class="bz-panel p-4 text-left hover:-translate-y-1 hover:shadow-lg transition group" style="--c:#E4572E">
+  <span class="w-12 h-12 rounded-full grid place-items-center text-lg group-hover:rotate-12 group-hover:scale-110 transition" style="background:#FDEBDD;color:#121212"><i class="fa-solid fa-boxes-stacked"></i></span>
+  <div class="font-semibold mt-3">Stock / inventory</div><div class="text-sm text-muted">Stock in, sold, closing stock, reorder alerts</div></button><button data-tpl="budget" class="bz-panel p-4 text-left hover:-translate-y-1 hover:shadow-lg transition group" style="--c:#E4572E">
+  <span class="w-12 h-12 rounded-full grid place-items-center text-lg group-hover:rotate-12 group-hover:scale-110 transition" style="background:#FDEBDD;color:#121212"><i class="fa-solid fa-piggy-bank"></i></span>
+  <div class="font-semibold mt-3">Monthly budget</div><div class="text-sm text-muted">Budget vs actual by category</div></button><button data-tpl="prices" class="bz-panel p-4 text-left hover:-translate-y-1 hover:shadow-lg transition group" style="--c:#E4572E">
+  <span class="w-12 h-12 rounded-full grid place-items-center text-lg group-hover:rotate-12 group-hover:scale-110 transition" style="background:#FDEBDD;color:#121212"><i class="fa-solid fa-tags"></i></span>
+  <div class="font-semibold mt-3">Price list</div><div class="text-sm text-muted">Cost, markup and selling price</div></button><button data-tpl="salary" class="bz-panel p-4 text-left hover:-translate-y-1 hover:shadow-lg transition group" style="--c:#E4572E">
+  <span class="w-12 h-12 rounded-full grid place-items-center text-lg group-hover:rotate-12 group-hover:scale-110 transition" style="background:#FDEBDD;color:#121212"><i class="fa-solid fa-users"></i></span>
+  <div class="font-semibold mt-3">Staff salaries</div><div class="text-sm text-muted">Basic pay, allowances, deductions, net pay</div></button><button data-tpl="debtors" class="bz-panel p-4 text-left hover:-translate-y-1 hover:shadow-lg transition group" style="--c:#E4572E">
+  <span class="w-12 h-12 rounded-full grid place-items-center text-lg group-hover:rotate-12 group-hover:scale-110 transition" style="background:#FDEBDD;color:#121212"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+  <div class="font-semibold mt-3">Debtors list</div><div class="text-sm text-muted">Who owes you and how much is left</div></button></div>
+<div class="flex items-center justify-between mt-10"><h3 class="font-extrabold text-lg">Your spreadsheets</h3>
+  <label class="bz-btn bz-btn-ghost bz-btn-sm cursor-pointer"><i class="fa-solid fa-file-import"></i>Import Excel / CSV<input type="file" id="imp" accept=".xlsx,.xls,.csv" class="sr-only"></label></div>
+<div id="list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "sheets", title: "Spreadsheets" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const S = window.SheetEngine;
+const MAX = me.plan === "pro" ? Infinity : 3;
+const H = { b: 1, bg: "#FDEBDD" }, T = { b: 1, bg: "#FFF3D1" }, N = { f: "naira" };
+function build(head, rowsN, rowFn, totals) {
+  const cells = {}; head.forEach((h, c) => (cells[S.refName(c, 0)] = { v: h, s: H }));
+  for (let r = 1; r <= rowsN; r++) rowFn(r + 1).forEach((x, c) => { if (x && (x.v !== undefined)) cells[S.refName(c, r)] = x; });
+  if (totals) totals(rowsN + 2).forEach((x, c) => { if (x) cells[S.refName(c, rowsN + 1)] = x; });
+  return cells;
+}
+const TEMPLATES = {
+  blank: () => ({ title: "Untitled spreadsheet", cells: {} }),
+  sales: () => ({ title: "Daily sales log", widths: { 0: 110, 1: 200, 5: 130 }, cells: build(["Date", "Item", "Qty", "Unit price", "Total", "Payment"], 30,
+    (n) => [null, null, null, { v: "", s: N }, { v: `=IF(C${n}="","",C${n}*D${n})`, s: N }], (n) => [{ v: "Total", s: T }, { v: "", s: T }, { v: `=SUM(C2:C${n - 1})`, s: T }, { v: "", s: T }, { v: `=SUM(E2:E${n - 1})`, s: { ...T, f: "naira" } }, { v: "", s: T }]) }),
+  stock: () => ({ title: "Stock / inventory", widths: { 0: 190, 7: 110 }, cells: build(["Item", "Opening stock", "Stock in", "Sold", "Closing stock", "Unit cost", "Stock value", "Status"], 25,
+    (n) => [null, null, null, null, { v: `=IF(A${n}="","",B${n}+C${n}-D${n})` }, { v: "", s: N }, { v: `=IF(A${n}="","",E${n}*F${n})`, s: N }, { v: `=IF(A${n}="","",IF(E${n}<5,"Reorder","OK"))` }], (n) => [{ v: "Total stock value", s: T }, null, null, null, null, null, { v: `=SUM(G2:G${n - 1})`, s: { ...T, f: "naira" } }]) }),
+  budget: () => { const cats = ["Rent", "Stock / inventory", "Salaries", "Transport", "Fuel & generator", "Electricity", "Data & airtime", "Marketing", "Repairs", "Other"];
+    return { title: "Monthly budget", widths: { 0: 180 }, cells: build(["Category", "Budgeted", "Actual", "Difference", "% used"], cats.length,
+      (n) => [{ v: cats[n - 2] }, { v: "", s: N }, { v: "", s: N }, { v: `=B${n}-C${n}`, s: N }, { v: `=IF(B${n}=0,0,C${n}/B${n})`, s: { f: "percent" } }], (n) => [{ v: "Total", s: T }, { v: `=SUM(B2:B${n - 1})`, s: { ...T, f: "naira" } }, { v: `=SUM(C2:C${n - 1})`, s: { ...T, f: "naira" } }, { v: `=B${n}-C${n}`, s: { ...T, f: "naira" } }, { v: `=IF(B${n}=0,0,C${n}/B${n})`, s: { ...T, f: "percent" } }]) }; },
+  prices: () => ({ title: "Price list", widths: { 0: 200 }, cells: build(["Product", "Cost price", "Markup %", "Selling price", "Profit per unit"], 25,
+    (n) => [null, { v: "", s: N }, { v: "", s: { f: "percent" } }, { v: `=IF(B${n}="","",B${n}*(1+C${n}))`, s: N }, { v: `=IF(B${n}="","",D${n}-B${n})`, s: N }]) }),
+  salary: () => ({ title: "Staff salaries", widths: { 0: 180, 1: 140 }, cells: build(["Name", "Role", "Basic pay", "Allowances", "Deductions", "Net pay"], 15,
+    (n) => [null, null, { v: "", s: N }, { v: "", s: N }, { v: "", s: N }, { v: `=IF(A${n}="","",C${n}+D${n}-E${n})`, s: N }], (n) => [{ v: "Total", s: T }, null, { v: `=SUM(C2:C${n - 1})`, s: { ...T, f: "naira" } }, { v: `=SUM(D2:D${n - 1})`, s: { ...T, f: "naira" } }, { v: `=SUM(E2:E${n - 1})`, s: { ...T, f: "naira" } }, { v: `=SUM(F2:F${n - 1})`, s: { ...T, f: "naira" } }]) }),
+  debtors: () => ({ title: "Debtors list", widths: { 0: 180, 1: 140 }, cells: build(["Customer", "Phone", "Amount owed", "Amount paid", "Balance", "Status"], 25,
+    (n) => [null, null, { v: "", s: N }, { v: "", s: N }, { v: `=IF(A${n}="","",C${n}-D${n})`, s: N }, { v: `=IF(A${n}="","",IF(E${n}<=0,"Cleared","Owing"))` }], (n) => [{ v: "Total owed to you", s: T }, null, null, null, { v: `=SUM(E2:E${n - 1})`, s: { ...T, f: "naira" } }]) }),
+};
+// clean empty placeholders
+const tidy = (cells) => { Object.keys(cells).forEach((k) => { const c = cells[k]; if ((c.v === "" || c.v === undefined) && (!c.s || !Object.keys(c.s).length)) delete cells[k]; }); return cells; };
+async function createFrom(t, extra = {}) {
+  const x = { ...t, ...extra };
+  const id = await api.m("sheets:create", { title: x.title, data: JSON.stringify({ cells: tidy(x.cells), widths: x.widths || {} }), rows: x.rows || 60, cols: x.cols || 12 });
+  location.href = "sheet.html?id=" + id;
+}
+if (param("new")) createFrom(TEMPLATES.blank(), { title: "Untitled spreadsheet" }).catch((e) => toast(e.message, "err"));
+document.getElementById("tpls").onclick = (e) => { const b = e.target.closest("[data-tpl]"); if (!b) return; busy(b, () => createFrom(TEMPLATES[b.dataset.tpl]())).catch(() => {}); };
+document.getElementById("imp").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const wb = XLSX.read(await f.arrayBuffer(), { cellFormula: true }); const ws = wb.Sheets[wb.SheetNames[0]]; if (!ws["!ref"]) return toast("That file looks empty.", "err");
+    const rg = XLSX.utils.decode_range(ws["!ref"]), cells = {}, maxR = me.plan === "pro" ? 2000 : 200;
+    for (let r = rg.s.r; r <= Math.min(rg.e.r, maxR - 1); r++) for (let c = rg.s.c; c <= Math.min(rg.e.c, 51); c++) {
+      const x = ws[XLSX.utils.encode_cell({ r, c })]; if (!x) continue;
+      const raw = x.f ? "=" + x.f : x.t === "n" ? String(x.v) : String(x.w ?? x.v ?? ""); if (raw !== "") cells[S.refName(c, r)] = { v: raw };
+    }
+    await createFrom({ title: f.name.replace(/\.[^.]+$/, ""), cells, rows: Math.min(maxR, Math.max(50, rg.e.r + 10)), cols: Math.min(52, Math.max(10, rg.e.c + 3)) });
+  } catch (err) { toast(err.message || "Couldn't read that file.", "err"); }
+};
+const COLORS = ["#E4572E", "#0E0E10", "#E4572E"];
+async function load() {
+  const rows = await api.q("sheets:list");
+  document.getElementById("lim").textContent = me.plan === "pro" ? "Pro: unlimited spreadsheets, up to 2,000 rows each." : `Free plan: ${rows.length} of 3 spreadsheets used, up to 200 rows each.`;
+  document.getElementById("list").innerHTML = rows.length ? rows.map((s, i) => `<div class="bz-panel p-4 flex gap-3 items-start hover:shadow-lg transition">
+    <a href="sheet.html?id=${s._id}" class="w-12 h-12 shrink-0 rounded-full grid place-items-center text-white" style="background:${COLORS[i % COLORS.length]}"><i class="fa-solid fa-table-cells"></i></a>
+    <a href="sheet.html?id=${s._id}" class="flex-1 min-w-0"><div class="font-semibold truncate">${esc(s.title)}</div><div class="text-sm text-muted">Edited ${date(s.updatedAt)} · ${s.rows} rows</div></a>
+    <div class="flex gap-1"><button class="bz-btn bz-btn-ghost bz-btn-sm" data-dup="${s._id}" aria-label="Duplicate" title="Duplicate"><i class="fa-regular fa-copy"></i></button><button class="bz-btn bz-btn-danger bz-btn-sm" data-del="${s._id}" aria-label="Delete" title="Delete"><i class="fa-solid fa-trash"></i></button></div></div>`).join("")
+    : `<div class="sm:col-span-2 lg:col-span-3 bz-panel">${empty("fa-table-cells", "No spreadsheets yet", "Pick a template above. The daily sales log is a good place to start.")}</div>`;
+}
+document.getElementById("list").onclick = async (e) => {
+  const d = e.target.closest("[data-del]"), u = e.target.closest("[data-dup]");
+  try {
+    if (d && await BZ.confirm("Move this spreadsheet to the recycle bin?", { ok: "Move to bin" })) { const tid = await api.m("sheets:remove", { id: d.dataset.del }); load();
+      toast("Moved to the recycle bin", "ok", { icon: "fa-trash", action: { label: "Undo", run: async () => { await api.m("trash:restore", { id: tid }); toast("Brought back"); load(); } } }); }
+    if (u) { const id = await api.m("sheets:duplicate", { id: u.dataset.dup }); toast("Copy created"); load(); }
+  } catch (err) { toast(err.message, "err"); }
+};
+load();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

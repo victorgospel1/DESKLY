@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDF tools · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<h2 class="font-display font-bold text-2xl">PDF tools</h2><p class="text-muted">Everything runs on your device. Files are never uploaded.</p>
+<div class="flex flex-wrap gap-1.5 mt-6" id="modes">
+  <button data-m="merge" class="bz-btn bz-btn-sm bz-btn-primary">Merge PDFs</button><button data-m="split" class="bz-btn bz-btn-sm bz-btn-ghost">Extract pages</button>
+  <button data-m="img2pdf" class="bz-btn bz-btn-sm bz-btn-ghost">Photos to PDF</button><button data-m="pdf2img" class="bz-btn bz-btn-sm bz-btn-ghost">PDF to images</button>
+  <button data-m="compress" class="bz-btn bz-btn-sm bz-btn-ghost">Compress</button>
+</div>
+<section class="bz-panel bz-panel-pad mt-4" id="tool"></section>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "pdf-tools", title: "PDF tools" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const { PDFDocument } = PDFLib;
+const MODES = {
+  merge: ["Merge PDFs", "Combine several PDFs into one, in the order shown.", "application/pdf", true, "Merge and download"],
+  split: ["Extract pages", "Pull out the pages you need, e.g. 1-3, 5.", "application/pdf", false, "Extract and download"],
+  img2pdf: ["Photos to PDF", "Turn photos of receipts or documents into one PDF.", "image/png,image/jpeg", true, "Make PDF"],
+  pdf2img: ["PDF to images", "Save each page as a JPG image.", "application/pdf", false, "Convert"],
+  compress: ["Compress PDF", "Shrink large scanned PDFs for WhatsApp and email. Text becomes an image, so use this for scans.", "application/pdf", false, "Compress and download"],
+};
+let mode = "merge", files = [];
+const T = document.getElementById("tool");
+function drawMode() {
+  const [t, d, acc, multi, cta] = MODES[mode]; files = [];
+  document.querySelectorAll("[data-m]").forEach((b) => b.className = "bz-btn bz-btn-sm " + (b.dataset.m === mode ? "bz-btn-primary" : "bz-btn-ghost"));
+  T.innerHTML = `<h3 class="font-semibold text-lg">${t}</h3><p class="text-sm text-muted">${d}</p>
+    <label class="mt-4 block border-2 border-dashed border-line rounded-xl p-6 text-center cursor-pointer hover:border-ledger"><i class="fa-solid fa-file-arrow-up text-2xl text-ledger"></i><div class="font-semibold mt-2">Choose ${multi ? "files" : "a file"}</div>
+    <input type="file" id="in" accept="${acc}" ${multi ? "multiple" : ""} class="sr-only"></label>
+    <ol id="list" class="mt-4 space-y-2"></ol>
+    ${mode === "split" ? `<div class="mt-4"><label class="bz-label" for="pages">Pages to keep</label><input id="pages" class="bz-input" placeholder="e.g. 1-3, 5"><p class="bz-help" id="pc"></p></div>` : ""}
+    ${mode === "compress" ? `<div class="mt-4"><label class="bz-label" for="ql">Quality</label><select id="ql" class="bz-input"><option value="0.5">Smallest file</option><option value="0.65" selected>Balanced</option><option value="0.8">Better quality</option></select></div>` : ""}
+    <button id="go" class="bz-btn bz-btn-primary mt-5" disabled data-busy="Working…">${cta}</button>`;
+  T.querySelector("#in").onchange = async (e) => { files = multi ? files.concat([...e.target.files]) : [...e.target.files]; e.target.value = ""; drawList();
+    if (mode === "split" && files[0]) { const d = await PDFDocument.load(await files[0].arrayBuffer(), { ignoreEncryption: true }); T.querySelector("#pc").textContent = "This PDF has " + d.getPageCount() + " pages."; } };
+  T.querySelector("#go").onclick = (e) => busy(e.currentTarget, run);
+}
+function drawList() {
+  T.querySelector("#go").disabled = !files.length;
+  T.querySelector("#list").innerHTML = files.map((f, i) => `<li class="flex items-center gap-2 text-sm border border-line rounded-lg px-3 py-2"><i class="fa-regular ${f.type.includes("pdf") ? "fa-file-pdf" : "fa-image"} text-muted"></i><span class="truncate flex-1">${esc(f.name)}</span><span class="text-muted">${(f.size / 1024 / 1024).toFixed(2)} MB</span>
+    ${files.length > 1 ? `<button data-up="${i}" class="px-1.5" aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>` : ""}<button data-x="${i}" class="px-1.5 text-muted" aria-label="Remove"><i class="fa-solid fa-xmark"></i></button></li>`).join("");
+  T.querySelector("#list").onclick = (e) => { const up = e.target.closest("[data-up]"), x = e.target.closest("[data-x]");
+    if (up && +up.dataset.up > 0) { const i = +up.dataset.up; [files[i - 1], files[i]] = [files[i], files[i - 1]]; } if (x) files.splice(+x.dataset.x, 1); drawList(); };
+}
+document.getElementById("modes").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) { mode = b.dataset.m; drawMode(); } };
+const saveDoc = async (doc, name) => BZ.download(new Blob([await doc.save()], { type: "application/pdf" }), name);
+async function run() {
+  if (mode === "merge") { const out = await PDFDocument.create();
+    for (const f of files) { const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true }); (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p)); }
+    await saveDoc(out, "merged.pdf"); toast("Merged " + files.length + " files"); }
+  if (mode === "split") { const src = await PDFDocument.load(await files[0].arrayBuffer(), { ignoreEncryption: true }); const n = src.getPageCount(); const idx = [];
+    for (const part of (T.querySelector("#pages").value || "").split(",")) { const [a, b] = part.split("-").map((s) => parseInt(s.trim(), 10)); if (!a) continue; for (let p = a; p <= (b || a); p++) if (p >= 1 && p <= n) idx.push(p - 1); }
+    if (!idx.length) throw new Error("Enter the pages to keep, e.g. 1-3, 5.");
+    const out = await PDFDocument.create(); (await out.copyPages(src, idx)).forEach((p) => out.addPage(p)); await saveDoc(out, files[0].name.replace(/\.pdf$/i, "") + "-pages.pdf"); }
+  if (mode === "img2pdf") { const out = await PDFDocument.create();
+    for (const f of files) { const bytes = await f.arrayBuffer(); const img = f.type === "image/png" ? await out.embedPng(bytes) : await out.embedJpg(bytes);
+      const W = 595, H = 842, s = Math.min((W - 40) / img.width, (H - 40) / img.height); const page = out.addPage([W, H]);
+      page.drawImage(img, { x: (W - img.width * s) / 2, y: (H - img.height * s) / 2, width: img.width * s, height: img.height * s }); }
+    await saveDoc(out, "photos.pdf"); }
+  if (mode === "pdf2img" || mode === "compress") {
+    const pdf = await pdfjsLib.getDocument({ data: await files[0].arrayBuffer() }).promise; const q = mode === "compress" ? Number(T.querySelector("#ql").value) : 0.9;
+    const out = mode === "compress" ? await PDFDocument.create() : null; const zip = mode === "pdf2img" ? new JSZip() : null;
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p); const vp = page.getViewport({ scale: mode === "compress" ? 1.5 : 2 });
+      const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      const url = c.toDataURL("image/jpeg", q);
+      if (zip) zip.file(`page-${p}.jpg`, url.split(",")[1], { base64: true });
+      else { const img = await out.embedJpg(url); const pg = out.addPage([vp.width / 1.5, vp.height / 1.5]); pg.drawImage(img, { x: 0, y: 0, width: pg.getWidth(), height: pg.getHeight() }); }
+    }
+    const base = files[0].name.replace(/\.pdf$/i, "");
+    if (zip) BZ.download(await zip.generateAsync({ type: "blob" }), base + "-images.zip");
+    else { const bytes = await out.save(); BZ.download(new Blob([bytes], { type: "application/pdf" }), base + "-compressed.pdf");
+      toast(`Done: ${(files[0].size / 1048576).toFixed(2)} MB → ${(bytes.length / 1048576).toFixed(2)} MB`); }
+  }
+}
+drawMode();
+
+})();
+</script>
+</body></html>

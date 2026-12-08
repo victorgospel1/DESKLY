@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Games · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script><link rel="stylesheet" href="../css/games.css?v=9.037105"><script src="../js/games/gk.js"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="tg-hub-h">
+  <div><p class="text-[13px] font-bold text-blue">Tallyo Games</p><h1 class="mt-1">Take a break between jobs</h1>
+    <p class="text-[14px] text-muted mt-1.5" id="sub"></p></div>
+  <label class="tg-search"><i class="fa-solid fa-magnifying-glass text-muted text-sm"></i><input id="q" placeholder="Search games" aria-label="Search games"><span class="tg-kbd">/</span></label>
+</div>
+
+<div class="grid grid-cols-1 gap-4 mt-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+  <a href="game.html?g=chess#chess" class="tg-feature group min-w-0">
+    <div class="relative z-[1] p-6 sm:p-8 flex flex-col">
+      <span class="inline-flex items-center gap-2 text-[12px] font-bold text-yellow"><i class="fa-solid fa-crown"></i>Featured</span>
+      <h2 class="text-[2rem] sm:text-[2.4rem] font-extrabold tracking-tight leading-none mt-3">Chess</h2>
+      <p class="text-white/70 text-[14.5px] mt-3 max-w-[30rem]">Every rule, from castling to en passant. Play the computer at four levels, from relaxed to properly tough, or pass the phone to a friend.</p>
+      <div class="flex flex-wrap items-center gap-3 mt-auto pt-6"><span class="tg-btn !bg-white !text-ink group-hover:!bg-yellow"><i class="fa-solid fa-play"></i>Play chess</span><span class="text-[13px] text-white/60" id="chessBest"></span></div>
+    </div>
+    <div class="tg-fboard" aria-hidden="true"><div class="tg-mini-board" id="mini"></div></div>
+    <div class="tg-glow"></div>
+  </a>
+  <div class="flex flex-col gap-4 min-w-0">
+    <div class="tg-side"><div class="flex items-center justify-between"><b class="text-[14px]">Keep playing</b><span class="text-[12px] text-muted" id="plays"></span></div><div class="tg-recent mt-3" id="recent"></div></div>
+    <div class="tg-side flex-1"><b class="text-[14px]">Your records</b><div id="records" class="mt-2 space-y-1.5"></div></div>
+  </div>
+</div>
+
+<div class="flex items-center justify-between gap-3 mt-8 mb-3"><div class="tg-cats" id="cats"></div></div>
+<div class="tg-grid" id="grid"></div>
+<p id="none" class="hidden text-center text-muted py-14">No games match that search.</p>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "games", title: "Games" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id), L = GK.LIST, B = GK.bests();
+$("sub").textContent = `${L.length} games: board, puzzle, arcade, brain, word and card games. They work offline once loaded and save your best scores on this device.`;
+// mini board for the feature card
+const row = "♜♞♝♛♚♝♞♜", pcs = [row, "♟♟♟♟♟♟♟♟", "", "", "    ♙   ", "", "♙♙♙♙ ♙♙♙", "♖♘♗♕♔♗♘♖"];
+$("mini").innerHTML = pcs.map((r, ri) => Array.from({ length: 8 }, (_, i) => { const ch = (r[i] || " ").trim(); const white = "♔♕♖♗♘♙".includes(ch); return `<i style="background:${(ri + i) % 2 ? "#8E9CC9" : "#E9ECF5"};color:${white ? "#fff" : "#0E0E10"};${white ? "text-shadow:0 0 1px #0E0E10,0 1px 0 #0E0E10" : ""}">${ch ? ch + "︎" : ""}</i>`; }).join("")).join("");
+if (B.chess) $("chessBest").textContent = `You've won ${GK.fmt("chess", B.chess)}`;
+const recent = GK.S.get("tg_recent", []).map(GK.info).filter(Boolean), plays = GK.S.get("tg_plays", {});
+const total = Object.values(plays).reduce((a, b) => a + b, 0);
+$("plays").textContent = total ? `${total} game${total === 1 ? "" : "s"} played` : "";
+const ic = (g, sz = "w-8 h-8 text-[13px]") => `<span class="${sz} rounded-[10px] grid place-items-center tg-th-${g.cat} shrink-0"><i class="fa-solid ${g.icon}"></i></span>`;
+$("recent").innerHTML = (recent.length ? recent : ["sudoku", "g2048", "wordle", "solitaire"].map(GK.info)).map((g) => `<a href="game.html?g=${g.k}#${g.k}">${ic(g)}${esc(g.title)}</a>`).join("");
+const recs = L.filter((g) => B[g.k] != null).slice(0, 5);
+$("records").innerHTML = recs.length ? recs.map((g) => `<a href="game.html?g=${g.k}#${g.k}" class="flex items-center gap-2.5 py-1 group">${ic(g, "w-7 h-7 text-[12px]")}<span class="flex-1 text-[13px] font-semibold group-hover:text-blue">${esc(g.title)}</span><b class="text-[13px] bz-num">${esc(GK.fmt(g.k, B[g.k]))}</b></a>`).join("")
+  : `<p class="text-[13px] text-muted">Play a game and your best scores show up here.</p>`;
+let cat = param("c") || location.hash.slice(1) || "all", q = "";
+if (!GK.CATS.some(([k]) => k === cat)) cat = "all";
+const count = (c) => c === "all" ? L.length : L.filter((g) => g.cat === c).length;
+function draw() {
+  $("cats").innerHTML = GK.CATS.map(([k, l]) => `<button data-c="${k}" class="${cat === k ? "on" : ""}">${l}<span>${count(k)}</span></button>`).join("");
+  const list = L.filter((g) => (cat === "all" || g.cat === cat) && (!q || (g.title + " " + g.blurb + " " + g.cat).toLowerCase().includes(q)));
+  const label = Object.fromEntries(GK.CATS);
+  $("grid").innerHTML = list.map((g, i) => `<a href="game.html?g=${g.k}#${g.k}" class="tg-tile bz-load" style="animation-delay:${Math.min(i, 16) * 25}ms">
+    <div class="tg-thumb tg-th-${g.cat}"><span class="tg-cat">${label[g.cat]}</span><i class="fa-solid ${g.icon}"></i></div>
+    <div class="tg-tile-b"><b>${esc(g.title)}</b><p>${esc(g.blurb)}</p>${B[g.k] != null ? `<span class="tg-best"><i class="fa-solid fa-trophy"></i>Best: ${esc(GK.fmt(g.k, B[g.k]))}</span>` : ""}</div></a>`).join("");
+  $("none").classList.toggle("hidden", !!list.length);
+}
+$("cats").onclick = (e) => { const b = e.target.closest("[data-c]"); if (b) { cat = b.dataset.c; draw(); } };
+$("q").oninput = () => { q = $("q").value.trim().toLowerCase(); if (q) cat = "all"; draw(); };
+addEventListener("keydown", (e) => { if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); } });
+draw();
+
+})();
+</script>
+</body></html>

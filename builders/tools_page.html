@@ -1,0 +1,22 @@
+<div class="tl-ph flex flex-wrap items-end justify-between gap-4"><div><h2>Business tools</h2><p class="text-muted">A calculator and __N__ ready-made tools for everyday money questions. Nothing here is saved unless you choose to.</p></div></div>
+<div class="tw-top">
+  <section class="tw-calc fx-in" style="--i:1" aria-label="Calculator">
+    <div class="tw-screen"><div class="tw-expr" id="cExpr">&nbsp;</div><div class="tw-res bz-num" id="cRes" aria-live="polite">0</div></div>
+    <div class="tw-quick"><button type="button" data-q="vat">+7.5% VAT</button><button type="button" data-q="off">−10%</button><button type="button" data-q="half">½</button><button type="button" data-q="copy"><i class="fa-regular fa-copy"></i>Copy</button></div>
+    <div class="tw-keys" id="keys">
+      <button type="button" data-k="AC" class="fn">AC</button><button type="button" data-k="back" class="fn" aria-label="Delete"><i class="fa-solid fa-delete-left"></i></button><button type="button" data-k="%" class="fn">%</button><button type="button" data-k="/" class="op">÷</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="*" class="op">×</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="-" class="op">−</button>
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="+" class="op">+</button>
+      <button type="button" data-k="00">00</button><button type="button" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" data-k="=" class="eq">=</button>
+    </div>
+    <div class="tw-foot"><button type="button" id="cSale" class="tw-sale"><i class="fa-solid fa-plus"></i>Record as sale</button><button type="button" id="cExp" class="tw-exp"><i class="fa-solid fa-minus"></i>Expense</button></div>
+    <div class="tw-hist" id="cHist"></div>
+  </section>
+  <section class="tw-all fx-in" style="--i:2"><div class="tw-all-h"><h3>All tools</h3><span>Tap one to open it below</span></div><div class="tw-tiles">__TILES__</div></section>
+</div>
+<div class="tw-bench fx-in" style="--i:3" id="bench">__CALCS__
+  <section class="tw-tool" data-tool="pricelist" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-list"></i></span><div><h3>Price list</h3><p>Turns your saved products into a neat price list to send on WhatsApp or print.</p></div></div>
+    <div class="tw-body"><div class="tw-fields"><div class="flex flex-wrap gap-2"><button type="button" id="pl-wa" class="bz-btn bz-btn-primary"><i class="fa-brands fa-whatsapp"></i>Send on WhatsApp</button><button type="button" id="pl-copy" class="bz-btn bz-btn-ghost"><i class="fa-regular fa-copy"></i>Copy</button><button type="button" id="pl-print" class="bz-btn bz-btn-ghost"><i class="fa-solid fa-print"></i>Print</button></div>
+      <a href="products.html" class="tw-link"><i class="fa-solid fa-tag"></i>Edit products and prices</a></div><div class="tw-out" id="plPrev"><span class="tw-wait"><i class="fa-solid fa-list"></i>Loading your products…</span></div></div></section>
+</div>

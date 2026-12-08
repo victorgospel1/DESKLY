@@ -1,0 +1,17 @@
+{
+  "name": "tallyo",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "convex dev",
+    "deploy": "convex deploy",
+    "serve": "npx serve ."
+  },
+  "dependencies": {
+    "convex": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "typescript": "^5.4.0"
+  }
+}

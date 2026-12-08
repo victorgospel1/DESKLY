@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Expenses · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div><h2 class="font-display font-bold text-2xl">Expenses</h2><p class="text-muted">Everything you spend, so your profit figure is real.</p></div>
+  <div class="flex gap-2"><button id="imp" class="bz-btn bz-btn-ghost"><i class="fa-solid fa-file-import"></i>Import</button><button id="add" class="bz-btn bz-btn-primary"><i class="fa-solid fa-plus"></i>Record expense</button></div>
+</div>
+<div class="flex flex-wrap gap-3 mt-6 items-end">
+  <div><label class="bz-label" for="m">Month</label><input id="m" type="month" class="bz-input"></div>
+  <div class="bz-panel px-4 py-2.5"><div class="text-xs text-muted">Total this month</div><div class="font-display font-bold text-xl bz-num" id="tot">₦0</div></div>
+</div>
+<div id="tbl" class="mt-5"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "expenses", title: "Expenses" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const CATS = ["Stock / inventory", "Rent", "Salaries & wages", "Transport & delivery", "Fuel & generator", "Electricity", "Data & airtime", "Marketing & ads", "Packaging", "Repairs & maintenance", "Bank charges", "Tax & levies", "Equipment", "Other"];
+const mEl = document.getElementById("m"); mEl.value = new Date().toISOString().slice(0, 7);
+let rows = [];
+function form(x = {}) {
+  const m = modal(`<form class="p-6 space-y-4"><h3 class="font-display font-bold text-xl">${x._id ? "Edit expense" : "Record expense"}</h3>
+    <div class="grid grid-cols-2 gap-3"><div><label class="bz-label" for="am">Amount (₦)</label><input id="am" name="amount" type="number" min="1" step="any" class="bz-input" value="${x.amount ?? ""}" required></div>
+    <div><label class="bz-label" for="dt">Date</label><input id="dt" name="date" type="date" class="bz-input" value="${BZ.dateInput(x.date)}" required></div></div>
+    <div><label class="bz-label" for="ct">Category</label><select id="ct" name="category" class="bz-input">${CATS.map((c) => `<option ${c === x.category ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+    <div><label class="bz-label" for="pm">Paid by</label><select id="pm" name="paymentMethod" class="bz-input"><option value="">Not set</option>${["Cash", "Transfer", "POS", "Card"].map((p) => `<option ${p === x.paymentMethod ? "selected" : ""}>${p}</option>`).join("")}</select></div>
+    <div><label class="bz-label" for="nt">Note</label><input id="nt" name="note" class="bz-input" value="${esc(x.note || "")}" placeholder="e.g. 2 bags of rice for resale"></div>
+    <div class="flex justify-end gap-2"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Saving…">Save expense</button></div></form>`);
+  m.el.querySelector("form").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector(".bz-btn-primary"), async () => {
+    const d = formData(e.target);
+    await api.m("expenses:save", { id: x._id, amount: Number(d.amount), date: BZ.fromDateInput(d.date), category: d.category, paymentMethod: d.paymentMethod || undefined, note: d.note || undefined });
+    m.close(); toast("Expense saved"); load(); }); };
+}
+document.getElementById("add").onclick = () => form();
+if (param("new")) form();
+document.getElementById("imp").onclick = () => {
+  const m = modal(`<div class="p-6 space-y-4"><h3 class="font-display font-bold text-xl">Import expenses</h3>
+    <p class="text-sm text-muted">Upload an Excel or CSV file with columns named <b>date</b>, <b>category</b>, <b>amount</b> and optionally <b>note</b>. Dates like 2026-10-03 or 03/10/2026 both work.</p>
+    <input type="file" id="file" accept=".csv,.xlsx,.xls" class="bz-input"><div id="prev" class="text-sm"></div>
+    <div class="flex justify-end gap-2"><button class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" id="go" disabled data-busy="Importing…">Import</button></div></div>`);
+  let parsed = [];
+  m.el.querySelector("#file").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true }); const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+    const pick = (r, k) => { const key = Object.keys(r).find((x) => x.trim().toLowerCase() === k); return key ? r[key] : ""; };
+    const toDate = (v) => { if (v instanceof Date) return v.getTime(); const s = String(v).trim(); const m2 = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+      if (m2) return new Date(+m2[3], +m2[2] - 1, +m2[1], 12).getTime(); const t = Date.parse(s); return isNaN(t) ? Date.now() : t; };
+    parsed = raw.map((r) => ({ date: toDate(pick(r, "date")), category: String(pick(r, "category") || "Other").slice(0, 60), amount: Number(String(pick(r, "amount")).replace(/[^\d.]/g, "")), note: String(pick(r, "note") || "") || undefined })).filter((r) => r.amount > 0);
+    m.el.querySelector("#prev").innerHTML = parsed.length ? `Found <b>${parsed.length}</b> expenses totalling <b class="bz-num">${money(parsed.reduce((s, r) => s + r.amount, 0))}</b>.` : `<span class="text-danger">No rows with an amount were found. Check the column names.</span>`;
+    m.el.querySelector("#go").disabled = !parsed.length;
+  };
+  m.el.querySelector("#go").onclick = (e) => busy(e.currentTarget, async () => { const n = await api.m("expenses:importMany", { rows: parsed.slice(0, 500) }); m.close(); toast(n + " expenses imported"); load(); });
+};
+mEl.onchange = load;
+function render() {
+  const el = document.getElementById("tbl");
+  document.getElementById("tot").textContent = money(rows.reduce((s, r) => s + r.amount, 0));
+  if (!rows.length) { el.innerHTML = empty("fa-wallet", "No expenses this month", "Record what you spend on stock, rent, transport and more.", `<button class="bz-btn bz-btn-primary" onclick="document.getElementById('add').click()">Record expense</button>`); return; }
+  el.innerHTML = `<table class="bz-table"><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="text-right">Amount</th><th></th></tr></thead><tbody>` + rows.map((x) => `<tr>
+    <td class="text-muted whitespace-nowrap">${date(x.date)}</td><td>${esc(x.category)}</td><td class="text-muted">${esc(x.note || "")}</td><td class="text-right bz-num font-semibold">${money(x.amount)}</td>
+    <td class="text-right whitespace-nowrap"><button class="bz-btn bz-btn-ghost bz-btn-sm" data-edit="${x._id}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button>
+    <button class="bz-btn bz-btn-danger bz-btn-sm" data-del="${x._id}" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("") + `</tbody></table>`;
+}
+document.getElementById("tbl").onclick = async (e) => {
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if (ed) form(rows.find((r) => r._id === ed.dataset.edit));
+  if (del && await BZ.confirm("Delete this expense?")) { await api.m("expenses:remove", { id: del.dataset.del }); toast("Deleted"); load(); }
+};
+async function load() {
+  const [y, mo] = mEl.value.split("-").map(Number);
+  rows = await api.q("expenses:list", { from: new Date(y, mo - 1, 1).getTime(), to: new Date(y, mo, 1).getTime() - 1 }); render();
+}
+load();
+
+})();
+</script>
+</body></html>

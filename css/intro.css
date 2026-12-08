@@ -1,0 +1,30 @@
+/* ===== Deckly intro: white screen, one logo that slides in, shakes, squeezes, folds and slides out ===== */
+.dk-intro { position: fixed; inset: 0; z-index: 2147483000; background: #fff; display: grid; place-items: center; overflow: hidden; transition: opacity .45s; cursor: pointer; }
+.dk-intro.out { opacity: 0; pointer-events: none; }
+.dk-lg { position: relative; width: clamp(150px, 20vmin, 220px); height: clamp(150px, 20vmin, 220px); }
+.dk-lg .bg, .dk-lg .mk { position: absolute; display: block; }
+.dk-lg .bg { inset: 0; background: transparent; border-radius: 50%; transition: background .35s; }
+.dk-lg .mk { inset: 0; background: #111; -webkit-mask: var(--mk) center / contain no-repeat; mask: var(--mk) center / contain no-repeat; }
+.dk-lg.v1 .bg { background: #e4572e; } .dk-lg.v1 .mk { background: #fff; inset: 17%; }
+.dk-lg.v2 .bg { background: #1f3d36; } .dk-lg.v2 .mk { background: #c9f03f; inset: 17%; }
+.dk-lg.v3 .bg { background: #d92d20; } .dk-lg.v3 .mk { background: #111; inset: 17%; }
+.dk-lg.v4 .bg { background: #111; } .dk-lg.v4 .mk { background: #e4572e; inset: 17%; }
+.dk-lg.v5 .bg { background: #1f8a4c; } .dk-lg.v5 .mk { background: #fff; inset: 17%; }
+.dk-lg { transform: translateX(120vw); }
+.dk-lg.go { animation: dkMorph 4.2s both; }
+@keyframes dkMorph {
+  0% { transform: translateX(105vw) scale(1.35, .72) rotate(8deg); animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  20% { transform: translateX(-3vw) scale(.92, 1.08) rotate(-2deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  28% { transform: translateX(0) scale(1.04, .97); animation-timing-function: ease-out; }
+  34% { transform: scale(1) rotate(0); animation-timing-function: ease-in-out; }
+  38% { transform: rotate(-7deg); } 42% { transform: rotate(6deg); } 46% { transform: rotate(-4deg); } 50% { transform: rotate(2deg); } 53% { transform: rotate(0); animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  60% { transform: scale(1.28, .7); animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  66% { transform: scale(.72, 1.22); animation-timing-function: cubic-bezier(.5, 0, .75, 0); }
+  70% { transform: perspective(600px) rotateX(90deg) scale(1.1, .9); animation-timing-function: cubic-bezier(.2, .9, .3, 1.3); }
+  78% { transform: perspective(600px) rotateX(-10deg) scale(1.06); animation-timing-function: ease-out; }
+  85% { transform: perspective(600px) rotateX(0) scale(1); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  92% { transform: translateX(4vw) scale(.92, 1.06); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  100% { transform: translateX(-110vw) scale(1.35, .72) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) { .dk-lg, .dk-lg.go { animation: none; transform: none; } }
+

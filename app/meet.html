@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meet · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><link rel="stylesheet" href="../css/meet.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<header class="tl-dh">
+  <div class="tl-eyebrow">Meet</div>
+  <h2 class="tl-hello-h mt-4">Meet face to face<span class="fade">, from anywhere.</span></h2>
+  <p class="tl-hello-sub">Video calls with your team and clients. Share a room code. They join from any phone, no app needed.</p>
+</header>
+<div class="mlo-grid mt-8">
+  <section class="mlo-start">
+    <div class="mlo-copy">
+      <span class="mlo-tag"><i class="fa-solid fa-video"></i>New meeting</span>
+      <h3>Start a meeting<span class="fade">.</span></h3>
+      <p>You get a room code to share. Up to 8 people, with screen sharing and chat.</p>
+      <label class="bz-label mt-6" for="teamSel">Who is it for?</label>
+      <select id="teamSel" class="bz-input"><option value="">Anyone I send the code to</option></select>
+      <label class="mlo-check"><input type="checkbox" id="guests" checked><span>Let people without a Deckly account join</span></label>
+      <button class="bz-btn bz-btn-primary mlo-go" id="newRoom"><i class="fa-solid fa-video"></i>Start meeting</button>
+    </div>
+    <figure class="mlo-photo" style="background-image:url(https://images.unsplash.com/photo-1604933762021-54a5858c9832?auto=format&fit=crop&w=900&q=75)" aria-hidden="true">
+      <figcaption><span class="mlo-dot"></span><b>Weekly check-in</b><small class="font-mono">kdw-prtn-xqa</small></figcaption>
+    </figure>
+  </section>
+  <section class="mlo-join">
+    <span class="mlo-tag"><i class="fa-solid fa-hashtag"></i>Room code</span>
+    <h3>Join a meeting<span class="fade">.</span></h3>
+    <p>Type the code someone sent you.</p>
+    <form id="joinF" class="mlo-code"><input id="code" placeholder="abc-defg-hij" autocomplete="off" spellcheck="false" aria-label="Room code" maxlength="60"><button class="bz-btn bz-btn-primary" aria-label="Join">Join<i class="fa-solid fa-arrow-right"></i></button></form>
+    <ul class="mlo-facts">
+      <li><i class="fa-solid fa-mobile-screen"></i>Works in any phone browser</li>
+      <li><i class="fa-solid fa-display"></i>Share your screen from a laptop</li>
+      <li><i class="fa-solid fa-lock"></i>Video goes straight between devices</li>
+    </ul>
+  </section>
+</div>
+<section class="mt-10">
+  <div class="tl-sec-h"><h3>Your rooms<span class="fade">.</span></h3><small>Rooms stay open, so you can reuse a code</small></div>
+  <div id="rooms" class="mlo-rooms"></div>
+</section>
+<section class="mlo-steps mt-10">
+  <div><span>01</span><h4>Start a meeting</h4><p>Your camera preview opens first, so you can check how you look and sound.</p></div>
+  <div><span>02</span><h4>Share the room code</h4><p>Copy the invite and send it on WhatsApp, SMS or email.</p></div>
+  <div><span>03</span><h4>They join from anywhere</h4><p>Any phone or laptop browser. Nothing to install.</p></div>
+</section>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "meet", title: "Meet" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id);
+const link = (c) => location.origin + location.pathname.replace(/app\/meet\.html$/, "meet.html") + "?code=" + c;
+api.q("teams:mine").then((r) => { $("teamSel").innerHTML += r.teams.map((t) => `<option value="${t._id}">Team: ${esc(t.name)} (everyone gets notified)</option>`).join(""); if (param("team")) $("teamSel").value = param("team"); }).catch(() => {});
+$("newRoom").onclick = (e) => busy(e.currentTarget, async () => { const code = await api.m("meet:create", { teamId: $("teamSel").value || undefined, allowGuests: $("guests").checked }); location.href = "../meet.html?code=" + code; }).catch(() => {});
+$("joinF").onsubmit = (e) => { e.preventDefault(); const c = $("code").value.trim(); if (c) location.href = "../meet.html?code=" + encodeURIComponent(c.replace(/^.*[?&]code=/, "")); };
+async function rooms() {
+  const list = await api.q("meet:mine");
+  $("rooms").innerHTML = list.length ? list.map((r) => `<div class="mlo-room ${r.live ? "live" : ""}"><span class="mlo-ric"><i class="fa-solid fa-video"></i></span>
+    <span class="min-w-0 flex-1"><b>${esc(r.title)}</b><small><span class="font-mono">${esc(r.code)}</span> · ${r.ended ? "Ended" : r.live ? `<span class="mlo-live">${r.live} in the call now</span>` : "Started " + date(r.createdAt)}</small></span>
+    <button class="bz-icbtn" data-copy="${esc(r.code)}" title="Copy invite link" aria-label="Copy invite link"><i class="fa-regular fa-copy"></i></button>
+    <button class="bz-btn bz-btn-sm ${r.live ? "bz-btn-primary" : "bz-btn-ghost"}" data-go="${esc(r.code)}" ${r.ended ? "disabled" : ""}>${r.live ? "Join" : "Open"}</button></div>`).join("")
+    : `<div class="mlo-none"><i class="fa-regular fa-calendar"></i><span>No meetings yet. Start one and it shows up here.</span></div>`;
+}
+$("rooms").onclick = async (e) => { const c = e.target.closest("[data-copy]"), g = e.target.closest("[data-go]");
+  if (c) { const t = `Join my Deckly meeting\nRoom code: ${c.dataset.copy}\n${link(c.dataset.copy)}`; try { await navigator.clipboard.writeText(t); } catch {} toast("Invite copied. Paste it on WhatsApp or SMS."); }
+  if (g) location.href = "../meet.html?code=" + g.dataset.go; };
+rooms(); setInterval(() => !document.hidden && rooms().catch(() => {}), 15000);
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

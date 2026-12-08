@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><link rel="stylesheet" href="../css/games.css?v=9.1796717299"><script src="../js/games/gk.js"></script><script>window.TG_V="9.616336"</script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="tg-bar">
+  <a href="games.html" class="tg-tbtn" title="All games" aria-label="All games"><i class="fa-solid fa-arrow-left"></i></a>
+  <span class="tg-ic" id="gic"></span>
+  <div class="min-w-0 mr-auto"><h1 class="text-[1.35rem] font-extrabold tracking-tight leading-tight" id="gt"></h1><p class="text-[12.5px] text-muted" id="gc"></p></div>
+  <div class="flex items-center gap-2 w-full sm:w-auto">
+  <div class="tg-stat"><span id="scoreL">Score</span><b id="score">—</b></div>
+  <div class="tg-stat"><span>Best</span><b id="best">—</b></div>
+  <div class="flex gap-1.5 ml-auto sm:ml-1">
+    <button class="tg-tbtn" id="restart" title="Restart (R)" aria-label="Restart"><i class="fa-solid fa-rotate-right"></i></button>
+    <button class="tg-tbtn hidden" id="pause" title="Pause (P)" aria-label="Pause"><i class="fa-solid fa-pause"></i></button>
+    <button class="tg-tbtn" id="mute" title="Sound" aria-label="Sound"><i class="fa-solid fa-volume-high"></i></button>
+    <button class="tg-tbtn" id="fs" title="Full screen" aria-label="Full screen"><i class="fa-solid fa-expand"></i></button>
+  </div></div>
+</div>
+<div class="tg-play mt-5">
+  <div class="min-w-0">
+    <div class="tg-box" id="box"><div class="tg-stage" id="stage"></div><div class="tg-status" id="status"></div><div class="tg-pad" id="pad"></div>
+      <div class="tg-ov" id="ov" hidden></div></div>
+  </div>
+  <aside class="flex flex-col gap-4 min-w-0">
+    <div class="tg-side tg-howto"><b class="text-[14px]">How to play</b><div id="howto" class="mt-1"></div></div>
+    <div class="tg-side"><b class="text-[14px]">More like this</b><div id="more" class="mt-2 space-y-1"></div></div>
+  </aside>
+</div>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "game", title: "Game" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id), key = param("g") || decodeURIComponent(location.hash.slice(1)).replace(/^g=/, ""), G = GK.info(key);
+if (!G) { location.href = "games.html"; return; }
+document.title = G.title + " · Deckly Games";
+const label = Object.fromEntries(GK.CATS);
+$("gt").textContent = G.title; $("gc").textContent = label[G.cat] + " game";
+$("gic").className = "tg-ic tg-th-" + G.cat; $("gic").innerHTML = `<i class="fa-solid ${G.icon}"></i>`;
+const showBest = () => { $("best").textContent = GK.fmt(key, GK.bests()[key]); };
+showBest();
+if (param("daily")) { const d = GK.S.get("tg_daily", {}); d[new Date().toISOString().slice(0, 10)] = key; GK.S.set("tg_daily", d); $("gc").innerHTML = `<span class="gx-dchip"><i class="fa-solid fa-calendar-day"></i>Today's challenge</span> ${label[G.cat]} game`; }
+$("more").innerHTML = GK.LIST.filter((g) => g.cat === G.cat && g.k !== key).slice(0, 5).map((g) => `<a href="game.html?g=${g.k}#${g.k}" class="flex items-center gap-2.5 py-1.5 group"><span class="w-8 h-8 rounded-[10px] grid place-items-center tg-th-${g.cat} text-[13px] shrink-0"><i class="fa-solid ${g.icon}"></i></span><span class="min-w-0"><span class="block text-[13px] font-bold group-hover:text-blue">${esc(g.title)}</span><span class="block text-[11.5px] text-muted truncate">${esc(g.blurb)}</span></span></a>`).join("")
+  + `<a href="games.html" class="block text-[13px] font-bold text-blue pt-2">All ${GK.LIST.length} games</a>`;
+const setMute = () => { $("mute").innerHTML = `<i class="fa-solid ${GK.muted ? "fa-volume-xmark" : "fa-volume-high"}"></i>`; };
+setMute(); $("mute").onclick = () => { GK.setMuted(!GK.muted); setMute(); };
+$("fs").onclick = () => { const b = $("box"); if (document.fullscreenElement) document.exitFullscreen(); else b.requestFullscreen && b.requestFullscreen().catch(() => {}); };
+
+// overlay used for menus and game over
+let menuResolve = null;
+function overlay(html) { $("ov").innerHTML = `<div class="tg-card">${html}</div>`; $("ov").hidden = false; }
+function closeOv() { $("ov").hidden = true; $("ov").innerHTML = ""; }
+const hooks = {
+  best: () => showBest(),
+  score(n) { $("score").textContent = n == null ? "—" : typeof n === "number" ? n.toLocaleString() : n; },
+  status(h) { $("status").innerHTML = h || ""; },
+  over(o) {
+    showBest();
+    overlay(`<span class="w-14 h-14 mx-auto rounded-full grid place-items-center text-xl ${o.win === false ? "bg-paper text-muted" : "bg-yellow-soft text-yellow-deep"}"><i class="fa-solid ${o.win === false ? "fa-face-meh" : o.win ? "fa-trophy" : "fa-flag-checkered"}"></i></span>
+      <h3 class="mt-3">${esc(o.title || "Game over")}</h3>${o.text ? `<p>${o.text}</p>` : ""}${o.big ? `<div class="tg-big">${esc(o.big)}</div>` : ""}
+      ${o.record ? `<span class="tg-rec"><i class="fa-solid fa-star"></i>${G.fmt === "wins" ? "Win recorded" : "New best!"}</span>` : ""}
+      <div class="tg-opts"><button class="tg-opt main" data-again><i class="fa-solid fa-rotate-right"></i>Play again</button>${o.extra || ""}<a href="games.html" class="tg-opt justify-center"><i class="fa-solid fa-grip"></i>All games</a></div>`);
+    $("ov").querySelector("[data-again]").onclick = () => start();
+    $("ov").querySelectorAll("[data-x]").forEach((b) => (b.onclick = () => { closeOv(); o.onExtra && o.onExtra(b.dataset.x); }));
+  },
+  menu(o) {
+    return new Promise((res) => {
+      menuResolve = res;
+      overlay(`${o.icon !== false ? `<span class="w-14 h-14 mx-auto rounded-[16px] grid place-items-center text-xl tg-th-${G.cat}"><i class="fa-solid ${o.icon || G.icon}"></i></span>` : ""}
+        <h3 class="mt-3">${esc(o.title || G.title)}</h3>${o.text ? `<p>${o.text}</p>` : ""}
+        <div class="tg-opts ${o.cols ? "cols2" : ""}">${o.options.map((x, i) => `<button class="tg-opt ${x.main ? "main" : ""}" data-i="${i}">${x.icon ? `<i class="fa-solid ${x.icon} w-4 text-center"></i>` : ""}<span>${esc(x.label)}${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</span></button>`).join("")}</div>`);
+      $("ov").querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { const v = o.options[+b.dataset.i].value; closeOv(); menuResolve = null; res(v); }));
+    });
+  },
+  pad(btns, fn) {
+    const p = $("pad");
+    if (!btns.length) { p.className = "tg-pad"; p.innerHTML = ""; return; }
+    const touchOnly = !btns.always;
+    p.className = "tg-pad on" + (touchOnly ? " touch-only" : "");
+    p.innerHTML = btns.map(([n, l]) => `<button data-n="${n}" aria-label="${n}">${l.startsWith("fa-") ? `<i class="fa-solid ${l}"></i>` : esc(l)}</button>`).join("");
+    p.querySelectorAll("[data-n]").forEach((b) => {
+      const dn = (e) => { e.preventDefault(); b.classList.add("dn"); fn(b.dataset.n, true); };
+      const up = (e) => { if (!b.classList.contains("dn")) return; b.classList.remove("dn"); fn(b.dataset.n, false); };
+      b.addEventListener("pointerdown", dn); b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up);
+      b.addEventListener("contextmenu", (e) => e.preventDefault());
+    });
+  },
+};
+let ctx = null;
+async function load() {
+  if (GK.get(key)) return GK.get(key);
+  await new Promise((res, rej) => { const s = document.createElement("script"); s.src = `../js/games/${key}.js?v=${window.TG_V || ""}`; s.onload = res; s.onerror = () => rej(new Error("Couldn't load this game.")); document.head.appendChild(s); });
+  return GK.get(key);
+}
+async function start() {
+  closeOv();
+  if (ctx) ctx._destroy();
+  hooks.score(null); hooks.status(""); hooks.pad([], null);
+  const def = await load().catch((e) => { toast(e.message, "err"); return null; });
+  if (!def) return;
+  $("howto").innerHTML = def.howto || "";
+  $("scoreL").textContent = def.scoreLabel || "Score";
+  $("pause").classList.toggle("hidden", !def.realtime);
+  ctx = GK.makeCtx(key, $("stage"), hooks);
+  GK.played(key);
+  try { await def.init(ctx); } catch (e) { console.error(e); toast("Something went wrong in this game. Try restarting.", "err"); }
+}
+const setPause = (p) => { if (!ctx) return; ctx.paused = p; $("pause").innerHTML = `<i class="fa-solid ${p ? "fa-play" : "fa-pause"}"></i>`; hooks.status(p ? "<b>Paused.</b> Press P or the play button to carry on." : ""); };
+$("pause").onclick = () => setPause(!ctx.paused);
+document.addEventListener("click", (e) => { const b = e.target.closest(".tg-bar button, .tg-pad button, .tg-stage button"); if (b) b.blur(); });
+$("restart").onclick = () => start();
+addEventListener("keydown", (e) => {
+  if ((e.target.closest && e.target.closest("input,textarea")) || e.ctrlKey || e.metaKey) return;
+  const def = GK.get(key);
+  if ((e.key === "p" || e.key === "P") && def && def.realtime) setPause(!ctx.paused);
+  if ((e.key === "r" || e.key === "R") && def && def.realtime && !def.noR) start();
+  if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) && !(e.target.closest && e.target.closest(".tg-ov"))) e.preventDefault();
+});
+document.addEventListener("visibilitychange", () => { const def = GK.get(key); if (document.hidden && def && def.realtime && ctx && !ctx.paused) setPause(true); });
+start();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

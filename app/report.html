@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monthly report · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+<div class="rp-bar flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-chart-pie"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Monthly report</h2><p class="text-muted">Your month on one page. Print it, save it as a PDF or send it on WhatsApp.</p></div></div>
+  <div class="flex flex-wrap items-center gap-2">
+    <button class="bz-icbtn" id="prev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+    <input type="month" id="mon" class="bz-input !w-auto" aria-label="Month">
+    <button class="bz-icbtn" id="next" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+    <button class="bz-btn bz-btn-ghost" id="wa"><i class="fa-brands fa-whatsapp"></i>Send</button>
+    <button class="bz-btn bz-btn-primary" id="pdf"><i class="fa-solid fa-file-arrow-down"></i>Save PDF</button>
+  </div>
+</div>
+<article id="rp" class="rp mt-6" aria-live="polite"><div class="bz-card p-8 text-muted">Adding up your month…</div></article>
+</main>
+<style>
+.rp { display: grid; gap: 16px; }
+.rp-sheet { background: #fff; border-radius: 26px; padding: 28px; border: 1px solid #ECECE8; }
+html[data-theme="dark"] .rp-sheet { background: #1A1A1F; border-color: rgba(255,255,255,.08); }
+.rp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px dashed #DCDCD5; }
+.rp-head h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+.rp-head .biz { display: flex; align-items: center; gap: 12px; }
+.rp-head .biz img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+.rp-kb { margin-top: 20px; } .rp-kb .kb { box-shadow: none; border: 1px solid #ECECE8; }
+.rp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-top: 20px; }
+.rp-k { border-radius: 18px; background: #F5F5F2; padding: 16px; }
+html[data-theme="dark"] .rp-k { background: #232329; }
+.rp-k.hi { background: #E4572E; color: #fff; }
+.rp-k small { display: block; font-size: 12.5px; font-weight: 600; opacity: .7; }
+.rp-k b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.03em; margin-top: 6px; white-space: nowrap; }
+.rp-k em { font-style: normal; font-size: 12.5px; font-weight: 600; }
+.rp-up { color: #121212; } .rp-dn { color: #8A6A12; } .rp-k.hi .rp-up, .rp-k.hi .rp-dn { color: #C8F25A; }
+.rp-sec { margin-top: 26px; }
+.rp-sec h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.rp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.rp-bars { display: flex; align-items: flex-end; gap: 3px; height: 150px; padding-top: 8px; border-bottom: 1.5px solid #ECECE8; }
+.rp-bars div { flex: 1; min-width: 0; border-radius: 6px 6px 2px 2px; background: #E4572E; min-height: 2px; position: relative; }
+.rp-bars div.z { background: #ECECE8; }
+.rp-days { display: flex; justify-content: space-between; font-size: 11.5px; color: #6B6D76; margin-top: 6px; }
+.rp-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #F0F0EB; font-size: 14.5px; }
+html[data-theme="dark"] .rp-row { border-color: rgba(255,255,255,.07); }
+.rp-row:last-child { border-bottom: 0; }
+.rp-row .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.rp-row .s { color: #6B6D76; font-size: 12.5px; white-space: nowrap; }
+.rp-row .a { font-weight: 700; white-space: nowrap; }
+.rp-meter { height: 6px; border-radius: 99px; background: #F0F0EB; overflow: hidden; margin-top: 6px; } .rp-meter i { display: block; height: 100%; border-radius: 99px; background: #E4572E; }
+.rp-note { margin-top: 24px; padding: 16px 18px; border-radius: 18px; background: #FDEBDD; font-size: 14.5px; line-height: 1.6; }
+html[data-theme="dark"] .rp-note { background: rgba(228, 87, 46, .08); }
+.rp-foot { margin-top: 22px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #6B6D76; }
+.rp-empty { color: #6B6D76; font-size: 14px; padding: 6px 0; }
+@media (max-width: 760px) { .rp-kpis { grid-template-columns: 1fr 1fr; } .rp-cols { grid-template-columns: 1fr; } .rp-sheet { padding: 18px; border-radius: 22px; } .rp-k b { font-size: 20px; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, html body { background: #fff !important; visibility: visible !important; }
+  #rpPrint, #rpPrint * { visibility: visible !important; }
+  html body > *:not(#rpPrint) { display: none !important; }
+  #rpPrint { display: block !important; color: #141416; font-family: Inter, system-ui, sans-serif; }
+  #rpPrint .rp-sheet { border: 0; padding: 0; background: #fff !important; color: #141416 !important; }
+  #rpPrint .rp-k, #rpPrint .rp-bars div, #rpPrint .rp-meter i, #rpPrint .rp-note { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #rpPrint .rp-k { background: #F5F5F2 !important; color: #141416 !important; } #rpPrint .rp-k.hi { background: #E4572E !important; color: #fff !important; }
+  #rpPrint .rp-note { background: #FDEBDD !important; }
+  #rpPrint .rp-sec, #rpPrint .rp-row, #rpPrint .rp-kb { break-inside: avoid; }
+  #rpPrint .kb-ln { animation: none !important; stroke-dashoffset: 0 !important; } #rpPrint .kb-chip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+#rpPrint { display: none; }
+</style>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "report", title: "Monthly report" });
+const { api, money, esc, toast } = BZ;
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, "0");
+const now = new Date(), qp = new URLSearchParams(location.search).get("m");
+let cur = /^\d{4}-\d{2}$/.test(qp || "") ? qp : `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+$("mon").max = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+const shift = (d) => { let [y, m] = cur.split("-").map(Number); m += d; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } const n = `${y}-${pad(m)}`; if (n <= $("mon").max) { cur = n; load(); } };
+$("prev").onclick = () => shift(-1); $("next").onclick = () => shift(1); $("mon").onchange = () => { if ($("mon").value) { cur = $("mon").value; load(); } };
+const pct = (a, b) => (b ? ((a - b) / Math.abs(b)) * 100 : null);
+const chg = (a, b, goodUp = true) => { const p = pct(a, b); if (p === null) return a ? `<em class="rp-up">new this month</em>` : `<em>&nbsp;</em>`; const up = p >= 0; return `<em class="${up === goodUp ? "rp-up" : "rp-dn"}">${up ? "▲" : "▼"} ${Math.abs(p).toFixed(0)}% vs last month</em>`; };
+let S = null, label = "";
+async function load() {
+  $("mon").value = cur; history.replaceState(null, "", `?m=${cur}`);
+  const [y, m] = cur.split("-").map(Number), from = new Date(y, m - 1, 1).getTime(), to = new Date(y, m, 1).getTime() - 1;
+  label = new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  $("next").disabled = cur >= $("mon").max;
+  try { S = await api.q("ledger:summary", { from, to }); } catch (e) { $("rp").innerHTML = `<div class="bz-card p-8">Couldn't load this month: ${esc(e.message)}</div>`; return; }
+  draw(y, m);
+}
+function draw(y, m) {
+  const T = S.totals || {}, P = S.previous || {}, days = new Date(y, m, 0).getDate();
+  const daily = Array.from({ length: days }, (_, i) => { const k = `${y}-${pad(m)}-${pad(i + 1)}`; const b = (S.series || []).find((x) => x.label === k); return b ? b.sales : 0; });
+  const dailyOut = Array.from({ length: days }, (_, i) => { const k = `${y}-${pad(m)}-${pad(i + 1)}`; const b = (S.series || []).find((x) => x.label === k); return b ? b.expenses : 0; });
+  const top = Math.max(1, ...daily), best = daily.indexOf(Math.max(...daily));
+  const items = (S.topItems || []).slice(0, 6), cats = (S.expenseCats || []).slice(0, 6), owed = (S.owedToYou || []).slice(0, 6), methods = (S.methods || []).slice(0, 4);
+  const catTop = Math.max(1, ...cats.map((c) => c.amount)), itTop = Math.max(1, ...items.map((c) => c.amount));
+  const kept = T.profit || 0, per100 = T.sales ? Math.round((kept / T.sales) * 100) : 0;
+  const lines = [];
+  if (T.sales) lines.push(`You sold <b>${money(T.sales)}</b> across ${T.salesCount} sale${T.salesCount === 1 ? "" : "s"} and kept <b>${money(kept)}</b>, about ₦${per100} of every ₦100.`);
+  else lines.push("No sales were recorded this month.");
+  if (items[0]) lines.push(`<b>${esc(items[0].name)}</b> brought in the most: ${money(items[0].amount)}.`);
+  if (cats[0]) lines.push(`Most of your spending went on <b>${esc(cats[0].name)}</b> (${money(cats[0].amount)}).`);
+  if (daily[best]) lines.push(`Your best day was <b>${new Date(y, m - 1, best + 1).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}</b> with ${money(daily[best])} in sales.`);
+  if (S.owedTotal) lines.push(`${owed.length === 1 ? "1 person still owes" : (S.owedToYou || []).length + " people still owe"} you <b>${money(S.owedTotal)}</b>.`);
+  const logo = me.logoUrl || me.logo || "";
+  $("rp").innerHTML = `<div class="rp-sheet">
+    <div class="rp-head"><div class="biz">${logo ? `<img src="${esc(logo)}" alt="">` : ""}<div><div class="text-muted text-sm font-semibold">${esc(me.businessName || me.name || "")}</div><h1>${esc(label)}</h1></div></div>
+      <div class="text-right text-sm text-muted">Monthly report<br>Made with Deckly</div></div>
+    ${window.TLKpi ? `<div class="rp-kb">${TLKpi.bar([
+      { label: "Money in", value: T.sales, chip: TLKpi.pct(T.sales, P.sales), spark: daily, color: "#121212" },
+      { label: "Money out", value: T.expenses, chip: TLKpi.pct(T.expenses, P.expenses), tone: "g", spark: dailyOut, color: "#141416" },
+      { label: "You kept", value: kept, chip: T.sales ? per100 + "% kept" : "", spark: daily.map((v, i) => v - dailyOut[i]), color: "#121212" },
+      { label: "Still owed to you", value: S.owedTotal || 0, chip: `${(S.owedToYou || []).length} ${(S.owedToYou || []).length === 1 ? "person" : "people"}`, tone: "g", sub: "Across all unpaid sales" }])}</div>` : ""}
+    <div class="rp-note">${lines.join(" ")}</div>
+    <section class="rp-sec"><h3>Sales day by day</h3><div class="rp-bars" role="img" aria-label="Daily sales for ${esc(label)}">${daily.map((v, i) => `<div class="${v ? "" : "z"}" style="height:${v ? Math.max(3, (v / top) * 100) : 1.5}%" title="${i + 1}: ${money(v)}"></div>`).join("")}</div>
+      <div class="rp-days"><span>1</span><span>${Math.ceil(days / 2)}</span><span>${days}</span></div></section>
+    <div class="rp-cols">
+      <section class="rp-sec"><h3>Best sellers</h3>${items.length ? items.map((x) => `<div class="rp-row" style="display:block"><div class="flex items-center gap-2.5"><span class="n">${esc(x.name)}</span><span class="s">${x.qty} sold</span><span class="a">${money(x.amount)}</span></div><div class="rp-meter"><i style="width:${(x.amount / itTop) * 100}%"></i></div></div>`).join("") : `<div class="rp-empty">No sales this month.</div>`}</section>
+      <section class="rp-sec"><h3>Where the money went</h3>${cats.length ? cats.map((x) => `<div class="rp-row" style="display:block"><div class="flex items-center gap-2.5"><span class="n">${esc(x.name)}</span><span class="s">${T.expenses ? Math.round((x.amount / T.expenses) * 100) : 0}%</span><span class="a">${money(x.amount)}</span></div><div class="rp-meter"><i style="width:${(x.amount / catTop) * 100}%;background:#1A1A1F"></i></div></div>`).join("") : `<div class="rp-empty">No spending recorded.</div>`}</section>
+    </div>
+    <div class="rp-cols">
+      <section class="rp-sec"><h3>Who still owes you</h3>${owed.length ? owed.map((x) => `<div class="rp-row"><span class="n">${esc(x.name)}</span><span class="s">${x.entries} unpaid</span><span class="a">${money(x.amount)}</span></div>`).join("") : `<div class="rp-empty">Nobody owes you from this month.</div>`}</section>
+      <section class="rp-sec"><h3>How you were paid</h3>${methods.length ? methods.map((x) => `<div class="rp-row"><span class="n">${esc(x.name)}</span><span class="s">${x.count} sale${x.count === 1 ? "" : "s"}</span><span class="a">${money(x.amount)}</span></div>`).join("") : `<div class="rp-empty">No payments recorded.</div>`}</section>
+    </div>
+    <div class="rp-foot"><span>${S.range && S.range.limited ? "Free plan: some older records may not be included." : ""}</span><span>Printed ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span></div>
+  </div>`;
+}
+// print a clean copy of the report on its own, away from the app frame
+function printCopy() { let c = document.getElementById("rpPrint"); if (!c) { c = document.createElement("div"); c.id = "rpPrint"; document.body.appendChild(c); } c.innerHTML = $("rp").innerHTML; }
+addEventListener("beforeprint", printCopy);
+$("pdf").onclick = () => { if (!S) return; printCopy(); document.title = `${(me.businessName || "Deckly")} report ${label}`; window.print(); setTimeout(() => (document.title = "Monthly report · Deckly"), 1000); };
+$("wa").onclick = () => { if (!S) return; const T = S.totals || {}, it = (S.topItems || [])[0];
+  const msg = `${me.businessName || "My business"}: ${label}\nMoney in: ${money(T.sales)}\nMoney out: ${money(T.expenses)}\nKept: ${money(T.profit)}\nStill owed to me: ${money(S.owedTotal || 0)}${it ? `\nBest seller: ${it.name} (${money(it.amount)})` : ""}\n\nMade with Deckly`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener"); };
+load();
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

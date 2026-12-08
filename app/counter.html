@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop counter · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div id="pick"></div>
+<div id="pos" hidden>
+  <div class="pc-head"><div class="flex items-center gap-3 min-w-0"><span class="pc-logo" id="logo"></span><div class="min-w-0"><h2 id="biz">Shop</h2><p id="who" class="text-muted text-[14px]"></p></div></div>
+    <div class="bz-seg" id="mode"><button type="button" data-t="sale" class="on">Sale</button><button type="button" data-t="expense" id="expBtn" hidden>Expense</button></div></div>
+  <div class="pc-grid">
+    <section class="pc-prods bz-card"><label class="pc-search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Find a product"></label>
+      <div class="pc-tiles" id="tiles"></div>
+      <button type="button" class="bk-add mt-3" id="other"><i class="fa-solid fa-plus"></i>Something not on the list</button></section>
+    <section class="pc-cart bz-card">
+      <h3 class="sf-h">This sale</h3>
+      <div id="cart" class="mt-3"></div>
+      <div class="bk-total mt-3"><span id="cnt">Total</span><b class="bz-num" id="tot">₦0</b></div>
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <div><label class="bz-label" for="party">Customer (optional)</label><input id="party" class="bz-input" list="custs" placeholder="Name"><datalist id="custs"></datalist></div>
+        <div><label class="bz-label" for="method">Paid by</label><select id="method" class="bz-input"><option>Cash</option><option>Transfer</option><option>POS</option><option>USSD</option></select></div>
+      </div>
+      <label class="flex items-center gap-2.5 text-sm font-semibold mt-3" id="creditRow" hidden><input type="checkbox" id="credit" class="w-4 h-4"> Customer will pay the rest later</label>
+      <div id="paidWrap" hidden class="mt-2"><label class="bz-label" for="paid">Amount paid now (₦)</label><input id="paid" type="number" min="0" step="any" class="bz-input" value="0"></div>
+      <button type="button" class="bz-btn bz-btn-primary w-full mt-4 pc-save" id="save"><i class="fa-solid fa-check"></i>Save sale</button>
+    </section>
+  </div>
+  <section class="bz-card p-5 mt-4"><div class="flex items-center justify-between"><h3 class="sf-h">My sales today</h3><small class="text-muted" id="myCount"></small></div><div id="mine" class="mt-2"></div></section>
+</div>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "counter", title: "Shop counter" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id);
+let staffId = param("s"), C = null, cart = [], type = "sale", q = "";
+async function showPick() {
+  const work = await api.q("staff:myWork");
+  if (staffId && work.some((w) => w.staffId === staffId && w.status === "active")) return openPos();
+  $("pick").innerHTML = `<div class="tl-ph"><div><h2>Shop counter</h2><p class="text-muted">Record sales for shops that added you as staff.</p></div></div><div class="sf-list mt-5">${work.length ? work.map((w) => `<div class="bz-card sf-card">
+    <div class="flex items-center gap-3"><span class="sf-av">${esc(w.business[0] || "S")}</span><div class="min-w-0 flex-1"><b class="block truncate">${esc(w.business)}</b><small class="text-muted">${w.status === "active" ? "You're staff here" : esc(w.ownerName) + " invited you to record sales"}</small></div></div>
+    <div class="flex gap-2 mt-4">${w.status === "active" ? `<a class="bz-btn bz-btn-primary" href="counter.html?s=${w.staffId}"><i class="fa-solid fa-cash-register"></i>Open counter</a>` : `<button class="bz-btn bz-btn-primary" data-acc="${w.staffId}"><i class="fa-solid fa-check"></i>Accept</button><button class="bz-btn bz-btn-ghost" data-dec="${w.staffId}">Decline</button>`}</div></div>`).join("")
+    : `<div class="bz-card"><div class="text-center py-12 px-6"><div class="w-12 h-12 mx-auto rounded-full grid place-items-center"><i class="fa-solid fa-cash-register"></i></div><h3 class="mt-4 font-semibold text-lg">No shops yet</h3><p class="text-muted mt-1 max-w-sm mx-auto text-[15px]">When a business owner adds you as staff with ${esc(me.email)}, it shows up here.</p></div></div>`}</div>`;
+  $("pick").onclick = async (e) => { const a = e.target.closest("[data-acc]"), d = e.target.closest("[data-dec]");
+    if (a) { await api.m("staff:accept", { staffId: a.dataset.acc }); toast("You're in. Open the counter to start."); staffId = a.dataset.acc; history.replaceState(null, "", "counter.html?s=" + staffId); openPos(); }
+    if (d) { if (!(await BZ.confirm("Decline this invitation?", { ok: "Decline" }))) return; await api.m("staff:decline", { staffId: d.dataset.dec }); showPick(); } };
+}
+async function openPos() {
+  C = await api.q("staff:counter", { staffId }); $("pick").hidden = true; $("pos").hidden = false;
+  $("biz").textContent = C.business; $("who").textContent = `You're signed in as ${C.staffName} (staff)`;
+  $("logo").innerHTML = C.logoUrl ? `<img src="${esc(C.logoUrl)}" alt="">` : esc(C.business[0] || "S");
+  $("expBtn").hidden = !C.canExpense; $("creditRow").hidden = !C.canCredit;
+  $("custs").innerHTML = C.customers.map((c) => `<option value="${esc(c.name)}">`).join("");
+  drawTiles(); drawCart(); drawMine();
+}
+function drawTiles() { const L = C.products.filter((p) => !q || p.name.toLowerCase().includes(q));
+  $("tiles").innerHTML = L.length ? L.map((p) => { const inCart = cart.find((c) => c.productId === p._id);
+    return `<button type="button" class="pc-tile ${inCart ? "on" : ""}" data-p="${p._id}"><b>${esc(p.name)}</b><span class="bz-num">${money(p.price)}${p.unit ? " / " + esc(p.unit) : ""}</span>${inCart ? `<em>${inCart.qty}</em>` : ""}</button>`; }).join("")
+    : `<p class="text-muted text-sm py-6 text-center">${C.products.length ? "No product matches." : "The owner hasn't added products yet. Use “Something not on the list”."}</p>`; }
+function total() { return cart.reduce((t, c) => t + c.qty * c.unitPrice, 0); }
+function drawCart() {
+  $("cart").innerHTML = cart.length ? cart.map((c, i) => `<div class="pc-line"><div class="min-w-0 flex-1">${c.productId ? `<b class="block truncate">${esc(c.item)}</b><small class="text-muted bz-num">${money(c.unitPrice)} each</small>`
+      : `<input class="bz-input" data-name="${i}" value="${esc(c.item)}" placeholder="What is it?"><input class="bz-input mt-1.5" type="number" min="0" step="any" data-price="${i}" value="${c.unitPrice || ""}" placeholder="Price each (₦)">`}</div>
+    <div class="pc-qty"><button type="button" data-dec="${i}" aria-label="Less">−</button><input type="number" min="0" step="any" inputmode="decimal" data-qty="${i}" value="${c.qty}" aria-label="How many"><button type="button" data-inc="${i}" aria-label="More">+</button></div>
+    <b class="bz-num pc-lt">${money(c.qty * c.unitPrice)}</b></div>`).join("") : `<p class="text-muted text-sm py-4 text-center">Tap a product to add it.</p>`;
+  const n = cart.reduce((t, c) => t + (Number(c.qty) || 0), 0);
+  $("cnt").textContent = cart.length ? `Total · ${n.toLocaleString()} item${n === 1 ? "" : "s"}` : "Total"; $("tot").textContent = money(total());
+  $("save").innerHTML = `<i class="fa-solid fa-check"></i>Save ${type === "sale" ? "sale" : "expense"}${cart.length ? " · " + money(total()) : ""}`;
+}
+function drawMine() { $("myCount").textContent = C.mine.length ? `${C.mine.length} today` : "";
+  $("mine").innerHTML = C.mine.length ? C.mine.map((e) => `<div class="tb-row !px-1"><span class="tb-ic" style="--c:${e.type === "sale" ? "#E4572E" : "#E4572E"}"><i class="fa-solid ${e.type === "sale" ? "fa-arrow-down" : "fa-arrow-up"}"></i></span>
+    <div class="min-w-0 flex-1"><b class="block truncate">${esc(e.item)}${e.qty ? " × " + e.qty : ""}</b><small class="text-muted">${new Date(e.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}${e.party ? " · " + esc(e.party) : ""}${e.method ? " · " + esc(e.method) : ""}${e.paid < e.amount ? " · owes " + money(e.amount - e.paid) : ""}</small></div><b class="bz-num">${money(e.amount)}</b></div>`).join("") : `<p class="text-muted text-sm py-3">Nothing yet today.</p>`; }
+$("tiles").onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b) return; const p = C.products.find((x) => x._id === b.dataset.p); const c = cart.find((x) => x.productId === p._id);
+  if (c) c.qty = (Number(c.qty) || 0) + 1; else cart.push({ productId: p._id, item: p.name, qty: 1, unitPrice: p.price }); drawTiles(); drawCart(); };
+$("other").onclick = () => { cart.push({ item: "", qty: 1, unitPrice: 0 }); drawCart(); $("cart").querySelector(`[data-name="${cart.length - 1}"]`)?.focus(); };
+$("cart").addEventListener("input", (e) => { const t = e.target; if (t.dataset.qty) cart[t.dataset.qty].qty = Number(t.value) || 0; if (t.dataset.name) cart[t.dataset.name].item = t.value; if (t.dataset.price) cart[t.dataset.price].unitPrice = Number(t.value) || 0;
+  $("tot").textContent = money(total()); t.closest(".pc-line").querySelector(".pc-lt").textContent = money((Number(cart[t.dataset.qty ?? t.dataset.price ?? t.dataset.name].qty) || 0) * (cart[t.dataset.qty ?? t.dataset.price ?? t.dataset.name].unitPrice || 0)); });
+$("cart").onclick = (e) => { const i = e.target.closest("[data-inc]")?.dataset.inc ?? e.target.closest("[data-dec]")?.dataset.dec; if (i === undefined) return;
+  const c = cart[i]; c.qty = Math.max(0, (Number(c.qty) || 0) + (e.target.closest("[data-inc]") ? 1 : -1)); if (!c.qty) cart.splice(i, 1); drawTiles(); drawCart(); };
+$("q").oninput = () => { q = $("q").value.trim().toLowerCase(); drawTiles(); };
+$("mode").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b) return; type = b.dataset.t; $("mode").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); drawCart(); };
+$("credit").onchange = () => { $("paidWrap").hidden = !$("credit").checked; };
+$("save").onclick = (e) => busy(e.currentTarget, async () => {
+  const lines = cart.filter((c) => c.qty > 0).map((c) => ({ productId: c.productId, item: (c.item || "").trim(), qty: Number(c.qty), unitPrice: Number(c.unitPrice) }));
+  if (!lines.length) throw new Error("Tap a product to add it first.");
+  if (lines.some((l) => !l.item)) throw new Error("Type what the item is.");
+  if (lines.some((l) => !(l.unitPrice > 0))) throw new Error("Add a price for every item.");
+  if ($("credit").checked && !$("party").value.trim()) { $("party").focus(); throw new Error("Add the customer's name for a credit sale."); }
+  const r = await api.m("staff:recordSale", { staffId, type, lines, method: $("method").value, party: $("party").value || undefined, onCredit: $("credit").checked, paid: Number($("paid").value) || 0 });
+  toast(`${type === "sale" ? "Sale" : "Expense"} saved · ${money(r.total)}`); cart = []; $("party").value = ""; $("credit").checked = false; $("paidWrap").hidden = true; $("paid").value = 0;
+  C = await api.q("staff:counter", { staffId }); drawTiles(); drawCart(); drawMine();
+}).catch(() => {});
+showPick();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

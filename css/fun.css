@@ -1,0 +1,139 @@
+/* ===== Tallyo layer: dashboard board (move, resize, expand), calm motion, homepage value section =====
+   Loaded after every other stylesheet. Keeps the October 21 look; light and dark. */
+:root {
+  --tn-ink: #141416; --tn-line: #E6E5E0; --tn-card: #FFFFFF; --tn-soft: #F6F6F3; --tn-muted: #62646E;
+  --tn-lime: #C8F25A; --tn-green: #e4572e; --tn-r: 22px;
+  --tn-shadow: 0 1px 2px rgba(20, 20, 22, .04), 0 12px 32px -22px rgba(20, 20, 22, .35);
+  --tn-lift: 0 2px 4px rgba(20, 20, 22, .05), 0 28px 50px -24px rgba(20, 20, 22, .45);
+  --tn-ease: cubic-bezier(.22, 1, .36, 1);
+}
+html[data-theme="dark"] { --tn-line: rgba(255, 255, 255, .1); --tn-card: #1A1A1F; --tn-soft: #232329; --tn-muted: #A3A4AE; --tn-ink: #F2F2EF;
+  --tn-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 30px -20px rgba(0, 0, 0, .8); --tn-lift: 0 30px 60px -24px rgba(0, 0, 0, .9); }
+
+/* ---------- calm motion ---------- */
+@keyframes tnRise { from { opacity: 0; transform: translateY(14px); } }
+.tb-item { animation: tnRise .5s var(--tn-ease) both; animation-delay: calc(var(--tb-i, 0) * 40ms); }
+@keyframes tnGrow { from { transform: scaleY(0); } }
+.tl-app .fx-bars > * > * { transform-origin: bottom; animation: tnGrow .7s var(--tn-ease) both; }
+.tl-app .fx-bars > *:nth-child(2) > * { animation-delay: .05s } .tl-app .fx-bars > *:nth-child(3) > * { animation-delay: .1s } .tl-app .fx-bars > *:nth-child(4) > * { animation-delay: .15s }
+.tl-app .fx-bars > *:nth-child(5) > * { animation-delay: .2s } .tl-app .fx-bars > *:nth-child(6) > * { animation-delay: .25s } .tl-app .fx-bars > *:nth-child(7) > * { animation-delay: .3s } .tl-app .fx-bars > *:nth-child(8) > * { animation-delay: .35s }
+@keyframes tnFill { from { transform: scaleX(0); } }
+.tl-app #fxLimitFill { transform-origin: left; animation: tnFill .9s var(--tn-ease) .2s both; }
+
+/* ================= board ================= */
+.tb { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 6px; column-gap: 18px; row-gap: 0; grid-auto-flow: row dense; margin-top: 18px; }
+.tb-item { position: relative; align-self: start; min-width: 0; }
+.tb-item > .tb-body { height: 100%; }
+.tb-item > .tb-body > * { margin: 0 !important; width: 100%; box-sizing: border-box; }
+.tb-item.tb-fixed > .tb-body > * { height: 100% !important; overflow: auto !important; }
+.tb-panel { background: var(--tn-card); padding: 20px; border-radius: var(--tn-r); }
+.tb-item[hidden], .tb-item.tb-empty { display: none !important; }
+
+/* move / expand handle that appears on hover */
+.tb-tools { position: absolute; z-index: 6; top: 10px; right: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--tn-card); border: 1px solid var(--tn-line); box-shadow: var(--tn-shadow);
+  opacity: 0; transform: translateY(-4px); transition: opacity .18s, transform .25s var(--tn-ease); }
+.tb-item:hover > .tb-tools, .tb-item:focus-within > .tb-tools, .tb-item.tb-drag > .tb-tools, .tb-touch .tb-tools { opacity: 1; transform: none; }
+.tb-tools button { width: 30px; height: 30px; border: 0; border-radius: 9px; display: grid; place-items: center; background: transparent; color: var(--tn-muted); cursor: pointer; transition: background .15s, color .15s; }
+.tb-tools button:hover { background: var(--tn-soft); color: var(--tn-ink); }
+.tb-tools .tb-grip { cursor: grab; touch-action: none; }
+.tb-tools .tb-grip:active { cursor: grabbing; }
+.tb-tools button:focus-visible, .tb-size:focus-visible { outline: 2px solid var(--tn-green); outline-offset: 2px; }
+
+/* resize corner: three small diagonal lines */
+.tb-size { position: absolute; z-index: 6; right: 4px; bottom: 4px; width: 22px; height: 22px; border: 0; padding: 0; border-radius: 6px; cursor: nwse-resize; touch-action: none; opacity: 0; transition: opacity .18s;
+  background: linear-gradient(135deg, transparent 0 46%, var(--tn-muted) 46% 52%, transparent 52% 64%, var(--tn-muted) 64% 70%, transparent 70% 82%, var(--tn-muted) 82% 88%, transparent 88%); }
+.tb-item:hover > .tb-size, .tb-item:focus-within > .tb-size, .tb-item.tb-resizing > .tb-size, .tb-touch .tb-size { opacity: .8; }
+.tb-size:hover { opacity: 1 !important; }
+.tb-badge { position: absolute; z-index: 7; right: 12px; bottom: 30px; padding: 4px 9px; border-radius: 8px; background: #141416; color: #fff; font: 600 12px Inter, system-ui, sans-serif; pointer-events: none; white-space: nowrap; }
+
+/* lifted card while dragging */
+.tb-item.tb-drag { z-index: 30; pointer-events: none; will-change: transform; animation: none; }
+.tb-item.tb-drag > .tb-body > * { box-shadow: var(--tn-lift) !important; }
+.tb-item.tb-drag > .tb-tools { pointer-events: auto; opacity: 1; }
+.tb-ghost { position: absolute; z-index: 1; border-radius: var(--tn-r); border: 2px dashed rgba(18, 18, 18, .55); background: rgba(228, 87, 46, .06); pointer-events: none; transition: left .25s var(--tn-ease), top .25s var(--tn-ease), width .25s var(--tn-ease), height .25s var(--tn-ease); }
+.tb-dragging, .tb-dragging * { user-select: none !important; -webkit-user-select: none !important; }
+.tb-item.tb-resizing > .tb-body > * { box-shadow: 0 0 0 2px var(--tn-green) !important; }
+
+/* expanded card */
+.tb-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(20, 20, 22, .4); backdrop-filter: blur(2px); opacity: 0; transition: opacity .25s; }
+.tb-scrim.on { opacity: 1; }
+.tb-item.tb-full { position: fixed !important; z-index: 91; align-self: stretch !important; justify-self: stretch !important; inset: 28px 40px !important; width: auto !important; height: auto !important; animation: none; }
+.tb-item.tb-full > .tb-body > * { height: 100% !important; overflow: auto !important; box-shadow: var(--tn-lift) !important; }
+.tb-item.tb-full > .tb-tools { opacity: 1; transform: none; }
+.tb-item.tb-full > .tb-size, .tb-item.tb-full .tb-grip { display: none; }
+.tb-ph { visibility: hidden; }
+
+/* first-time tip */
+.tb-hint { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--tn-card); border: 1px solid var(--tn-line); color: var(--tn-ink); font-size: 14px; animation: tnRise .4s var(--tn-ease) both; }
+.tb-hint > i { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--tn-soft); color: var(--tn-green); }
+.tb-hint button { margin-left: auto; flex: none; height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--tn-line); background: var(--tn-card); color: inherit; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
+.tb-hint button:hover { background: var(--tn-soft); }
+.tb-reset { display: inline-grid; place-items: center; }
+@media (max-width: 720px) { .tb { column-gap: 12px; } .tb-hint { flex-wrap: wrap; } }
+
+/* ---------- install button in the app top bar ---------- */
+.pw-top { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 99px; border: 0; background: #141416; color: #fff; font: 600 13.5px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.pw-top i { color: #121212; }
+.pw-top:hover { background: #2A2A30; }
+html[data-theme="dark"] .pw-top { background: #e4572e; color: #fff; } html[data-theme="dark"] .pw-top i { color: #fff; }
+@media (max-width: 760px) { .pw-top span { display: none; } .pw-top { width: 38px; padding: 0; justify-content: center; } }
+
+/* the old "four strokes" mark (Tally AI badges) shows the logo */
+.tl-tally { background: url("/img/icons/icon.svg") center / 100% 100% no-repeat !important; box-shadow: none !important; border: 0 !important; overflow: visible !important; }
+.tl-tally::before, .tl-tally::after, .tl-tally > i, .tl-tally > b { display: none !important; }
+.tl-tally.thinking { animation: tnThink 1.2s ease-in-out infinite !important; }
+@keyframes tnThink { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* ================= homepage: what Tallyo does for you ================= */
+.tn-proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 20px; color: #4B4D57; font-size: 14px; font-weight: 500; }
+.tn-proof span { display: inline-flex; align-items: center; gap: 7px; }
+.tn-proof i { color: var(--tn-green); }
+.tn-install { background: #fff; color: #141416; border: 1px solid #DDDCD6; }
+.tn-install:hover { background: #F6F6F3; }
+
+.tn-vhead { max-width: 720px; }
+.tn-vhead .ty-p { margin-top: 18px; max-width: 600px; }
+.tn-vgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 44px; }
+.tn-vcard { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 20px; border-radius: 24px; background: #fff; border: 1px solid #EAE9E4; box-shadow: var(--tn-shadow); transition: transform .3s var(--tn-ease), box-shadow .3s var(--tn-ease); }
+.tn-vcard:hover { transform: translateY(-4px); box-shadow: var(--tn-lift); }
+.tn-vcard h3 { margin: 8px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #141416; }
+.tn-vcard p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #55575F; }
+/* mini screens inside each card: what you'd actually see in Tallyo */
+.tn-ui { border-radius: 16px; background: #F6F6F3; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 132px; box-sizing: border-box; font-size: 13px; color: #141416; }
+.tn-ui small { color: #6B6D76; font-size: 12px; }
+.tn-ui .big { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.tn-ui .up { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; background: #FDEBDD; color: #121212; font-size: 12px; font-weight: 600; }
+.tn-ui .bars { display: flex; align-items: flex-end; gap: 6px; height: 40px; }
+.tn-ui .bars i { flex: 1; border-radius: 5px 5px 2px 2px; background: #C8F25A; transform-origin: bottom; }
+.tn-ui .bars i:last-child { background: #e4572e; }
+.tn-value.in .tn-ui .bars i, .tn-ui .bars i { animation: tnGrow .8s var(--tn-ease) both; }
+.tn-ui .bars i:nth-child(2) { animation-delay: .08s } .tn-ui .bars i:nth-child(3) { animation-delay: .16s } .tn-ui .bars i:nth-child(4) { animation-delay: .24s } .tn-ui .bars i:nth-child(5) { animation-delay: .32s }
+.tn-ui .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #fff; }
+.tn-ui .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #FDEBDD; font-weight: 700; font-size: 12px; flex: none; }
+.tn-ui .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tn-ui .late { color: #121212; font-size: 12px; }
+.tn-ui .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border-radius: 99px; background: #e4572e; color: #fff; font-weight: 600; font-size: 12.5px; }
+.tn-ui .field { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: #fff; }
+.tn-ui .save { height: 32px; border-radius: 99px; background: #141416; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 12.5px; }
+.tn-ui .paid { padding: 3px 10px; border-radius: 99px; background: #FDEBDD; color: #121212; font-weight: 700; font-size: 11.5px; letter-spacing: .04em; }
+
+.tn-vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 40px; }
+.tn-vs-col { border-radius: 24px; padding: 24px; }
+.tn-vs-col.old { background: #F1F0EB; }
+.tn-vs-col.new { background: #141416; color: #fff; }
+.tn-vs-col h3 { margin: 0 0 16px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.tn-vs-col.old h3 { color: #6B6D76; }
+.tn-vs-col ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.tn-vs-col li { display: flex; gap: 12px; align-items: center; font-size: 15px; }
+.tn-vs-col.old li { color: #55575F; }
+.tn-vs-col li i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; }
+.tn-vs-col.old li i { background: #E4E3DD; color: #8A8C94; }
+.tn-vs-col.new li i { background: var(--tn-lime); color: #141416; }
+.tn-vs-col .ty-btn { margin-top: 22px; background: var(--tn-lime); color: #141416; box-shadow: none; }
+@media (max-width: 1100px) { .tn-vgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .tn-vgrid, .tn-vs { grid-template-columns: minmax(0, 1fr); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-item, .tl-app .fx-bars > * > *, .tl-app #fxLimitFill, .tb-hint, .tn-ui .bars i, .tl-tally.thinking { animation: none !important; }
+  .tb-ghost, .tn-vcard { transition: none; }
+}

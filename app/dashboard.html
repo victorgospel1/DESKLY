@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="/vendor/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/dash5.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+<div class="dk sl">
+  <div class="sl-hd"><span id="slName" style="display:none"></span>
+    <div class="hdv hd1"><small class="v-date"></small><h1><span class="v-greet"></span>,<br><em class="v-name"></em>.</h1><p>Here's what's happening with your business today.</p></div>
+    <select id="slSel"><option value="year">This year</option><option value="month">This month</option><option value="week">Last 7 days</option></select></div>
+  <div class="hx hx3"><div class="pan"><small>Welcome back, <span class="v-name"></span></small><b class="v-sales">₦0</b><div class="row"><em class="v-chip"></em><span>sales this period</span></div><div class="acts"><a href="ledger.html" class="go">+ Add sale</a><a href="ledger.html" class="ghost">View ledger</a></div></div><div class="hst"><div class="g1"><small>Owed to you</small><b class="v-owe">₦0</b></div><div class="g2"><small>Expenses</small><b class="v-exp">₦0</b></div></div></div>
+  <div class="sx-bar"><div class="sx-tabs" id="slTabs"><button data-p="week">Week</button><button data-p="month">Month</button><button data-p="year" class="on">Year</button></div></div>
+  <div class="sl-kpis">
+    <div class="sl-k hot"><div class="t"><i class="fa-solid fa-sack-dollar"></i>Total sales</div><b id="slSales"></b><div class="s"><em id="slSalesC"></em><span>vs last period</span></div></div>
+    <div class="sl-k"><div class="t"><i class="fa-solid fa-receipt"></i>Entries</div><b id="slCnt"></b><div class="s"><em class="flat">this period</em></div></div>
+    <div class="sl-k"><div class="t"><i class="fa-solid fa-wallet"></i>Total expenses</div><b id="slExp"></b><div class="s"><em id="slExpC"></em><span>vs last period</span></div></div>
+    <div class="sl-k"><div class="t"><i class="fa-solid fa-hand-holding-dollar"></i>Owed to you</div><b id="slOwe"></b><div class="s"><em class="warn" id="slOweC"></em></div></div>
+  </div>
+  <div class="sl-grid">
+    <section class="sl-c sl-rev"><div class="sl-ch"><h2><i class="fa-solid fa-chart-line"></i>Sales vs Expenses</h2><div class="lgd"><span><i class="d"></i>Sales</span><span><i class="g"></i>Expenses</span></div></div>
+      <div class="sl-plot"><div class="y" id="slY"></div><svg id="slLine" viewBox="0 0 600 240" preserveAspectRatio="none"></svg><div class="tip" id="slTip"></div></div><div class="sl-x" id="slX"></div></section>
+    <section class="sl-c sl-cat"><h2><i class="fa-solid fa-wallet"></i>Sales by payment method</h2><div class="don"><svg viewBox="0 0 120 120" id="slDon"></svg><div class="mid"><b id="slDonT"></b></div></div><div id="slLeg"></div><a class="more" href="ledger.html">More <i class="fa-solid fa-arrow-right"></i></a></section>
+    <section class="sl-c sl-tb"><div class="sl-th"><h2><i class="fa-solid fa-list"></i>Recent transactions</h2><div class="r"><label class="sr"><i class="fa-solid fa-magnifying-glass"></i><input id="slQ" placeholder="Search"></label><button id="slExport">Export CSV</button></div></div>
+      <div class="sl-row hd"><span>Name</span><span>Type</span><span>Date</span><span>Status</span><span class="r">Amount</span></div><div id="slRows"></div></section>
+    <section class="sl-promo"><p>Get paid faster. Chase the money your customers owe you.</p><b id="slPromo"></b><a href="customers.html" class="btn">View customers</a></section>
+  </div>
+</div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "dashboard", title: "Dashboard" });
+const { api, money, moneyShort, date, esc, toast } = BZ;
+const $ = (i) => document.getElementById(i), DAY = 864e5, now = new Date();
+const hr = now.getHours();
+
+const range = (p) => { const s = new Date(); if (p === "week") s.setDate(s.getDate() - 6); else if (p === "month") s.setDate(1); else s.setMonth(0, 1); s.setHours(0, 0, 0, 0); return { from: s.getTime(), to: Date.now() }; };
+const fmt = (n) => (moneyShort ? moneyShort(n) : money(n)); const pct = (a, b) => (b ? Math.round((a - b) / b * 100) : null);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const lab = (l) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(l || ""); return m ? (m[3] ? +m[3] + " " + MON[+m[2] - 1] : MON[+m[2] - 1]) : String(l || ""); };
+let period = "year", ser = [], rowsAll = [];
+const chip = (el, p, goodUp) => { if (p == null) { el.textContent = "New"; el.className = "flat"; return; } el.textContent = (p >= 0 ? "↗ " : "↘ ") + Math.abs(p) + "%"; el.className = (p >= 0) === goodUp ? "" : "bad"; };
+const smooth = (pts) => { let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1); for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], cx = (a[0] + b[0]) / 2; d += ` C${cx.toFixed(1)} ${a[1].toFixed(1)}, ${cx.toFixed(1)} ${b[1].toFixed(1)}, ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; } return d; };
+let geo = null;
+function draw() { const svg = $("slLine"), W = 600, H = 240, n = ser.length;
+  const mx = Math.max(...ser.map((x) => Math.max(x.sales || 0, x.expenses || 0)), 1), X = (i) => n > 1 ? i / (n - 1) * W : W / 2, Y = (v) => 10 + (1 - v / mx) * (H - 20);
+  const grid = [0, 1, 2, 3, 4].map((i) => { const y = (10 + i * (H - 20) / 4).toFixed(1); return `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#e6e6e6" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`; }).join("");
+  let lines = ""; if (n > 1) { const ps = ser.map((x, i) => [X(i), Y(x.sales || 0)]), pe = ser.map((x, i) => [X(i), Y(x.expenses || 0)]);
+    lines = `<path d="${smooth(pe)}" fill="none" stroke="#121212" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${smooth(ps)}" fill="none" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>`; }
+  svg.innerHTML = grid + lines; geo = { W, H, n, X, Y, mx };
+  $("slY").innerHTML = [0, 1, 2, 3, 4].map((i) => `<span>${esc(fmt(mx - mx * i / 4))}</span>`).join("");
+  const step = Math.max(1, Math.ceil(n / 12)); $("slX").innerHTML = ser.map((x, i) => i % step === 0 ? `<span>${esc(lab(x.label))}</span>` : "").join(""); }
+const plot = document.querySelector(".sl-plot"), tip = $("slTip");
+plot.addEventListener("mousemove", (e) => { if (!geo || geo.n < 1) return; const sv = $("slLine").getBoundingClientRect(), x = e.clientX - sv.left; let i = geo.n > 1 ? Math.round(x / sv.width * (geo.n - 1)) : 0; i = Math.max(0, Math.min(geo.n - 1, i)); const d = ser[i], px = geo.X(i) / geo.W * sv.width + (sv.left - plot.getBoundingClientRect().left), py = geo.Y(d.sales || 0) / geo.H * sv.height;
+  tip.style.display = "block"; tip.style.left = px + "px"; tip.style.top = py + "px"; tip.innerHTML = `<small>${esc(lab(d.label))}</small><b>${esc(money(d.sales || 0))}</b><small>Expenses ${esc(money(d.expenses || 0))}</small>`; });
+plot.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+const COL = ["#E4572E", "#111111", "#c9f03f", "#1f3d36", "#f0e6dc"];
+function rowsHtml(q) { const nm = (x) => x.customerName || x.party || x.title || x.note || ((x.type || "sale") === "sale" ? "Sale" : "Expense"), sl = (x) => (x.type || "sale") === "sale", am = (x) => Math.abs(x.total != null ? x.total : x.amount || 0), pd = (x) => x.status ? !/paid|done|complete/i.test(x.status) : x.owed > 0 || x.balance > 0;
+  const list = rowsAll.filter((x) => !q || nm(x).toLowerCase().includes(q)).slice(0, 6);
+  return list.length ? list.map((x) => `<div class="sl-row"><span class="nm"><i class="mk"></i>${esc(nm(x))}</span><span>${sl(x) ? "Sale" : "Expense"}</span><span>${esc(date(x.date || x.createdAt || x._creationTime))}</span><span><u class="${pd(x) ? "w" : "ok"}">${pd(x) ? "Pending" : "Paid"}</u></span><span class="r">${sl(x) ? "" : "-"}${esc(money(am(x)))}</span></div>`).join("") : `<div class="sl-empty">No transactions to show.</div>`; }
+async function load() {
+  const r = range(period); let s, rows = [];
+  try { [s, rows] = await Promise.all([api.q("ledger:summary", r), api.q("ledger:list", r).catch(() => [])]); } catch (e) { toast(e.message || "Could not load", "err"); return; }
+  rowsAll = Array.isArray(rows) ? rows : rows.rows || rows.items || []; window.__rows = rowsAll; ser = s.series || [];
+  const t = s.totals || {}, pv = s.previous || {}, sales = t.sales || 0, exp = t.expenses || 0, owed = s.owedTotal || 0, ow = s.owedToYou || [];
+  $("slSales").textContent = money(sales); $("slExp").textContent = money(exp); $("slOwe").textContent = money(owed); $("slCnt").textContent = rowsAll.length;
+  chip($("slSalesC"), pct(sales, pv.sales || 0), true); chip($("slExpC"), pct(exp, pv.expenses || 0), false); $("slOweC").textContent = ow.length + (ow.length === 1 ? " person" : " people");
+  $("slPromo").textContent = money(owed) + " waiting to be collected";
+  draw();
+  const mt = s.methods || [], tot = mt.reduce((a, m) => a + m.amount, 0) || 1; let off = 0, arcs = `<circle cx="60" cy="60" r="42" fill="none" stroke="#eee" stroke-width="16"/>`; const C = 2 * Math.PI * 42;
+  mt.slice(0, 5).forEach((m, i) => { const len = m.amount / tot * C; arcs += `<circle cx="60" cy="60" r="42" fill="none" stroke="${COL[i]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`; off += len; });
+  $("slDon").innerHTML = arcs; $("slDonT").textContent = fmt(mt.reduce((a, m) => a + m.amount, 0));
+  $("slLeg").innerHTML = mt.slice(0, 5).map((m, i) => `<div class="bar"><div class="bh"><span>${esc(m.name)}</span><b>${Math.round(m.amount / tot * 100)}%</b></div><div class="tr"><i style="width:${Math.max(4, Math.round(m.amount / tot * 100))}%"></i></div></div>`).join("") || `<div class="sl-empty">No payments yet.</div>`;
+  $("slRows").innerHTML = rowsHtml($("slQ").value.trim().toLowerCase());
+}
+$("slName").textContent = (me.name || me.businessName || "there").split(" ")[0];
+const syncTabs = () => document.querySelectorAll("#slTabs button").forEach((b) => b.classList.toggle("on", b.dataset.p === period));
+document.querySelectorAll("#slTabs button").forEach((b) => { b.onclick = () => { period = b.dataset.p; $("slSel").value = period; syncTabs(); load(); }; });
+$("slSel").onchange = (e) => { period = e.target.value; syncTabs(); load(); };
+$("slQ").oninput = () => { $("slRows").innerHTML = rowsHtml($("slQ").value.trim().toLowerCase()); };
+$("slExport").onclick = () => { const out = (window.__rows || []).map((x) => [x.date || x.createdAt || "", x.type || "", x.customerName || x.party || x.title || x.note || "", x.total != null ? x.total : x.amount].map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["Date,Type,Name,Amount\n" + out.join("\n")], { type: "text/csv" })); a.download = "transactions.csv"; a.click(); };
+load();
+document.querySelector(".sl").dataset.head = new URLSearchParams(location.search).get("head") || "1"; document.querySelector(".sl").dataset.top = new URLSearchParams(location.search).get("top") || "3";
+const mir = () => { const d = new Date(), hr2 = d.getHours(); document.querySelectorAll(".v-greet").forEach((e) => { e.textContent = hr2 < 12 ? "Good morning" : hr2 < 17 ? "Good afternoon" : "Good evening"; }); document.querySelectorAll(".v-date").forEach((e) => { e.textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); }); document.querySelectorAll(".v-ini").forEach((e) => { e.textContent = ($("slName").textContent || "V").charAt(0).toUpperCase(); }); document.querySelectorAll(".v-chip2").forEach((e) => { e.textContent = $("slSalesC").textContent.replace(/[↗↘]\s*/, ""); }); const m = { "v-sales": "slSales", "v-exp": "slExp", "v-owe": "slOwe" }; for (const k in m) document.querySelectorAll("." + k).forEach((e) => { e.textContent = $(m[k]).textContent; }); document.querySelectorAll(".v-chip").forEach((e) => { e.textContent = $("slSalesC").textContent; e.className = "v-chip " + $("slSalesC").className; }); document.querySelectorAll(".v-name").forEach((e) => { e.textContent = $("slName").textContent; }); };
+setInterval(mir, 400); mir();
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script><link rel="stylesheet" href="../css/dash-v6.css?v=1"></body></html>

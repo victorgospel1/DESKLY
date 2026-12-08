@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ledger · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-book"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Ledger</h2><p class="text-muted">Every sale and expense, day by day.</p></div></div>
+  <div class="flex flex-wrap gap-2"><button data-add="sale" class="bz-btn bz-btn-primary"><i class="fa-solid fa-plus"></i>Sale</button><button data-add="expense" class="bz-btn bz-btn-yellow"><i class="fa-solid fa-minus"></i>Expense</button><button id="csv" class="bz-btn bz-btn-ghost" title="Download CSV"><i class="fa-solid fa-download"></i></button></div>
+</div>
+<div class="flex flex-wrap items-center gap-2 mt-6">
+  <select id="range" class="bz-input !w-auto" aria-label="Period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="month" selected>This month</option><option value="lastmonth">Last month</option><option value="90">Last 3 months</option><option value="year">This year</option></select>
+  <div class="bz-seg" id="kind"><button data-k="all" class="on">All</button><button data-k="sale">Sales</button><button data-k="expense">Expenses</button><button data-k="credit">Unpaid</button></div>
+  <input id="q" class="bz-input sm:!w-64 sm:ml-auto" placeholder="Search item, customer, category" aria-label="Search">
+</div>
+<div id="limited" hidden class="mt-4 rounded-xl bg-yellow-soft px-4 py-3 text-sm flex flex-wrap justify-between gap-2 items-center"><span>Free plan shows the last 30 days. Your older entries are safe.</span><a href="billing.html" class="font-bold text-blue">Upgrade to see everything</a></div>
+<div id="sum" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"></div>
+<div id="list" class="mt-4 space-y-4"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "ledger", title: "Ledger" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+document.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => Slat.entryForm({ type: b.dataset.add, onSaved: load })));
+let rows = [], kind = "all";
+document.getElementById("kind").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k; document.querySelectorAll("#kind button").forEach((x) => x.classList.toggle("on", x === b)); render(); };
+document.getElementById("q").oninput = render; document.getElementById("range").onchange = load;
+function range() { const v = document.getElementById("range").value, n = new Date(), D = 864e5;
+  if (v === "today") { const d = new Date(); d.setHours(0, 0, 0, 0); return [d.getTime(), Date.now()]; }
+  if (v === "month") return [new Date(n.getFullYear(), n.getMonth(), 1).getTime(), Date.now()];
+  if (v === "lastmonth") return [new Date(n.getFullYear(), n.getMonth() - 1, 1).getTime(), new Date(n.getFullYear(), n.getMonth(), 1).getTime() - 1];
+  if (v === "year") return [new Date(n.getFullYear(), 0, 1).getTime(), Date.now()];
+  return [Date.now() - Number(v) * D, Date.now()]; }
+function filtered() { const q = document.getElementById("q").value.toLowerCase();
+  return rows.filter((e) => (kind === "all" || (kind === "credit" ? e.paid < e.amount : e.type === kind)) && (!q || [e.item, e.party, e.category, e.method, e.note].join(" ").toLowerCase().includes(q))); }
+function render() {
+  const list = filtered(), s = list.filter((e) => e.type === "sale"), x = list.filter((e) => e.type === "expense");
+  const tot = (a) => a.reduce((t, e) => t + e.amount, 0), owed = s.reduce((t, e) => t + e.amount - e.paid, 0);
+  const box = (l, v, cls = "") => `<div class="bz-panel px-4 py-3.5"><div class="text-xs font-bold text-muted">${l}</div><div class="text-xl font-extrabold bz-num mt-0.5 ${cls}">${v}</div></div>`;
+  document.getElementById("sum").innerHTML = box("Sales", money(tot(s)), "text-blue") + box("Expenses", money(tot(x))) + box("Profit", money(tot(s) - tot(x))) + box("Unpaid by customers", money(owed), owed ? "text-yellow-deep" : "");
+  const days = {}; list.forEach((e) => { const k = new Date(e.date).toDateString(); (days[k] ??= []).push(e); });
+  const el = document.getElementById("list");
+  if (!rows.length) { el.innerHTML = `<div class="bz-panel">${empty("fa-book", "Nothing recorded in this period", "Add a sale or expense, or pick a different period.", `<button class="bz-btn bz-btn-primary" onclick="document.querySelector('[data-add=sale]').click()">Add a sale</button>`)}</div>`; return; }
+  if (!list.length) { el.innerHTML = `<div class="bz-panel p-6 text-muted">No entries match.</div>`; return; }
+  el.innerHTML = Object.entries(days).map(([d, es]) => { const ds = es.filter((e) => e.type === "sale").reduce((t, e) => t + e.amount, 0), dx = es.filter((e) => e.type === "expense").reduce((t, e) => t + e.amount, 0);
+    return `<section class="bz-panel overflow-hidden"><div class="flex flex-wrap justify-between items-center gap-2 px-5 py-3 bg-[#FAFAF8] border-b border-line"><span class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-white ring-1 ring-line grid place-content-center text-center leading-none"><span class="text-[9px] font-bold uppercase text-muted">${new Date(d).toLocaleDateString("en-GB", { month: "short" })}</span><span class="font-extrabold text-sm">${new Date(d).getDate()}</span></span><b>${new Date(d).toLocaleDateString("en-GB", { weekday: "long" })}</b></span>
+      <span class="text-sm font-semibold bz-num"><span class="text-blue">+${money(ds)}</span> <span class="text-muted mx-1">·</span> −${money(dx)}</span></div>
+      ${es.map((e) => `<div class="flex items-center gap-3 px-5 py-3 border-b border-line/70 last:border-0 hover:bg-paper cursor-pointer" data-e="${e._id}">
+        <span class="w-9 h-9 shrink-0 rounded-full grid place-items-center text-sm ${e.type === "sale" ? "bg-blue-soft text-blue" : "bg-yellow-soft text-yellow-deep"}"><i class="fa-solid ${e.type === "sale" ? "fa-plus" : "fa-minus"}"></i></span>
+        <div class="flex-1 min-w-0"><div class="font-bold truncate">${esc(e.item)}${e.qty ? ` <span class="text-muted font-semibold">× ${e.qty}</span>` : ""}</div>
+          <div class="text-xs text-muted truncate">${[new Date(e.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), e.party, e.method, e.category].filter(Boolean).map(esc).join(" · ")}${e.receiptId ? ' · <i class="fa-solid fa-receipt"></i>' : ""}${e.orderId ? ' · <i class="fa-solid fa-bag-shopping"></i>' : ""}</div></div>
+        ${e.paid < e.amount ? `<button class="bz-chip bz-chip-credit hover:ring-2 ring-yellow" data-pay="${e._id}" title="Record payment">owes ${money(e.amount - e.paid)}</button>` : ""}
+        <b class="bz-num whitespace-nowrap ${e.type === "sale" ? "text-blue" : ""}">${e.type === "sale" ? "+" : "−"}${money(e.amount)}</b></div>`).join("")}</section>`; }).join("");
+}
+document.getElementById("list").onclick = (ev) => { const p = ev.target.closest("[data-pay]"); if (p) { ev.stopPropagation(); return Slat.payForm(rows.find((r) => r._id === p.dataset.pay), load); }
+  const r = ev.target.closest("[data-e]"); if (r) Slat.entryForm({ entry: rows.find((x) => x._id === r.dataset.e), onSaved: load }); };
+document.getElementById("csv").onclick = () => { const L = filtered(); if (!L.length) return toast("Nothing to download.", "err");
+  const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const csv = ["Date,Type,Item,Qty,Amount,Paid,Balance,Customer/Supplier,Method,Category,Note", ...L.map((e) => [BZ.dateInput(e.date), e.type, q(e.item), e.qty || "", e.amount, e.paid, e.amount - e.paid, q(e.party), e.method || "", q(e.category), q(e.note)].join(","))].join("\n");
+  BZ.download(new Blob(["\ufeff" + csv], { type: "text/csv" }), "tallyo-ledger.csv"); };
+window.BZ_RELOAD = () => load();
+async function load() { const [f, t] = range(); const r = await api.q("ledger:list", { from: f, to: t }); rows = r.rows; document.getElementById("limited").hidden = !r.limited; render(); }
+load();
+
+})();
+</script>
+</body></html>

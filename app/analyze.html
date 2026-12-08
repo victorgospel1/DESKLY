@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analyse Excel · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="/vendor/xlsx.full.min.js"></script><script src="/vendor/chart.umd.min.js"></script><script src="../js/sheet-engine.js?v=9.1796717299"></script><script src="../js/sheet-explain.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<header class="tl-dh">
+  <div class="tl-eyebrow">Analyse Excel</div>
+  <h2 class="tl-hello-h mt-4">Understand any spreadsheet<span class="fade">, every cell of it.</span></h2>
+  <p class="tl-hello-sub">Drop an Excel or CSV file. Deckly reads every sheet, column and formula, and explains it in plain words.</p>
+</header>
+
+<section id="start" class="ax-start mt-8">
+  <label class="ax-drop" id="drop">
+    <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,.ods" class="sr-only">
+    <span class="ax-drop-ic"><i class="fa-solid fa-file-excel"></i></span>
+    <b>Drop your Excel file here</b>
+    <small>or tap to choose · .xlsx, .xls, .csv</small>
+    <span class="bz-btn bz-btn-primary mt-5"><i class="fa-solid fa-arrow-up-from-bracket"></i>Choose a file</span>
+  </label>
+  <div class="ax-side">
+    <div class="ax-from"><span class="bz-label">Or explain one of my spreadsheets</span><select id="saved" class="bz-input"><option value="">Choose a spreadsheet…</option></select></div>
+    <div class="ax-what">
+      <span class="tl-eyebrow">What you get</span>
+      <ul>
+        <li><i class="fa-solid fa-align-left"></i><span><b>The story of the file</b>What it is, what's in it, and the key numbers</span></li>
+        <li><i class="fa-solid fa-table-columns"></i><span><b>Every column explained</b>Type, totals, blanks and the most common values</span></li>
+        <li><i class="fa-solid fa-square-root-variable"></i><span><b>Every formula in plain English</b>=D5*E5 becomes “Qty × Unit price”</span></li>
+        <li><i class="fa-solid fa-triangle-exclamation"></i><span><b>Mistakes to fix</b>Errors, copies, typed-in totals, numbers saved as text</span></li>
+        <li><i class="fa-solid fa-wand-magic-sparkles"></i><span><b>Ask Tally AI</b>Questions about the file, answered from every cell</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="res" hidden class="mt-8">
+  <div class="ax-file">
+    <span class="ax-file-ic"><i class="fa-solid fa-file-excel"></i></span>
+    <div class="min-w-0 flex-1"><b id="fname">file.xlsx</b><small id="fmeta"></small></div>
+    <button class="bz-btn bz-btn-dark" id="askBtn"><i class="fa-solid fa-wand-magic-sparkles text-yellow"></i>Ask Tally AI</button>
+    <button class="bz-btn bz-btn-ghost" id="again"><i class="fa-solid fa-rotate"></i>Another file</button>
+  </div>
+  <div class="ax-whole" id="whole" hidden></div>
+  <div class="ax-sheets" id="sheetTabs"></div>
+  <nav class="ax-views" id="views">
+    <button data-v="explain" class="on"><i class="fa-solid fa-align-left"></i>Explanation</button>
+    <button data-v="cols"><i class="fa-solid fa-table-columns"></i>Columns<span id="nCols"></span></button>
+    <button data-v="form"><i class="fa-solid fa-square-root-variable"></i>Formulas<span id="nForm"></span></button>
+    <button data-v="data"><i class="fa-solid fa-table-cells"></i>All data</button>
+    <button data-v="money"><i class="fa-solid fa-naira-sign"></i>Money summary</button>
+  </nav>
+  <div id="vExplain" class="ax-pane"></div>
+  <div id="vCols" class="ax-pane" hidden></div>
+  <div id="vForm" class="ax-pane" hidden></div>
+  <div id="vData" class="ax-pane" hidden></div>
+  <div id="vMoney" class="ax-pane" hidden>
+    <section id="map" hidden class="bz-panel p-5 md:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3"><div><div class="bz-kicker">Check the columns</div><h3 class="text-lg font-semibold mt-1">Which column is which?</h3><p class="text-sm text-muted" id="fileinfo"></p></div></div>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 mt-4" id="roles"></div>
+      <div class="bz-scroll-x mt-4 rounded-xl border border-line"><table class="bz-table text-[13px]" id="preview"></table></div>
+    </section>
+    <section id="out" hidden class="mt-5 space-y-4"></section>
+  </div>
+</section>
+
+<div class="ax-askwrap" id="askWrap" hidden>
+  <aside class="ax-ask" role="dialog" aria-label="Ask Tally AI about this file">
+    <header><span class="ax-ask-ic"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div class="min-w-0 flex-1"><b>Ask about this file</b><small id="askFile"></small></div><button class="bz-icbtn" id="askX" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></header>
+    <div class="ax-msgs" id="askMsgs"></div>
+    <form id="askF" class="ax-askf"><textarea id="askIn" rows="1" placeholder="e.g. What does column F mean?" maxlength="1500"></textarea><button class="bz-btn bz-btn-primary" aria-label="Ask"><i class="fa-solid fa-arrow-up"></i></button></form>
+    <p class="ax-askfoot">Tally AI reads the whole file: every sheet, column, formula and the first rows of data.</p>
+  </aside>
+</div>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "analyze", title: "Analyse Excel" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const X = window.SheetExplain, S = window.SheetEngine, $ = (id) => document.getElementById(id);
+let SHEETS = [], PROF = [], cur = 0, view = "explain", fname = "", aiText = "", moneyFor = -1;
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const TYPE_IC = { money: "fa-naira-sign", number: "fa-hashtag", quantity: "fa-cubes", percent: "fa-percent", id: "fa-list-ol", year: "fa-calendar", date: "fa-calendar-day", text: "fa-font", item: "fa-tag", name: "fa-user", category: "fa-layer-group", status: "fa-circle-check", yesno: "fa-toggle-on", email: "fa-at", phone: "fa-phone", longtext: "fa-align-left" };
+const chip = (t) => `<span class="ax-type t-${t}"><i class="fa-solid ${TYPE_IC[t] || "fa-font"}"></i>${X.TYPE_LABEL[t] || "Text"}</span>`;
+
+// ---------- loading ----------
+const sheets = await api.q("sheets:list").catch(() => []);
+$("saved").innerHTML += sheets.map((s) => `<option value="${s._id}">${esc(s.title)}</option>`).join("");
+$("saved").onchange = async (e) => { if (!e.target.value) return; const doc = await api.q("sheets:get", { id: e.target.value });
+  const cells = (JSON.parse(doc.data || "{}").cells) || {}; show(doc.title, X.fromTallyo(doc.title, cells, S)); };
+$("file").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) readFile(f); };
+const drop = $("drop");
+["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+async function readFile(f) {
+  drop.classList.add("busy");
+  try { const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true, cellFormula: true, cellNF: true, cellStyles: false }); show(f.name, X.fromWorkbook(wb)); }
+  catch (e) { console.error(e); toast("Couldn't read that file. Use .xlsx, .xls or .csv.", "err"); }
+  finally { drop.classList.remove("busy"); }
+}
+$("again").onclick = () => { $("res").hidden = true; $("start").hidden = false; $("saved").value = ""; closeAsk(); };
+
+function show(name, sheets) {
+  fname = name; SHEETS = sheets; PROF = X.profileAll(sheets); moneyFor = -1;
+  cur = Math.max(0, PROF.findIndex((p) => !p.empty && !p.hidden)); if (PROF[cur].empty) cur = 0;
+  $("start").hidden = true; $("res").hidden = false;
+  const used = PROF.filter((p) => !p.empty), rows = used.reduce((t, p) => t + p.dataRows.length, 0), fx = used.reduce((t, p) => t + p.formulas.length, 0);
+  $("fname").textContent = name;
+  $("fmeta").textContent = `${PROF.length} sheet${PROF.length === 1 ? "" : "s"} · ${rows.toLocaleString()} rows of data · ${fx.toLocaleString()} formula${fx === 1 ? "" : "s"}`;
+  const ov = X.overview(name, PROF);
+  $("whole").hidden = PROF.length < 2;
+  if (PROF.length > 1) $("whole").innerHTML = `<span class="tl-eyebrow">The whole file</span><p>${md(ov[0])}${ov.length > PROF.filter((p) => !p.empty).length + 1 ? " " + md(ov[ov.length - 1]) : ""}</p>`;
+  aiText = X.forAI(name, PROF, SHEETS); askMsgs = []; drawAsk();
+  drawTabs(); drawSheet();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function drawTabs() {
+  $("sheetTabs").hidden = PROF.length < 2;
+  $("sheetTabs").innerHTML = PROF.map((p, i) => `<button data-s="${i}" class="${i === cur ? "on" : ""}"><i class="fa-solid fa-table"></i>${esc(p.name)}<small>${p.empty ? "empty" : p.kv ? p.kv.length + " figures" : p.dataRows.length.toLocaleString() + " rows"}</small>${p.hidden ? '<em>hidden</em>' : ""}${p.issues?.length ? `<b title="Things to check">${p.issues.length}</b>` : ""}</button>`).join("");
+}
+$("sheetTabs").onclick = (e) => { const b = e.target.closest("[data-s]"); if (!b) return; cur = +b.dataset.s; drawTabs(); drawSheet(); };
+$("views").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; view = b.dataset.v; drawViews(); };
+function drawViews() {
+  document.querySelectorAll("#views [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
+  [["explain", "vExplain"], ["cols", "vCols"], ["form", "vForm"], ["data", "vData"], ["money", "vMoney"]].forEach(([k, id]) => ($(id).hidden = k !== view));
+  if (view === "money" && moneyFor !== cur) { moneyFor = cur; const sh = SHEETS[cur]; $("out").hidden = true; if (PROF[cur].empty) { $("map").hidden = true; $("out").hidden = false; $("out").innerHTML = `<div class="bz-panel p-6 text-muted">This sheet is empty.</div>`; } else loadTable(sh.cells.map((row) => (row || []).map((x) => (x ? x.v ?? "" : "")))); }
+}
+function drawSheet() {
+  const P = PROF[cur];
+  $("nCols").textContent = P.columns?.length ? P.columns.length : ""; $("nForm").textContent = P.formulas?.length ? P.formulas.length.toLocaleString() : "";
+  if (P.empty) { ["vExplain", "vCols", "vForm", "vData"].forEach((id) => ($(id).innerHTML = `<div class="ax-card ax-emptys"><i class="fa-regular fa-file"></i><b>${esc(P.name)} is empty</b><span>There's nothing on this sheet.</span></div>`)); drawViews(); return; }
+  drawExplain(P); drawCols(P); drawForm(P); dataLimit = 300; dataQ = ""; drawData(P); drawViews();
+}
+
+// ---------- Explanation ----------
+function drawExplain(P) {
+  const story = X.overview(fname, [P]).filter((l) => !/has \d+ sheets/.test(l))[0] || "";
+  const C = P.columns, dates = C.find((k) => k.type === "date" && k.dmin), mm = X.mainMoney(C);
+  const sd = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const sent = X.storyOf(P, false), lead = sent.shift();
+  const facts = [
+    [P.kv ? "Figures" : "Rows of data", (P.kv ? P.kv.length : P.dataRows.length).toLocaleString()],
+    ["Columns", C.length], ["Formulas", P.formulas.length.toLocaleString()],
+    dates ? ["Dates", `${sd(dates.dmin.t)} – ${sd(dates.dmax.t)}`] : ["Used area", P.used],
+    mm ? [/^total/i.test(mm.name) ? mm.name : `Total ${mm.name}`, X.naira(mm.sum)] : null,
+    ["To check", P.issues.length || "None"],
+  ].filter(Boolean);
+  $("vExplain").innerHTML = `
+    <section class="ax-story"><span class="tl-eyebrow">What this sheet is</span><h3 class="ax-lead">${md(lead)}</h3>${sent.length ? `<ul class="ax-points">${sent.map((x) => `<li>${md(x)}</li>`).join("")}</ul>` : ""}
+      <div class="ax-facts">${facts.map(([l, v]) => `<div><small>${esc(l)}</small><b>${esc(String(v))}</b></div>`).join("")}</div></section>
+    <div class="ax-two">
+      <section class="ax-card"><h3>How it's laid out<span class="fade">.</span></h3><p class="ax-sub">From the top of the sheet to the bottom.</p>
+        <ol class="ax-layout">${P.layout.map((l) => `<li><span class="ax-rows">${esc(l.rows)}</span><span class="min-w-0"><b>${esc(l.what)}</b>${l.text ? `<small>${esc(l.text)}</small>` : ""}</span></li>`).join("")}</ol></section>
+      <section class="ax-card"><h3>Things to check<span class="fade">.</span></h3><p class="ax-sub">${P.issues.length ? "Worth a look before you trust the numbers." : "We looked for errors, copies, gaps and typed-in totals."}</p>
+        ${P.issues.length ? `<ul class="ax-issues">${P.issues.map((x) => `<li class="${x.lvl}"><i class="fa-solid ${x.lvl === "bad" ? "fa-circle-xmark" : x.lvl === "warn" ? "fa-triangle-exclamation" : "fa-circle-info"}"></i><span>${md(x.t)}</span></li>`).join("")}</ul>` : `<div class="ax-ok"><i class="fa-solid fa-circle-check"></i><span><b>Nothing looks wrong.</b> No errors, copied rows or gaps found.</span></div>`}</section>
+    </div>
+    ${P.kv ? `<section class="ax-card"><h3>Key figures<span class="fade">.</span></h3><p class="ax-sub">Each figure on this sheet and how it's worked out.</p><div class="ax-kv">${P.kv.map((k) => `<div class="${k.err ? "err" : ""}"><small>${esc(k.label)} · ${k.a}</small><b>${k.err ? esc(String(k.v)) : esc(X.valueText(k.v))}</b>${k.words ? `<p>${md(k.words)}</p>` : `<p class="text-muted">Typed in</p>`}</div>`).join("")}</div></section>` : ""}
+    ${C.length ? `<section class="ax-card"><div class="flex flex-wrap items-end justify-between gap-2"><div><h3>Every column, in one line<span class="fade">.</span></h3><p class="ax-sub">Open the Columns tab for the full detail on each one.</p></div></div>
+      <div class="ax-colist">${C.map((k) => `<button data-col="${k.c}"><span class="ax-L">${k.L}</span><span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><b>${esc(k.name)}</b>${chip(k.type)}</span><small>${md(k.say)}</small></span><i class="fa-solid fa-chevron-right"></i></button>`).join("")}</div></section>` : ""}
+    <section class="ax-card ax-askcta"><div class="min-w-0 flex-1"><h3>Still not sure what something means?</h3><p class="ax-sub">Ask Tally AI. It has read the whole file.</p></div>
+      <div class="flex flex-wrap gap-2">${["Explain this sheet like I'm new to Excel", "What mistakes should I fix?", "What do these numbers say about my business?"].map((q) => `<button class="ax-sugg" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div></section>`;
+  $("vExplain").querySelectorAll("[data-col]").forEach((b) => (b.onclick = () => { view = "cols"; drawViews(); document.getElementById("col-" + b.dataset.col)?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+}
+
+// ---------- Columns ----------
+function drawCols(P) {
+  const st = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
+  $("vCols").innerHTML = P.columns.length ? `<div class="ax-cols">${P.columns.map((k) => {
+    const isM = k.type === "money", f = (v) => (isM ? X.naira(v) : X.fmtN(v));
+    const stats = [st("Filled", `${k.filled.toLocaleString()} / ${k.rows.toLocaleString()}`), st("Empty", k.blanks.toLocaleString())];
+    if (k.sum !== undefined) stats.push(st("Total", f(k.sum)), st("Average", f(k.avg)), st("Smallest", `${f(k.min.v)} <em>row ${k.min.r + 1}</em>`), st("Biggest", `${f(k.max.v)} <em>row ${k.max.r + 1}</em>`));
+    if (k.dmin) stats.push(st("Earliest", `${X.dstr(k.dmin.t)} <em>row ${k.dmin.r + 1}</em>`), st("Latest", `${X.dstr(k.dmax.t)} <em>row ${k.dmax.r + 1}</em>`));
+    if (k.uniq !== undefined) stats.push(st("Different values", k.uniq.toLocaleString()));
+    if (k.nF) stats.push(st("Formulas", k.nF.toLocaleString()));
+    const top = k.top && k.type !== "longtext" ? k.top.slice(0, 6) : null, mx = top ? top[0].n : 1;
+    return `<article class="ax-col" id="col-${k.c}"><header><span class="ax-L">${k.L}</span><div class="min-w-0 flex-1"><b>${esc(k.name)}</b>${chip(k.type)}</div></header>
+      <p class="ax-say">${md(k.say)}</p>
+      <div class="ax-stats">${stats.join("")}</div>
+      ${k.formula ? `<div class="ax-fx"><small>Formula in ${esc(k.formula.range)}</small><code>=${esc(k.formula.f)}</code><span>${md(k.formula.words)}</span></div>` : ""}
+      ${top && top.length > 1 ? `<div class="ax-top"><small>Most common</small>${top.map((t) => `<div><span class="truncate">${esc(t.s)}</span><i style="width:${Math.max(4, (t.n / mx) * 100)}%"></i><b>${t.n}</b></div>`).join("")}</div>` : ""}
+      ${!top && k.samples.length ? `<div class="ax-samp"><small>Examples</small>${k.samples.map((s) => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
+    </article>`; }).join("")}</div>` : `<div class="ax-card text-muted">No columns found.</div>`;
+}
+
+// ---------- Formulas ----------
+function drawForm(P) {
+  if (!P.groups.length) { $("vForm").innerHTML = `<div class="ax-card ax-emptys"><i class="fa-solid fa-square-root-variable"></i><b>No formulas on this sheet</b><span>Every value here was typed in by hand.</span></div>`; return; }
+  const vt = (v) => X.valueText(v);
+  $("vForm").innerHTML = `<div class="ax-card"><h3>${P.formulas.length.toLocaleString()} formula${P.formulas.length === 1 ? "" : "s"}, explained<span class="fade">.</span></h3><p class="ax-sub">When the same formula is copied down a column, it's shown once.</p>
+    <div class="ax-flist">${P.groups.map((g) => `<div class="ax-f ${g.errors ? "bad" : ""} ${g.odd ? "odd" : ""}">
+      <div class="ax-f-h"><span class="ax-cell">${esc(g.range)}</span>${g.col ? `<span class="ax-fcol">in ${esc(g.col)}</span>` : ""}${g.label ? `<span class="ax-fcol">${esc(g.label)}</span>` : ""}${g.cells.length > 1 ? `<span class="ax-fcol">${g.cells.length} cells</span>` : ""}${g.errors ? `<span class="ax-ferr"><i class="fa-solid fa-circle-xmark"></i>Error</span>` : ""}${g.odd ? `<span class="ax-ferr warn"><i class="fa-solid fa-triangle-exclamation"></i>Different from the rest</span>` : ""}</div>
+      <code>=${esc(g.f)}</code><p>${md(g.words)}</p>
+      <small class="ax-res">Result${g.cells.length > 1 ? "s" : ""}: ${g.cells.slice(0, 4).map((c) => `<b>${esc(vt(c.v))}</b>`).join(", ")}${g.cells.length > 4 ? " …" : ""}</small></div>`).join("")}</div></div>`;
+}
+
+// ---------- All data ----------
+let dataLimit = 300, dataQ = "";
+function drawData(P) {
+  const C = SHEETS[cur].cells, cols = []; for (let c = P.minC; c <= P.maxC; c++) cols.push(c);
+  const rows = []; for (let r = P.minR; r <= P.maxR; r++) rows.push(r);
+  const q = dataQ.trim().toLowerCase();
+  const match = q ? rows.filter((r) => r === P.header || (C[r] || []).some((x) => x && X.valueText(x.v).toLowerCase().includes(q))) : rows;
+  const shown = match.slice(0, dataLimit);
+  const roleLbl = { header: "Headings", total: "Total", note: "Note", title: "Title" };
+  $("vData").innerHTML = `<div class="ax-card !p-0 overflow-hidden"><div class="ax-dh"><div><h3>Everything on ${esc(P.name)}<span class="fade">.</span></h3><p class="ax-sub">${(P.maxR - P.minR + 1).toLocaleString()} rows × ${cols.length} columns · cells ${P.used}. <span class="ax-k fx">ƒ</span> = formula (hover to see it).</p></div>
+      <label class="ax-search"><i class="fa-solid fa-magnifying-glass"></i><input id="dq" placeholder="Find anything in the sheet" value="${esc(dataQ)}"></label></div>
+    <div class="ax-grid"><table><thead><tr><th class="rn"></th>${cols.map((c) => `<th>${X.colName(c)}</th>`).join("")}</tr></thead><tbody>
+    ${shown.map((r) => { const role = P.roles[r]; return `<tr class="r-${role || "data"}"><th class="rn">${r + 1}${roleLbl[role] ? `<em>${roleLbl[role]}</em>` : ""}</th>${cols.map((c) => { const x = C[r]?.[c]; if (!x) return "<td></td>"; const v = esc(X.valueText(x.v)); const hit = q && v.toLowerCase().includes(q);
+      return `<td class="${typeof x.v === "number" ? "n" : ""} ${x.f ? "fx" : ""} ${x.err ? "err" : ""} ${hit ? "hit" : ""}" ${x.f ? `title="=${esc(x.f)}"` : x.c ? `title="Note: ${esc(x.c)}"` : ""}>${v}${x.f ? '<sup>ƒ</sup>' : ""}</td>`; }).join("")}</tr>`; }).join("")}
+    </tbody></table></div>
+    ${match.length > shown.length ? `<div class="ax-more"><button class="bz-btn bz-btn-ghost" id="dmore">Show ${Math.min(500, match.length - shown.length).toLocaleString()} more rows</button><small>${shown.length.toLocaleString()} of ${match.length.toLocaleString()} shown</small></div>` : ""}</div>`;
+  const dq = $("dq"); dq.oninput = () => { dataQ = dq.value; dataLimit = 300; clearTimeout(dq._t); dq._t = setTimeout(() => { drawData(P); const n = $("dq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 220); };
+  if ($("dmore")) $("dmore").onclick = () => { dataLimit += 500; drawData(P); };
+}
+
+// ---------- Ask Tally AI ----------
+let askMsgs = [];
+function drawAsk() {
+  $("askFile").textContent = fname;
+  $("askMsgs").innerHTML = askMsgs.length ? askMsgs.map((m) => `<div class="ax-m ${m.role === "user" ? "me" : "ai"}">${m.role === "user" ? esc(m.content) : mdFull(m.content)}</div>`).join("")
+    : `<div class="ax-ask0"><b>Ask anything about ${esc(fname)}</b><span>Tally AI has read every sheet, column and formula.</span>${["Explain this sheet like I'm new to Excel", "How is the total worked out?", "What mistakes should I fix?", "Summarise the numbers in 3 points"].map((q) => `<button class="ax-sugg" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+  $("askMsgs").scrollTop = $("askMsgs").scrollHeight;
+}
+const mdFull = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^#{1,4}\s*(.+)$/gm, "<b>$1</b>").replace(/^\s*[-*•]\s+(.+)$/gm, "<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m}</ul>`).replace(/\n{2,}/g, "<br><br>").replace(/\n/g, "<br>");
+function openAsk(q) { $("askWrap").hidden = false; document.body.classList.add("ax-asking"); drawAsk(); if (q) send(q); else setTimeout(() => $("askIn").focus(), 50); }
+function closeAsk() { $("askWrap").hidden = true; document.body.classList.remove("ax-asking"); }
+$("askBtn").onclick = () => openAsk(); $("askX").onclick = closeAsk;
+$("askWrap").onclick = (e) => { if (e.target === $("askWrap")) closeAsk(); };
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-ask]"); if (b) { if ($("askWrap").hidden) openAsk(b.dataset.ask); else send(b.dataset.ask); } });
+$("askIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("askF").requestSubmit(); } });
+$("askF").onsubmit = (e) => { e.preventDefault(); const q = $("askIn").value.trim(); if (q) { $("askIn").value = ""; send(q); } };
+let asking = false;
+async function send(q) {
+  if (asking) return; asking = true; askMsgs.push({ role: "user", content: q }); drawAsk();
+  $("askMsgs").insertAdjacentHTML("beforeend", `<div class="ax-m ai" id="axTyping"><i class="fa-solid fa-ellipsis fa-fade"></i></div>`); $("askMsgs").scrollTop = $("askMsgs").scrollHeight;
+  try {
+    const sheetNote = `The user is looking at the ${JSON.stringify(PROF[cur].name)} sheet right now. Explain spreadsheets in plain, friendly words for someone who may be new to Excel. Refer to columns by their heading and letter, and rows by number. Use ONLY the file details below for questions about the file.\n\n`;
+    const r = await api.a("ai:chat", { messages: askMsgs.slice(-8).map(({ role, content }) => ({ role, content })), context: sheetNote + aiText });
+    askMsgs.push({ role: "assistant", content: r.text });
+  } catch (e) { askMsgs.push({ role: "assistant", content: e.message || "Tally AI couldn't answer right now." }); }
+  asking = false; drawAsk();
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("askWrap").hidden) closeAsk(); });
+
+// ---------- Money summary (sales / expense analysis, from the earlier version) ----------
+
+let table = [], wbook = null, roles = {};
+const ROLES = [["header", "Header row"], ["date", "Date"], ["item", "Item / product"], ["qty", "Quantity"], ["price", "Unit price"], ["amount", "Amount / total"], ["category", "Category"]];
+const GUESS = { date: /date|day|time|period|month/i, item: /item|product|description|name|goods|particular|detail|service/i, qty: /qty|quantity|units|pcs|pieces|no\.? ?of|count/i,
+  amount: /amount|total|value|sales|revenue|naira|₦|sum|paid|income|expense|spent/i, price: /price|rate|unit ?cost|cost/i, category: /categor|type|group|class|dept|section/i };
+
+
+const num = (v) => { if (typeof v === "number") return v; if (v instanceof Date) return NaN; let s = String(v ?? "").trim(); if (!s) return NaN; const neg = /^\(.*\)$/.test(s); s = s.replace(/[₦,\s()]|NGN|N(?=\d)/gi, ""); const n = parseFloat(s); return isNaN(n) ? NaN : neg ? -n : n; };
+const toDate = (v) => { if (v instanceof Date) return v.getTime(); if (typeof v === "number" && v > 20000 && v < 80000) return Math.round((v - 25569) * 864e5); const s = String(v ?? "").trim(); if (!s) return NaN;
+  const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, +m[2] - 1, +m[1], 12).getTime(); } const t = Date.parse(s); return isNaN(t) ? NaN : t; };
+function loadTable(t, forceH) {
+  table = t.filter((r) => r.some((c) => c !== "" && c !== null && c !== undefined)); if (!table.length) return toast("That sheet looks empty.", "err");
+  const taken = (j) => Object.entries(roles).some(([k, v]) => k !== "header" && v === j);
+  let h = 0; for (let i = 0; i < Math.min(10, table.length); i++) { const r = table[i], filled = r.filter((c) => c !== ""), texty = filled.filter((c) => typeof c === "string" && isNaN(num(c))); if (filled.length >= 2 && texty.length >= filled.length * .6) { h = i; break; } }
+  if (forceH !== undefined) h = forceH;
+  roles = { header: h }; const head = table[h].map((x) => String(x));
+  for (const k of ["date", "qty", "price", "amount", "category", "item"]) { const i = head.findIndex((x, j) => GUESS[k].test(x) && !taken(j)); if (i >= 0) roles[k] = i; }
+  if (roles.amount === undefined && roles.price === undefined) { let best = -1, bi = -1; head.forEach((_, j) => { const s = table.slice(h + 1).reduce((t, r) => t + (isNaN(num(r[j])) ? 0 : 1), 0); if (s > best && !taken(j)) { best = s; bi = j; } }); if (bi >= 0) roles.amount = bi; }
+  if (roles.item === undefined) { const j = head.findIndex((_, j) => !taken(j) && table.slice(h + 1, h + 20).some((r) => typeof r[j] === "string" && isNaN(num(r[j])))); if (j >= 0) roles.item = j; }
+  $("map").hidden = false; drawRoles(); analyse();
+}
+function drawRoles() {
+  const h = roles.header, head = (table[h] || []).map((x, j) => String(x || S.colName(j)));
+  $("fileinfo").textContent = `${fname} · ${Math.max(0, table.length - h - 1).toLocaleString()} rows`;
+  $("roles").innerHTML = ROLES.map(([k, l]) => `<div><label class="bz-label !text-xs" for="r-${k}">${l}</label><select id="r-${k}" data-k="${k}" class="bz-input !py-2 !text-sm">${k === "header" ? table.slice(0, 10).map((_, i) => `<option value="${i}" ${i === h ? "selected" : ""}>Row ${i + 1}</option>`).join("") : `<option value="">Not in file</option>` + head.map((x, j) => `<option value="${j}" ${roles[k] === j ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>`).join("");
+  $("roles").querySelectorAll("select").forEach((s) => (s.onchange = () => { const k = s.dataset.k; if (k === "header") { loadTable(table, Number(s.value)); return; } roles[k] = s.value === "" ? undefined : Number(s.value); drawRoles(); analyse(); }));
+  const sample = table.slice(h, h + 7);
+  $("preview").innerHTML = sample.map((r, i) => `<tr>${head.map((_, j) => { const role = Object.entries(roles).find(([k, v]) => k !== "header" && v === j); const v = r[j] instanceof Date ? r[j].toLocaleDateString("en-GB") : r[j];
+    return i === 0 ? `<th class="${role ? "!bg-blue-soft !text-blue-deep" : ""}">${esc(v)}${role ? `<div class="text-[10px] uppercase tracking-wide">${ROLES.find((x) => x[0] === role[0])[1]}</div>` : ""}</th>` : `<td class="${role ? "bg-blue-soft/40" : ""}">${esc(v)}</td>`; }).join("")}</tr>`).join("");
+}
+let RES = null;
+function analyse() {
+  const h = roles.header, recs = [];
+  for (const r of table.slice(h + 1)) {
+    const qty = roles.qty !== undefined ? num(r[roles.qty]) : NaN, price = roles.price !== undefined ? num(r[roles.price]) : NaN;
+    let amt = roles.amount !== undefined ? num(r[roles.amount]) : NaN; if (isNaN(amt) && !isNaN(price)) amt = price * (isNaN(qty) ? 1 : qty);
+    if (isNaN(amt) || amt === 0) continue;
+    const item = roles.item !== undefined ? String(r[roles.item] ?? "").trim() : ""; if (/^(total|grand total|sum)$/i.test(item)) continue;
+    recs.push({ amt, qty: isNaN(qty) ? null : qty, item: item || "(no item)", date: roles.date !== undefined ? toDate(r[roles.date]) : NaN, cat: roles.category !== undefined ? String(r[roles.category] ?? "").trim() || "Other" : null });
+  }
+  const out = $("out"); out.hidden = false;
+  if (!recs.length) { out.innerHTML = `<div class="bz-panel p-6"><b>No amounts found.</b> <span class="text-muted">Pick the column that holds the money in "Amount / total" above.</span></div>`; RES = null; return; }
+  const total = recs.reduce((t, x) => t + x.amt, 0), dated = recs.filter((x) => !isNaN(x.date));
+  const group = (key) => { const m = {}; recs.forEach((x) => { const k = key(x); if (k === null) return; const g = (m[k.toLowerCase()] ??= { name: k, amt: 0, qty: 0, n: 0 }); g.amt += x.amt; g.qty += x.qty ?? 1; g.n++; }); return Object.values(m).sort((a, b) => b.amt - a.amt); };
+  const items = group((x) => x.item), cats = roles.category !== undefined ? group((x) => x.cat) : [];
+  let series = [], monthly = false, best = null, worst = null, span = "";
+  if (dated.length) { const min = Math.min(...dated.map((x) => x.date)), max = Math.max(...dated.map((x) => x.date)); monthly = max - min > 62 * 864e5;
+    const m = {}; dated.forEach((x) => { const k = new Date(x.date).toISOString().slice(0, monthly ? 7 : 10); m[k] = (m[k] || 0) + x.amt; });
+    series = Object.keys(m).sort().map((k) => ({ k, v: m[k] })); const s = [...series].sort((a, b) => b.v - a.v); best = s[0]; worst = s[s.length - 1];
+    span = `${date(min)} to ${date(max)}`; }
+  const lbl = (k) => monthly ? new Date(k + "-01").toLocaleString("en-GB", { month: "short", year: "numeric" }) : new Date(k).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  RES = { recs, total, items, cats, series, monthly };
+  const kpi = (l, v, sub = "", cls = "bg-white border border-line") => `<div class="rounded-2xl p-5 ${cls}"><div class="text-sm font-bold opacity-75">${l}</div><div class="text-[1.6rem] font-extrabold tracking-tight bz-num mt-1">${v}</div><div class="text-xs mt-1 opacity-70">${sub}</div></div>`;
+  out.innerHTML = `<div class="bz-kicker">Results</div>
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">${kpi("Total", money(total), `${recs.length.toLocaleString()} rows with amounts`, "bg-ink text-white")}${kpi("Average per row", money(total / recs.length))}${kpi(monthly ? "Best month" : "Best day", best ? lbl(best.k) : "—", best ? money(best.v) : "Add a date column to see trends")}${kpi("Top item", esc(items[0]?.name || "—"), items[0] ? `${((items[0].amt / total) * 100).toFixed(0)}% of the total` : "", "bg-white border border-line")}</div>
+    ${series.length > 1 ? `<section class="bz-panel p-5"><div class="flex justify-between flex-wrap gap-2"><h3 class="font-extrabold">Over time</h3><span class="text-sm text-muted">${span}</span></div><div class="h-[260px] mt-3"><canvas id="ch"></canvas></div>${worst ? `<p class="text-sm text-muted mt-2">Lowest ${monthly ? "month" : "day"}: <b class="text-ink">${lbl(worst.k)}</b> at ${money(worst.v)}.</p>` : ""}</section>` : ""}
+    <div class="grid lg:grid-cols-2 gap-4">
+      <section class="bz-panel overflow-hidden"><div class="px-5 py-4 border-b border-line flex justify-between"><h3 class="font-extrabold">By item</h3><span class="text-sm text-muted">${items.length} items</span></div><div class="bz-scroll-x max-h-[420px] overflow-y-auto"><table class="bz-table"><thead><tr><th>Item</th><th class="text-right">Qty</th><th class="text-right">Amount</th><th class="text-right">Share</th></tr></thead><tbody>${items.slice(0, 50).map((x, i) => `<tr><td class="font-semibold">${i < 3 ? `<span class="inline-grid place-items-center w-5 h-5 rounded-md text-[11px] mr-2 ${i === 0 ? "bg-yellow" : "bg-paper"}">${i + 1}</span>` : ""}${esc(x.name)}</td><td class="text-right bz-num">${x.qty.toLocaleString("en-NG")}</td><td class="text-right bz-num font-bold">${money(x.amt)}</td><td class="text-right bz-num text-muted">${((x.amt / total) * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="bz-panel p-5">${cats.length ? `<h3 class="font-extrabold">By category</h3><div class="mt-4 space-y-3.5">${cats.slice(0, 8).map((c) => `<div><div class="flex justify-between text-sm"><span class="font-semibold">${esc(c.name)}</span><span class="bz-num text-muted font-semibold">${money(c.amt)}</span></div><div class="h-2 rounded-full bg-paper mt-1.5 overflow-hidden"><div class="h-full rounded-full bg-yellow" style="width:${(c.amt / cats[0].amt) * 100}%"></div></div></div>`).join("")}</div>` : ""}
+        <h3 class="font-extrabold ${cats.length ? "mt-7" : ""}">Biggest rows</h3><div class="mt-3 divide-y divide-line">${[...recs].sort((a, b) => b.amt - a.amt).slice(0, 6).map((x) => `<div class="flex justify-between gap-3 py-2 text-sm"><span class="truncate"><b>${esc(x.item)}</b>${!isNaN(x.date) ? ` <span class="text-muted">· ${date(x.date)}</span>` : ""}</span><b class="bz-num">${money(x.amt)}</b></div>`).join("")}</div></section>
+    </div>
+    <section class="bz-panel p-5 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[220px]"><div class="bz-kicker">Step 3</div><h3 class="font-extrabold text-lg mt-1">Use these numbers</h3><p class="text-sm text-muted">Add the rows to your ledger, or ask Deckly about this file.</p></div>
+      <button class="bz-btn bz-btn-dark" id="ask"><i class="fa-solid fa-comment-dots text-yellow"></i>Ask about this file</button>
+      <button class="bz-btn bz-btn-primary" data-imp="sale"><i class="fa-solid fa-plus"></i>Add as sales</button><button class="bz-btn bz-btn-yellow" data-imp="expense"><i class="fa-solid fa-minus"></i>Add as expenses</button>
+      <button class="bz-btn bz-btn-ghost" id="dl" title="${me.plan === "pro" ? "Download summary" : "Pro feature"}"><i class="fa-solid fa-download"></i>Summary${me.plan === "pro" ? "" : ' <span class="bz-chip !py-0">Pro</span>'}</button></section>`;
+  if (series.length > 1) new Chart($("ch"), { type: "bar", data: { labels: series.map((s) => lbl(s.k)), datasets: [{ data: series.map((s) => s.v), backgroundColor: series.map((s) => (s === best ? "#E4572E" : "#0E0E10")), borderRadius: 6, maxBarThickness: 26 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => " " + money(c.parsed.y) } } }, scales: { y: { ticks: { callback: (v) => moneyShort(v) }, grid: { color: "#EFEFEA" }, border: { display: false } }, x: { grid: { display: false } } } } });
+  window.BZ_CHAT_CONTEXT = `The user is analysing the file "${fname}". Total ${money(total)} across ${recs.length} rows${span ? ", dated " + span : ""}. ` +
+    `Top items by amount: ${items.slice(0, 15).map((x) => `${x.name} ${money(x.amt)} (qty ${x.qty})`).join("; ")}. ` + (cats.length ? `By category: ${cats.slice(0, 10).map((c) => `${c.name} ${money(c.amt)}`).join("; ")}. ` : "") +
+    (series.length ? `By ${monthly ? "month" : "day"}: ${series.slice(-36).map((s) => `${s.k} ${money(s.v)}`).join("; ")}.` : "");
+  $("ask").onclick = () => openAsk("Give me the 3 most important things this file tells me about my business.");
+  out.querySelectorAll("[data-imp]").forEach((b) => (b.onclick = async () => {
+    const type = b.dataset.imp; if (!(await BZ.confirm(`Add ${recs.length.toLocaleString()} rows to your ledger as ${type === "sale" ? "sales" : "expenses"}?`, { ok: "Add to ledger", danger: false }))) return;
+    busy(b, async () => { let n = 0; const rows = recs.map((x) => ({ item: x.item.slice(0, 160), amount: Math.abs(x.amt), date: isNaN(x.date) ? Date.now() : x.date, qty: x.qty && x.qty > 0 ? x.qty : undefined, category: x.cat || undefined }));
+      for (let i = 0; i < rows.length; i += 500) n += await api.m("ledger:importMany", { type, rows: rows.slice(i, i + 500) });
+      toast(`${n} entries added to your ledger`); });
+  }));
+  $("dl").onclick = () => { if (me.plan !== "pro") return toast("Summary downloads are part of Pro.", "err");
+    const wb = XLSX.utils.book_new(), add = (n, r) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r), n);
+    add("Summary", [{ Measure: "File", Value: fname }, { Measure: "Total", Value: total }, { Measure: "Rows", Value: recs.length }, { Measure: "Average", Value: total / recs.length }]);
+    add("By item", items.map((x) => ({ Item: x.name, Qty: x.qty, Amount: x.amt, Share: +(x.amt / total * 100).toFixed(2) })));
+    if (cats.length) add("By category", cats.map((c) => ({ Category: c.name, Amount: c.amt })));
+    if (series.length) add(monthly ? "By month" : "By day", series.map((s) => ({ Period: s.k, Amount: s.v })));
+    XLSX.writeFile(wb, "deckly-analysis.xlsx"); };
+}
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

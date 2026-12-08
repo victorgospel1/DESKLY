@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quick links · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-link"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Quick links</h2><p class="text-muted">Keep the links you open every day in one place. Share the ones you choose as a public page.</p></div></div>
+</div>
+<form id="f" class="bz-panel p-4 mt-6 grid md:grid-cols-[1.4fr_1fr_.8fr_auto_auto] gap-2 items-end" autocomplete="off">
+  <div><label class="bz-label !text-xs" for="lu">Link</label><input id="lu" class="bz-input" placeholder="paste a link, e.g. instagram.com/yourshop" required></div>
+  <div><label class="bz-label !text-xs" for="lt">Name</label><input id="lt" class="bz-input" placeholder="Optional"></div>
+  <div><label class="bz-label !text-xs" for="lc">Group</label><input id="lc" class="bz-input" list="cats" placeholder="e.g. Suppliers"><datalist id="cats"></datalist></div>
+  <label class="flex items-center gap-2 text-sm font-semibold h-11 px-2"><input type="checkbox" id="lp" class="w-4 h-4 accent-[#121212]">Public</label>
+  <button class="bz-btn bz-btn-primary h-11" data-busy="Saving…"><i class="fa-solid fa-plus"></i>Save</button>
+</form>
+<div class="grid lg:grid-cols-[1fr_320px] gap-4 mt-4 items-start">
+  <div><input id="q" class="bz-input mb-3" placeholder="Search links" aria-label="Search links"><div id="list" class="space-y-5"></div></div>
+  <aside class="bz-panel p-5 lg:sticky lg:top-24" id="pub"></aside>
+</div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "links", title: "Quick links" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+let rows = [], biz = await api.q("business:get");
+const fav = (u) => `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(u)}`;
+const pubUrl = (slug) => location.origin + location.pathname.replace(/app\/[^/]*$/, "") + "p.html?u=" + slug;
+document.getElementById("f").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("[data-busy]"), async () => {
+  await api.m("links:save", { url: document.getElementById("lu").value, title: document.getElementById("lt").value, category: document.getElementById("lc").value || undefined, public: document.getElementById("lp").checked });
+  e.target.reset(); toast("Link saved"); load(); }).catch(() => {}); };
+document.getElementById("q").oninput = render;
+function render() {
+  const q = document.getElementById("q").value.toLowerCase(), el = document.getElementById("list");
+  document.getElementById("cats").innerHTML = [...new Set(rows.map((r) => r.category).filter(Boolean))].map((c) => `<option value="${esc(c)}">`).join("");
+  const list = rows.filter((r) => !q || [r.title, r.url, r.category].join(" ").toLowerCase().includes(q));
+  if (!rows.length) { el.innerHTML = `<div class="bz-panel">${empty("fa-link", "No links saved yet", "Save your bank app, supplier WhatsApp groups, social pages, anything you open often.")}</div>`; return; }
+  const groups = {}; list.forEach((r) => (groups[r.category || "Other"] ??= []).push(r));
+  el.innerHTML = Object.entries(groups).sort((a, b) => (a[0] === "Other") - (b[0] === "Other") || a[0].localeCompare(b[0])).map(([g, ls]) => `<div><div class="bz-kicker mb-2">${esc(g)}</div><div class="grid sm:grid-cols-2 gap-2">${ls.map((l) => `<div class="bz-panel p-3 flex items-center gap-3 group">
+    <a href="${esc(l.url)}" target="_blank" rel="noopener" data-open="${l._id}" class="flex items-center gap-3 flex-1 min-w-0"><span class="w-10 h-10 rounded-full bg-paper ring-1 ring-line grid place-items-center shrink-0"><img src="${fav(l.url)}" alt="" class="w-5 h-5" loading="lazy"></span>
+    <span class="min-w-0"><span class="block font-bold truncate">${esc(l.title)}</span><span class="block text-xs text-muted truncate">${esc(l.url.replace(/^https?:\/\//, ""))}</span></span></a>
+    ${l.public ? '<span class="bz-chip bz-chip-blue" title="Shown on your public page">public</span>' : ""}
+    <div class="flex opacity-60 group-hover:opacity-100"><button class="w-8 h-8 rounded-lg hover:bg-paper" data-copy="${l._id}" aria-label="Copy link"><i class="fa-regular fa-copy"></i></button><button class="w-8 h-8 rounded-lg hover:bg-paper" data-edit="${l._id}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button><button class="w-8 h-8 rounded-lg hover:bg-paper text-danger" data-del="${l._id}" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></div></div>`).join("")}</div></div>`).join("") || `<div class="bz-panel p-6 text-muted">No links match.</div>`;
+}
+document.getElementById("list").onclick = async (e) => {
+  const get = (a) => rows.find((r) => r._id === e.target.closest(`[${a}]`)?.getAttribute(a));
+  if (e.target.closest("[data-open]")) api.m("links:trackOwn", { id: e.target.closest("[data-open]").dataset.open }).catch(() => {});
+  const c = get("data-copy"); if (c) { await navigator.clipboard.writeText(c.url); toast("Copied"); }
+  const d = get("data-del"); if (d && await BZ.confirm("Delete this link?")) { await api.m("links:remove", { id: d._id }); load(); }
+  const ed = get("data-edit"); if (ed) { const m = modal(`<form class="p-6 space-y-4"><h3 class="text-xl font-extrabold">Edit link</h3>
+    <div><label class="bz-label" for="eu">Link</label><input id="eu" class="bz-input" value="${esc(ed.url)}" required></div><div><label class="bz-label" for="et">Name</label><input id="et" class="bz-input" value="${esc(ed.title)}"></div>
+    <div><label class="bz-label" for="ec">Group</label><input id="ec" class="bz-input" value="${esc(ed.category || "")}"></div><label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="ep" class="w-4 h-4" ${ed.public ? "checked" : ""}>Show on my public page</label>
+    <div class="flex justify-end gap-2"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Saving…">Save</button></div></form>`);
+    m.el.querySelector("form").onsubmit = (ev) => { ev.preventDefault(); busy(m.el.querySelector("[data-busy]"), async () => { await api.m("links:save", { id: ed._id, url: m.el.querySelector("#eu").value, title: m.el.querySelector("#et").value, category: m.el.querySelector("#ec").value || undefined, public: m.el.querySelector("#ep").checked }); m.close(); load(); }); }; }
+};
+function drawPub() {
+  const el = document.getElementById("pub"), pubs = rows.filter((r) => r.public).length, slug = biz?.linksSlug || "";
+  el.innerHTML = `<h3 class="font-extrabold">Your public page</h3><p class="text-sm text-muted mt-1">${pubs} public link${pubs === 1 ? "" : "s"}. Tick “Public” on any link to add it.</p>
+    <form id="sf" class="mt-4 space-y-2"><label class="bz-label !text-xs" for="sl">Page name</label><div class="flex gap-2"><input id="sl" class="bz-input" value="${esc(slug)}" placeholder="yourshop"><button class="bz-btn bz-btn-dark" data-busy="…">Save</button></div></form>
+    ${slug ? `<div class="mt-4 rounded-xl bg-paper p-3 text-sm break-all font-semibold">${esc(pubUrl(slug))}</div><div class="flex gap-2 mt-2"><button id="cpu" class="bz-btn bz-btn-ghost bz-btn-sm flex-1"><i class="fa-regular fa-copy"></i>Copy</button><a href="${esc(pubUrl(slug))}" target="_blank" class="bz-btn bz-btn-ghost bz-btn-sm flex-1"><i class="fa-solid fa-arrow-up-right-from-square"></i>Open</a></div>` : ""}`;
+  el.querySelector("#sf").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("[data-busy]"), async () => {
+    biz = biz || {}; await api.m("business:save", { name: biz.name || me.businessName || "My business", phone: biz.phone, email: biz.email, address: biz.address, bankName: biz.bankName, accountName: biz.accountName, accountNumber: biz.accountNumber, footerNote: biz.footerNote, displayMode: biz.displayMode, bannerColor: biz.bannerColor, linksSlug: el.querySelector("#sl").value });
+    biz = await api.q("business:get"); toast("Public page saved"); drawPub(); }).catch(() => {}); };
+  const cpu = el.querySelector("#cpu"); if (cpu) cpu.onclick = async () => { await navigator.clipboard.writeText(pubUrl(slug)); toast("Copied"); };
+}
+async function load() { rows = await api.q("links:list"); render(); drawPub(); }
+load();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reset password · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' aria-hidden='true'%3E%3Crect x='2.5' y='7.5' width='20' height='21' rx='6' fill='%23DDFF4A' transform='rotate(-12 12.5 18)'/%3E%3Crect x='9' y='3' width='20.5' height='22' rx='6.2' fill='%233D2EFF' transform='rotate(8 19.25 14)'/%3E%3Cg transform='rotate(8 19.25 14)' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M17 8.3v9.6c0 1.9 1.1 2.9 2.9 2.9h1.3'/%3E%3Cpath d='M13.6 12.4h7.2'/%3E%3C/g%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/app.css?v=9.037105">
+<link rel="stylesheet" href="css/motion.css?v=9.037105">
+<link rel="stylesheet" href="css/site.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="js/config.js?v=9.037105"></script>
+<script src="js/core.js?v=9.037105"></script>
+<script src="js/motion.js?v=9.037105"></script>
+
+</head>
+<body class="ty">
+<div class="ty-auth">
+  <div class="ty-auth-l">
+    <header class="flex items-center justify-between gap-3"><a href="index.html" aria-label="Tallyo home"><span class="ty-logo" aria-label="tallyo"><svg width="25" height="25" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="7.5" width="20" height="21" rx="6" fill="#DDFF4A" transform="rotate(-12 12.5 18)"/><rect x="9" y="3" width="20.5" height="22" rx="6.2" fill="#3D2EFF" transform="rotate(8 19.25 14)"/><g transform="rotate(8 19.25 14)" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M17 8.3v9.6c0 1.9 1.1 2.9 2.9 2.9h1.3"/><path d="M13.6 12.4h7.2"/></g></svg><span class="ty-word text-ink" style="font-size:22px">tallyo</span></span></a>
+      <div class="flex items-center gap-3 text-sm"><span class="hidden sm:inline text-muted">Don't have an account?</span><a href="signup.html" class="ty-btn ty-btn-line ty-btn-sm">Sign up</a></div></header>
+    <main class="ty-auth-form bz-load">
+  <h1 class="ty-h2" style="font-size:clamp(2.2rem,4vw,2.9rem)">Reset password</h1>
+  <p class="text-muted mt-2">Enter your email and we'll send a reset link.</p>
+  <form id="f" class="mt-7 space-y-4">
+    <div><label class="bz-label" for="email">Email</label><input id="email" name="email" type="email" class="bz-input !py-3" required></div>
+    <button class="bz-btn bz-btn-primary w-full !py-3.5" data-busy="Sending…">Send reset link</button>
+  </form>
+  <p id="done" hidden class="mt-6 p-4 rounded-2xl bg-blue-soft text-blue-deep font-semibold">If that email has an account, a reset link is on its way. Check spam too.</p>
+  <a href="login.html" class="inline-block mt-6 text-blue font-bold">Back to log in</a></main>
+    <div class="flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-muted"><span><i class="fa-solid fa-lock mr-1.5"></i>Your data stays private</span><span><i class="fa-solid fa-mobile-screen mr-1.5"></i>Works on any phone</span><span><i class="fa-solid fa-gift mr-1.5"></i>Free plan forever</span></div>
+  </div>
+  <aside class="ty-auth-r" aria-hidden="true">
+    <div class="absolute inset-0" style="background:radial-gradient(60% 50% at 80% 10%,rgba(255,255,255,.18),transparent 60%)"></div>
+    <div class="relative h-full flex flex-col p-12">
+      <div class="ty-eyebrow !text-white/70">Tallyo</div>
+      <h2 class="ty-h2 !text-white mt-5 max-w-[14ch]" style="font-size:clamp(2.4rem,3.6vw,3.6rem)">Locked out? You'll be back in a minute.</h2>
+      <div class="relative flex-1 min-h-[300px]"><span class="ty-at lime" style="left:14%;top:12%;--rot:-6deg">@you</span><span class="ty-at orange r slow" style="right:12%;top:20%;--rot:6deg">@tally ai</span><div style="position:absolute;left:50%;top:50%;width:190px;height:240px;margin:-120px 0 0 -95px;border-radius:20px;overflow:hidden;background:#2B2B33 url(https://images.unsplash.com/photo-1687422808289-e721259c9eb4?auto=format&fit=crop&w=500&q=75) center/cover;transform:translate(-130px,24px) rotate(-12deg);box-shadow:0 30px 50px -24px rgba(0,0,0,.55)"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.95);color:#0E0E10;font-size:11px"><span>Orders due</span><b style="font:600 15px Inter Tight;letter-spacing:-.03em;color:#0E0E10">6</b></div></div><div style="position:absolute;left:50%;top:50%;width:190px;height:240px;margin:-120px 0 0 -95px;border-radius:20px;overflow:hidden;background:#2B2B33 url(https://images.unsplash.com/photo-1760341682509-17de8599c68c?auto=format&fit=crop&w=500&q=75) center/cover;transform:translate(130px,24px) rotate(12deg);box-shadow:0 30px 50px -24px rgba(0,0,0,.55)"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.95);color:#0E0E10;font-size:11px"><span>Owed to you</span><b style="font:600 15px Inter Tight;letter-spacing:-.03em;color:#0E0E10">₦95k</b></div></div><div style="position:absolute;left:50%;top:50%;width:190px;height:240px;margin:-120px 0 0 -95px;border-radius:20px;overflow:hidden;background:#2B2B33 url(https://images.unsplash.com/photo-1604933762021-54a5858c9832?auto=format&fit=crop&w=500&q=75) center/cover;transform:translate(0px,0px) rotate(0deg);box-shadow:0 30px 50px -24px rgba(0,0,0,.55)"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:13px;background:#0E0E10;color:rgba(255,255,255,.7);font-size:11px"><span>Profit · October</span><b style="font:600 15px Inter Tight;letter-spacing:-.03em;color:#DDFF4A">₦872k</b></div></div></div>
+    </div>
+  </aside>
+</div>
+<script>
+document.querySelectorAll('input[type=password]').forEach((i) => { const w = document.createElement('div'); w.className = 'relative'; i.parentNode.insertBefore(w, i); w.appendChild(i); i.classList.add('!pr-11');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-muted hover:text-ink hover:bg-paper grid place-items-center'; b.setAttribute('aria-label', 'Show password'); b.innerHTML = '<i class="fa-regular fa-eye"></i>';
+  b.onclick = () => { const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = `<i class="fa-regular fa-eye${show ? '-slash' : ''}"></i>`; }; w.appendChild(b); });
+
+document.getElementById("f").onsubmit = (e) => { e.preventDefault(); const f = e.target;
+  BZ.busy(f.querySelector("button"), async () => { await BZ.api.a("auth:requestReset", BZ.formData(f), { auth: false }); f.hidden = true; document.getElementById("done").hidden = false; });
+};</script></body></html>

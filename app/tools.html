@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business tools · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+<div class="tl-ph flex flex-wrap items-end justify-between gap-4"><div><h2>Business tools</h2><p class="text-muted">A calculator and 13 ready-made tools for everyday money questions. Nothing here is saved unless you choose to.</p></div></div>
+<div class="tw-top">
+  <section class="tw-calc fx-in" style="--i:1" aria-label="Calculator">
+    <div class="tw-screen"><div class="tw-expr" id="cExpr">&nbsp;</div><div class="tw-res bz-num" id="cRes" aria-live="polite">0</div></div>
+    <div class="tw-quick"><button type="button" data-q="vat">+7.5% VAT</button><button type="button" data-q="off">−10%</button><button type="button" data-q="half">½</button><button type="button" data-q="copy"><i class="fa-regular fa-copy"></i>Copy</button></div>
+    <div class="tw-keys" id="keys">
+      <button type="button" data-k="AC" class="fn">AC</button><button type="button" data-k="back" class="fn" aria-label="Delete"><i class="fa-solid fa-delete-left"></i></button><button type="button" data-k="%" class="fn">%</button><button type="button" data-k="/" class="op">÷</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="*" class="op">×</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="-" class="op">−</button>
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="+" class="op">+</button>
+      <button type="button" data-k="00">00</button><button type="button" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" data-k="=" class="eq">=</button>
+    </div>
+    <div class="tw-foot"><button type="button" id="cSale" class="tw-sale"><i class="fa-solid fa-plus"></i>Record as sale</button><button type="button" id="cExp" class="tw-exp"><i class="fa-solid fa-minus"></i>Expense</button></div>
+    <div class="tw-hist" id="cHist"></div>
+  </section>
+  <section class="tw-all fx-in" style="--i:2"><div class="tw-all-h"><h3>All tools</h3><span>Tap one to open it below</span></div><div class="tw-tiles"><button type="button" class="tw-tile" data-pick="profit"><span class="tw-ic"><i class="fa-solid fa-sack-dollar"></i></span><b>Profit & margin</b><small>Profit, margin and markup from cost and selling price</small></button><button type="button" class="tw-tile" data-pick="markup"><span class="tw-ic"><i class="fa-solid fa-tags"></i></span><b>Price with markup</b><small>Your selling price from cost plus a markup %</small></button><button type="button" class="tw-tile" data-pick="discount"><span class="tw-ic"><i class="fa-solid fa-percent"></i></span><b>Discount</b><small>The new price after taking a % off</small></button><button type="button" class="tw-tile" data-pick="vat"><span class="tw-ic"><i class="fa-solid fa-landmark"></i></span><b>VAT</b><small>Add 7.5% VAT, or find the VAT inside a price</small></button><button type="button" class="tw-tile" data-pick="breakeven"><span class="tw-ic"><i class="fa-solid fa-scale-balanced"></i></span><b>Break-even</b><small>How much to sell each month to cover your costs</small></button><button type="button" class="tw-tile" data-pick="loan"><span class="tw-ic"><i class="fa-solid fa-building-columns"></i></span><b>Loan repayment</b><small>Monthly repayment and total interest on a loan</small></button><button type="button" class="tw-tile" data-pick="unit"><span class="tw-ic"><i class="fa-solid fa-boxes-stacked"></i></span><b>Bulk to unit price</b><small>Cost of one piece from a bulk or bale price</small></button><button type="button" class="tw-tile" data-pick="split"><span class="tw-ic"><i class="fa-solid fa-people-arrows"></i></span><b>Deposit & balance</b><small>Deposit, balance and instalments for a job</small></button><button type="button" class="tw-tile" data-pick="target"><span class="tw-ic"><i class="fa-solid fa-bullseye"></i></span><b>Sales target</b><small>Daily sales you need to hit a profit goal</small></button><button type="button" class="tw-tile" data-pick="fx"><span class="tw-ic"><i class="fa-solid fa-money-bill-transfer"></i></span><b>Currency</b><small>Turn dollars, pounds or any currency into naira</small></button><button type="button" class="tw-tile" data-pick="pricelist"><span class="tw-ic"><i class="fa-solid fa-list"></i></span><b>Price list</b><small>Send your products and prices on WhatsApp or print them</small></button><a href="qr.html" class="tw-tile"><span class="tw-ic"><i class="fa-solid fa-qrcode"></i></span><b>QR codes <i class="fa-solid fa-arrow-up-right-from-square tw-ext"></i></b><small>For your account number, WhatsApp, menu or website</small></a><a href="pdf-tools.html" class="tw-tile"><span class="tw-ic"><i class="fa-solid fa-file-pdf"></i></span><b>PDF tools <i class="fa-solid fa-arrow-up-right-from-square tw-ext"></i></b><small>Merge, split, compress, photos to PDF</small></a></div></section>
+</div>
+<div class="tw-bench fx-in" style="--i:3" id="bench"><section class="tw-tool" data-calc="profit" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-sack-dollar"></i></span><div><h3>Profit & margin</h3><p>Profit, margin and markup from cost and selling price</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="profit-cost">Cost price (₦)</label><input id="profit-cost" data-f="cost" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="profit-price">Selling price (₦)</label><input id="profit-price" data-f="price" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="profit-qty">Quantity</label><input id="profit-qty" data-f="qty" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="1"></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="markup" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-tags"></i></span><div><h3>Price with markup</h3><p>Your selling price from cost plus a markup %</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="markup-cost">Cost price (₦)</label><input id="markup-cost" data-f="cost" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="markup-pct">Markup (%)</label><input id="markup-pct" data-f="pct" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="30"></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="discount" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-percent"></i></span><div><h3>Discount</h3><p>The new price after taking a % off</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="discount-price">Price (₦)</label><input id="discount-price" data-f="price" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="discount-pct">Discount (%)</label><input id="discount-pct" data-f="pct" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="10"></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="vat" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-landmark"></i></span><div><h3>VAT</h3><p>Add 7.5% VAT, or find the VAT inside a price</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="vat-amt">Amount (₦)</label><input id="vat-amt" data-f="amt" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="vat-rate">VAT rate (%)</label><input id="vat-rate" data-f="rate" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="7.5"></div><div class="bk-mode" data-vatmode><button type="button" class="on" data-m="add">Add VAT</button><button type="button" data-m="remove">VAT included</button></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="breakeven" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-scale-balanced"></i></span><div><h3>Break-even</h3><p>How much to sell each month to cover your costs</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="breakeven-fixed">Monthly fixed costs (₦)</label><input id="breakeven-fixed" data-f="fixed" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="breakeven-price">Price per unit (₦)</label><input id="breakeven-price" data-f="price" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="breakeven-cost">Cost per unit (₦)</label><input id="breakeven-cost" data-f="cost" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="loan" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-building-columns"></i></span><div><h3>Loan repayment</h3><p>Monthly repayment and total interest on a loan</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="loan-p">Loan amount (₦)</label><input id="loan-p" data-f="p" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="loan-rate">Interest per month (%)</label><input id="loan-rate" data-f="rate" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="4"></div><div><label class="bz-label" for="loan-n">Months</label><input id="loan-n" data-f="n" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="6"></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="unit" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-boxes-stacked"></i></span><div><h3>Bulk to unit price</h3><p>Cost of one piece from a bulk or bale price</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="unit-pack">Bulk price (₦)</label><input id="unit-pack" data-f="pack" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="unit-units">Units in bulk</label><input id="unit-units" data-f="units" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="unit-sell">Your selling price per unit (₦)</label><input id="unit-sell" data-f="sell" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="split" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-people-arrows"></i></span><div><h3>Deposit & balance</h3><p>Deposit, balance and instalments for a job</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="split-total">Total (₦)</label><input id="split-total" data-f="total" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="split-dep">Deposit (%)</label><input id="split-dep" data-f="dep" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="50"></div><div><label class="bz-label" for="split-parts">Pay balance in (instalments)</label><input id="split-parts" data-f="parts" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="1"></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="target" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-bullseye"></i></span><div><h3>Sales target</h3><p>Daily sales you need to hit a profit goal</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="target-profit">Profit you want this month (₦)</label><input id="target-profit" data-f="profit" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="target-margin">Your profit margin (%)</label><input id="target-margin" data-f="margin" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="25"></div><div><label class="bz-label" for="target-days">Days you work a month</label><input id="target-days" data-f="days" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="26"></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section><section class="tw-tool" data-calc="fx" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-money-bill-transfer"></i></span><div><h3>Currency</h3><p>Turn dollars, pounds or any currency into naira</p></div></div><div class="tw-body"><div class="tw-fields"><div><label class="bz-label" for="fx-amt">Amount</label><input id="fx-amt" data-f="amt" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value=""></div><div><label class="bz-label" for="fx-rate">Rate (₦ per 1 unit)</label><input id="fx-rate" data-f="rate" type="number" step="any" inputmode="decimal" class="bz-input bz-num" value="1550"></div></div><div class="tw-out" data-out><span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span></div></div></section>
+  <section class="tw-tool" data-tool="pricelist" hidden><div class="tw-tool-h"><span class="tw-ic"><i class="fa-solid fa-list"></i></span><div><h3>Price list</h3><p>Turns your saved products into a neat price list to send on WhatsApp or print.</p></div></div>
+    <div class="tw-body"><div class="tw-fields"><div class="flex flex-wrap gap-2"><button type="button" id="pl-wa" class="bz-btn bz-btn-primary"><i class="fa-brands fa-whatsapp"></i>Send on WhatsApp</button><button type="button" id="pl-copy" class="bz-btn bz-btn-ghost"><i class="fa-regular fa-copy"></i>Copy</button><button type="button" id="pl-print" class="bz-btn bz-btn-ghost"><i class="fa-solid fa-print"></i>Print</button></div>
+      <a href="products.html" class="tw-link"><i class="fa-solid fa-tag"></i>Edit products and prices</a></div><div class="tw-out" id="plPrev"><span class="tw-wait"><i class="fa-solid fa-list"></i>Loading your products…</span></div></div></section>
+</div>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "tools", title: "Business tools" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+document.querySelectorAll('.tw-tile').forEach((t, i) => t.style.setProperty('--d', i));
+const N = (n) => money(n), P = (n) => (isFinite(n) ? n.toFixed(1) + "%" : "—");
+const row = (k, v, strong) => strong ? `<div class="tw-big"><span>${k}</span><b class="bz-num">${v}</b></div>` : `<div class="tw-row"><span>${k}</span><b class="bz-num">${v}</b></div>`;
+const WAIT = `<span class="tw-wait"><i class="fa-solid fa-calculator"></i>Fill in the boxes and the answer shows here.</span>`;
+const $pl = document.getElementById("plPrev");
+let vatMode = "add";
+const CALC = {
+  profit: (v) => { if (!v.cost || !v.price) return; const u = v.price - v.cost, q = v.qty || 1; return row(`Total profit (${q.toLocaleString("en-NG")})`, N(u * q), true) + row("Profit per unit", N(u)) + row("Margin", P((u / v.price) * 100)) + row("Markup", P((u / v.cost) * 100)); },
+  markup: (v) => { if (!v.cost) return; const s = v.cost * (1 + (v.pct || 0) / 100); return row("Selling price", N(s), true) + row("Profit per unit", N(s - v.cost)); },
+  discount: (v) => { if (!v.price) return; const off = v.price * (v.pct || 0) / 100; return row("New price", N(v.price - off), true) + row("You knock off", N(off)); },
+  vat: (v) => { if (!v.amt) return; const r = (v.rate || 0) / 100; if (vatMode === "add") return row("Total with VAT", N(v.amt * (1 + r)), true) + row("VAT", N(v.amt * r));
+    const net = v.amt / (1 + r); return row("VAT inside it", N(v.amt - net), true) + row("Price before VAT", N(net)); },
+  breakeven: (v) => { if (!v.fixed || !v.price) return; const m = v.price - (v.cost || 0); if (m <= 0) return `<span class="text-danger font-bold">Your price must be higher than your cost.</span>`;
+    const u = Math.ceil(v.fixed / m); return row("Units to sell a month", u.toLocaleString("en-NG"), true) + row("Profit per unit", N(m)) + row("Sales needed", N(u * v.price)); },
+  loan: (v) => { if (!v.p || !v.n) return; const r = (v.rate || 0) / 100, pay = r ? (v.p * r) / (1 - Math.pow(1 + r, -v.n)) : v.p / v.n; return row("Monthly payment", N(pay), true) + row("Total to repay", N(pay * v.n)) + row("Total interest", N(pay * v.n - v.p)); },
+  unit: (v) => { if (!v.pack || !v.units) return; const c = v.pack / v.units; if (!v.sell) return row("Cost per unit", N(c), true); return row("Profit on the whole bulk", N((v.sell - c) * v.units), true) + row("Cost per unit", N(c)) + row("Profit per unit", N(v.sell - c)); },
+  target: (v) => { if (!v.profit || !v.margin) return; const sales = v.profit / (v.margin / 100), d = Math.max(1, v.days || 26); return row("Sales needed each day", N(sales / d), true) + row("Sales needed this month", N(sales)) + row("Per week", N(sales / (d / 6.5))); },
+  fx: (v) => { if (!v.amt || !v.rate) return; return row("In naira", N(v.amt * v.rate), true) + row("1 unit", N(v.rate)) + row("₦" + v.amt.toLocaleString("en-NG") + " is", (v.amt / v.rate).toFixed(2) + " units"); },
+  split: (v) => { if (!v.total) return; const d = v.total * (v.dep || 0) / 100, b = v.total - d, n = Math.max(1, Math.round(v.parts || 1)); return row(n > 1 ? `Each of ${n} instalments` : "Balance to collect", N(b / n), true) + row("Deposit", N(d)) + row("Balance", N(b)); },
+};
+const pop = (el) => { el.classList.remove("tw-pop"); void el.offsetWidth; el.classList.add("tw-pop"); };
+document.querySelectorAll("[data-calc]").forEach((sec) => {
+  const k = sec.dataset.calc, out = sec.querySelector("[data-out]");
+  const run = (anim) => { const v = {}; sec.querySelectorAll("[data-f]").forEach((i) => (v[i.dataset.f] = parseFloat(i.value) || 0)); const html = CALC[k](v); out.innerHTML = html || WAIT; out.classList.toggle("has", !!html); if (html && anim) pop(out); };
+  sec.addEventListener("input", () => run(true));
+  sec.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { vatMode = b.dataset.m; sec.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("on", x === b)); run(true); }));
+  run(false);
+});
+// ---- open one tool at a time ----
+function pick(k, scroll) {
+  document.querySelectorAll("#bench > [data-calc], #bench > [data-tool]").forEach((s) => (s.hidden = (s.dataset.calc || s.dataset.tool) !== k));
+  document.querySelectorAll("[data-pick]").forEach((b) => { const on = b.dataset.pick === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  try { localStorage.setItem("tl_tool", k); } catch {}
+  history.replaceState(null, "", "#" + k);
+  if (k === "pricelist") plPreview();
+  if (scroll) { const sec = document.querySelector(`#bench [data-calc="${k}"], #bench [data-tool="${k}"]`); sec.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => sec.querySelector("input, button")?.focus({ preventScroll: true }), 380); }
+}
+document.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => pick(b.dataset.pick, true)));
+// ---- price list ----
+let plText = null;
+async function priceList() { const ps = await api.q("products:list"); if (!ps.length) return null;
+  return `*${me.businessName} price list*\n` + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + "\n\n" + ps.map((p) => `• ${p.name}${p.unit ? " (" + p.unit + ")" : ""}: ${money(p.price)}`).join("\n") + "\n\nPrices may change. Message us to order."; }
+async function plPreview() { plText = await priceList().catch(() => null); $pl.classList.toggle("has", !!plText);
+  $pl.innerHTML = plText ? `<pre class="tw-pre">${esc(plText.replace(/\*/g, ""))}</pre>` : `<span class="tw-wait"><i class="fa-solid fa-tag"></i>No products yet. <a href="products.html" class="underline">Add your products</a> and they show up here.</span>`; }
+const need = async () => { if (!plText) await plPreview(); if (!plText) { toast("Add your products first (Products & prices).", "err"); return null; } return plText; };
+document.getElementById("pl-wa").onclick = async () => { const t = await need(); if (t) window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank"); };
+document.getElementById("pl-copy").onclick = async () => { const t = await need(); if (t) { await navigator.clipboard.writeText(t.replace(/\*/g, "")); toast("Price list copied"); } };
+document.getElementById("pl-print").onclick = async () => { const t = await need(); if (!t) return; const w = window.open("", "_blank"); w.document.write(`<pre style="font:16px/1.7 sans-serif;padding:32px;white-space:pre-wrap">${esc(t.replace(/\*/g, ""))}</pre>`); w.document.close(); w.print(); };
+{ let k = location.hash.slice(1); try { k = k || localStorage.getItem("tl_tool"); } catch {} pick(document.querySelector(`[data-pick="${k}"]`) ? k : "profit", false); }
+
+// ---- calculator: a small parser (no eval) for + − × ÷ and shop-style % (200 + 10% = 220) ----
+let expr = "", lastRes = null, justEq = false;
+const OPS = "+-*/";
+function tokens(s) { const t = []; let i = 0; while (i < s.length) { const c = s[i];
+    if (/[\d.]/.test(c)) { let j = i; while (j < s.length && /[\d.]/.test(s[j])) j++; const n = s.slice(i, j); if ((n.match(/\./g) || []).length > 1 || n === ".") throw 0; t.push({ n: parseFloat(n) }); i = j; }
+    else if (OPS.includes(c) || c === "%") { t.push({ o: c }); i++; } else throw 0; } return t; }
+function evaluate(s) {
+  s = s.replace(/[+\-*/]+$/, ""); if (!s) return null;
+  const t = tokens(s); let pos = 0;
+  const peek = () => t[pos], take = () => t[pos++];
+  const factor = () => { let x = take(), sign = 1; if (!x) throw 0; while (x.o === "-" || x.o === "+") { if (x.o === "-") sign = -sign; x = take(); if (!x) throw 0; } if (x.n === undefined) throw 0;
+    const pct = peek() && peek().o === "%" ? (take(), true) : false; return { v: sign * x.n, pct }; };
+  const term = (first) => { const a = first || factor(); let v = a.pct ? a.v / 100 : a.v; while (peek() && (peek().o === "*" || peek().o === "/")) { const o = take().o, b = factor(), bv = b.pct ? b.v / 100 : b.v; v = o === "*" ? v * bv : v / bv; } return v; };
+  let v = term();
+  while (peek() && (peek().o === "+" || peek().o === "-")) { const o = take().o, b = factor();
+    let bv; if (b.pct && !(peek() && (peek().o === "*" || peek().o === "/"))) bv = v * b.v / 100; // 200 + 10% = 220
+    else bv = term(b);
+    v = o === "+" ? v + bv : v - bv; }
+  if (pos < t.length) throw 0;
+  return isFinite(v) ? Math.round(v * 1e8) / 1e8 : NaN;
+}
+const fmtNum = (n) => (n == null ? "0" : !isFinite(n) ? "Can't divide by 0" : n.toLocaleString("en-NG", { maximumFractionDigits: 8 }));
+const pretty = (s) => s.replace(/\d+(\.\d*)?/g, (m) => { const [a, b] = m.split("."); return Number(a).toLocaleString("en-NG") + (b !== undefined ? "." + b : ""); }).replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/\+/g, " + ").replace(/-/g, " − ");
+const $res = document.getElementById("cRes"), $expr = document.getElementById("cExpr");
+let HIST = []; try { HIST = JSON.parse(localStorage.getItem("tl_calc_hist") || "[]"); } catch {}
+function show() { let v = null; try { v = evaluate(expr); } catch { v = undefined; }
+  $expr.innerHTML = expr ? esc(pretty(expr)) + (justEq ? " =" : "") : "&nbsp;";
+  $res.textContent = justEq ? fmtNum(lastRes) : v === undefined ? fmtNum(lastRes ?? 0) : fmtNum(v ?? 0);
+  $res.classList.toggle("small", $res.textContent.length > 11); $res.classList.toggle("tiny", $res.textContent.length > 16); $res.classList.toggle("err", !/\d/.test($res.textContent)); }
+function drawHist() { document.getElementById("cHist").innerHTML = HIST.length ? `<div class="tw-hist-h"><span>History</span><button type="button" id="cClr">Clear</button></div>` + HIST.slice(0, 6).map((h, i) => `<button type="button" data-h="${i}"><span>${esc(pretty(h.e))}</span><b class="bz-num">${fmtNum(h.r)}</b></button>`).join("") : ""; }
+function flash() { const s = document.querySelector(".tw-screen"); s.classList.remove("fx-shake"); void s.offsetWidth; s.classList.add("fx-shake"); }
+function equals() { let v; try { v = evaluate(expr); } catch { v = undefined; } if (v === undefined || v === null) return flash();
+  if (isFinite(v) && expr !== String(v)) { HIST.unshift({ e: expr, r: v }); HIST = HIST.slice(0, 20); try { localStorage.setItem("tl_calc_hist", JSON.stringify(HIST)); } catch {} drawHist(); }
+  lastRes = v; justEq = true; show(); pop($res); }
+function press(k) {
+  if (k === "AC") { expr = ""; lastRes = null; justEq = false; }
+  else if (k === "back") { if (justEq) { justEq = false; } else expr = expr.slice(0, -1); }
+  else if (k === "=") return equals();
+  else {
+    if (justEq) { expr = (OPS.includes(k) || k === "%") && isFinite(lastRes) ? String(lastRes) : ""; justEq = false; }
+    const last = expr.slice(-1);
+    if (OPS.includes(k)) { if (!expr && k !== "-") return flash(); if (OPS.includes(last)) expr = expr.slice(0, -1); if (!expr && k !== "-") return; expr += k; }
+    else if (k === "%") { if (!/[\d.]$/.test(expr)) return flash(); expr += "%"; }
+    else if (k === ".") { const cur = expr.split(/[+\-*/%]/).pop(); if (cur.includes(".")) return; if (last === "%") expr += "*"; expr += cur ? "." : "0."; }
+    else { if (last === "%") expr += "*"; if (expr.replace(/\D/g, "").length >= 30) return flash(); expr += k; }
+  }
+  show();
+}
+const curVal = () => { if (justEq) return lastRes; try { return evaluate(expr); } catch { return null; } };
+const tap = (b) => { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); };
+document.getElementById("keys").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; tap(b); press(b.dataset.k); };
+document.querySelector(".tw-quick").onclick = async (e) => { const b = e.target.closest("[data-q]"); if (!b) return; tap(b); const v = curVal();
+  if (v == null || !isFinite(v)) return flash();
+  if (b.dataset.q === "copy") { try { await navigator.clipboard.writeText(String(v)); toast("Copied " + fmtNum(v)); } catch { toast("Couldn't copy here.", "err"); } return; }
+  const f = { vat: "*1.075", off: "*0.9", half: "/2" }[b.dataset.q];
+  expr = String(v) + f; justEq = false; equals(); };
+document.getElementById("cHist").onclick = (e) => { if (e.target.closest("#cClr")) { HIST = []; try { localStorage.removeItem("tl_calc_hist"); } catch {} drawHist(); return; }
+  const b = e.target.closest("[data-h]"); if (!b) return; const h = HIST[+b.dataset.h]; expr = String(h.r); justEq = false; show(); pop($res); };
+const rec = async (type) => { const v = curVal(); if (v == null || !isFinite(v) || v <= 0) { toast("Work out an amount first.", "err"); return flash(); }
+  if (!window.Slat) await BZ.loadSlat(); Slat.entryForm({ type, prefill: { amount: Math.round(v * 100) / 100 }, onSaved: () => {} }); };
+document.getElementById("cSale").onclick = () => rec("sale"); document.getElementById("cExp").onclick = () => rec("expense");
+addEventListener("keydown", (e) => { if (/input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".bz-modal, .tl-pal")) return;
+  const map = { Enter: "=", "=": "=", Backspace: "back", Escape: "AC", Delete: "AC", x: "*", X: "*" }; const k = map[e.key] || ("0123456789.+-*/%".includes(e.key) && e.key.length === 1 ? e.key : null);
+  if (!k) return; e.preventDefault(); const b = document.querySelector(`#keys [data-k="${k}"]`); if (b) tap(b); press(k); });
+drawHist(); show();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

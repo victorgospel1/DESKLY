@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recycle bin · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="stylesheet" href="../css/lt.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="tl-ph flex flex-wrap items-end justify-between gap-4"><div><h2>Recycle bin</h2><p class="text-muted">Deleted things wait here for 30 days. Restore them with one tap, or delete them for good.</p></div>
+  <div class="flex flex-wrap gap-2"><button id="restoreAll" class="bz-btn bz-btn-ghost" hidden><i class="fa-solid fa-rotate-left"></i>Restore all</button><button id="empty" class="bz-btn bz-btn-ghost" hidden><i class="fa-solid fa-broom"></i>Empty the bin</button></div></div>
+<div class="flex flex-wrap items-center gap-2 mt-5"><div class="bz-seg" id="kinds"></div><input id="tq" class="bz-input sm:!w-64 ml-auto" placeholder="Search the bin" aria-label="Search the bin"></div>
+<div id="list" class="mt-4"></div>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "trash", title: "Recycle bin" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id);
+const KIND = { entry: ["Sales & expenses", "fa-book"], record: ["Section items", "fa-layer-group"], customer: ["Clients", "fa-users"], product: ["Products", "fa-tag"], receipt: ["Receipts", "fa-receipt"], order: ["Orders", "fa-bag-shopping"], file: ["Files", "fa-folder-open"], sheet: ["Spreadsheets", "fa-table-cells"] };
+let rows = [], kind = "all";
+const ago = (t) => { const d = Math.round((Date.now() - t) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
+function draw() {
+  const used = [...new Set(rows.map((r) => r.kind))];
+  $("kinds").innerHTML = [["all", "All", rows.length], ...used.map((k) => [k, KIND[k]?.[0] || k, rows.filter((r) => r.kind === k).length])].map(([k, l, n]) => `<button data-k="${k}" class="${kind === k ? "on" : ""}">${esc(l)} <span class="opacity-60">${n}</span></button>`).join("");
+  const q = ($("tq").value || "").trim().toLowerCase();
+  const list = rows.filter((r) => (kind === "all" || r.kind === kind) && (!q || String(r.label).toLowerCase().includes(q)));
+  $("empty").hidden = !rows.length; $("restoreAll").hidden = list.length < 2; $("tq").hidden = rows.length < 4;
+  const groups = {}; list.forEach((r) => { const k = new Date(r.deletedAt).toDateString(); (groups[k] ??= []).push(r); });
+  const today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
+  $("list").className = "mt-6 lt-wrap";
+  $("list").innerHTML = list.length ? Object.entries(groups).map(([d, rs]) => `<section class="lt-day"><header class="lt-dh"><span class="lt-date"><b>${d === today ? "Deleted today" : d === yest ? "Deleted yesterday" : "Deleted " + new Date(d).toLocaleDateString("en-GB", { weekday: "long" })}</b><small>${new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</small></span><span class="lt-dsum">${rs.length} item${rs.length === 1 ? "" : "s"}</span></header>
+    <div class="lt-line">${rs.map((r, i) => { const left = Math.max(0, Math.ceil((r.purgeAt - Date.now()) / 864e5));
+      return `<article class="lt-row ${r.kind === "entry" ? "sale" : "expense"}" style="animation-delay:${Math.min(12, i) * 45}ms"><span class="lt-time">${new Date(r.deletedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span><span class="lt-dot" aria-hidden="true"></span>
+        <div class="lt-card"><span class="lt-pic"><i class="fa-solid ${KIND[r.kind]?.[1] || "fa-file"}"></i></span>
+          <div class="lt-main"><div class="lt-t">${esc(r.label)}</div><div class="lt-meta"><span>${esc(KIND[r.kind]?.[0] || r.kind)}</span>${r.deletedByName && r.deletedByName !== me.name ? `<span>by ${esc(r.deletedByName)}</span>` : ""}<span class="${left <= 3 ? "text-danger" : ""}">gone for good in ${left} day${left === 1 ? "" : "s"}</span></div></div>
+          ${r.amount != null ? `<b class="lt-amt">${money(r.amount)}</b>` : ""}
+          <button class="bz-btn bz-btn-primary bz-btn-sm" data-restore="${r._id}"><i class="fa-solid fa-rotate-left"></i>Restore</button><button class="bz-icbtn" data-purge="${r._id}" title="Delete for good" aria-label="Delete for good"><i class="fa-solid fa-xmark"></i></button></div></article>`; }).join("")}</div></section>`).join("")
+    : q && rows.length ? `<div class="bz-card"><div class="text-center py-10 px-6 text-muted">Nothing in the bin matches “${esc(q)}”.</div></div>` : `<div class="bz-card"><div class="text-center py-14 px-6"><div class="w-12 h-12 mx-auto rounded-full grid place-items-center"><i class="fa-solid fa-trash-can"></i></div><h3 class="mt-4 font-semibold text-lg">The bin is empty</h3><p class="text-muted mt-1 max-w-sm mx-auto text-[15px]">When you delete a sale, client, product or invoice, it comes here first so you can change your mind.</p></div></div>`;
+}
+// where a restored item lives, for the "Open" link
+const WHERE = { entry: () => "ledger.html", customer: () => "customers.html", product: () => "products.html", receipt: () => "receipts.html", order: () => "orders.html", sheet: () => "sheets.html", file: () => "files.html", record: (it) => it.module === "docs" ? "docs.html" : `m.html?k=${encodeURIComponent(it.module || "tasks")}` };
+$("tq").oninput = () => draw();
+$("restoreAll").onclick = async (e) => { const q = ($("tq").value || "").trim().toLowerCase(); const list = rows.filter((r) => (kind === "all" || r.kind === kind) && (!q || String(r.label).toLowerCase().includes(q)));
+  await busy(e.currentTarget, async () => { let n = 0; for (const it of list) { try { await api.m("trash:restore", { id: it._id }); n++; } catch {} } toast(`${n} item${n === 1 ? "" : "s"} restored`); await load(); }).catch(() => {}); };
+$("kinds").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { kind = b.dataset.k; draw(); } };
+$("list").onclick = async (e) => {
+  const r = e.target.closest("[data-restore]"), p = e.target.closest("[data-purge]");
+  if (r) await busy(r, async () => { const it = rows.find((x) => x._id === r.dataset.restore); await api.m("trash:restore", { id: it._id });
+    toast(`Restored “${it.label}”`, "ok", WHERE[it.kind] ? { icon: "fa-rotate-left", action: { label: "Open", run: () => { location.href = WHERE[it.kind](it); } } } : undefined); await load(); }).catch(() => {});
+  if (p) { const it = rows.find((x) => x._id === p.dataset.purge); if (!(await BZ.confirm(`Delete “${it.label}” for good? This can't be undone.`, { ok: "Delete for good" }))) return; await api.m("trash:purge", { id: it._id }); toast("Deleted for good"); await load(); }
+};
+$("empty").onclick = async () => { if (!(await BZ.confirm(`Delete all ${rows.length} item${rows.length === 1 ? "" : "s"} in the bin for good? This can't be undone.`, { ok: "Empty the bin" }))) return; const n = await api.m("trash:empty", {}); toast(`${n} item${n === 1 ? "" : "s"} deleted for good`); await load(); };
+async function load() { rows = await api.q("trash:list"); if (kind !== "all" && !rows.some((r) => r.kind === kind)) kind = "all"; draw(); }
+load();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

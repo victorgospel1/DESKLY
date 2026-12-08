@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docs · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#E4572E">
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="../js/docs.js?v=9.1796717299"></script>
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h2 class="text-[1.35rem] font-extrabold tracking-tight">All docs</h2>
+  <div class="flex gap-2">
+    <label class="bz-btn bz-btn-ghost cursor-pointer"><i class="fa-solid fa-file-import"></i>Import<input type="file" id="imp" accept=".md,.txt,.markdown,text/plain,text/markdown" multiple class="sr-only"></label>
+    <div class="relative"><button id="newdoc" class="bz-btn bz-btn-dark"><i class="fa-solid fa-plus"></i>New doc<i class="fa-solid fa-chevron-down text-[10px] ml-1 opacity-70"></i></button>
+      <div id="newpop" class="hidden absolute right-0 mt-2 w-64 bz-menu z-30"><a href="doc.html?new=1"><span class="ic bg-paper"><i class="fa-regular fa-file"></i></span>Blank doc</a><div class="h-px bg-line my-1"></div><div id="tplmenu"></div></div></div>
+  </div>
+</div>
+
+<form id="ai" class="tl-aibox mt-6 mx-auto">
+  <textarea id="aiq" rows="2" placeholder="Describe what you want to create… e.g. “A proposal for a wedding outfit order of 6 aso-ebi”" aria-label="Describe a doc to create"></textarea>
+  <div class="flex items-center justify-between gap-2">
+    <div class="relative"><button type="button" id="aiplus" class="tl-aib" title="Start from a template" aria-label="Templates"><i class="fa-solid fa-plus"></i></button></div>
+    <div class="flex items-center gap-2"><button type="button" id="mic" class="tl-aib" title="Speak" aria-label="Speak"><i class="fa-solid fa-microphone"></i></button><button id="aigo" class="tl-aisend" aria-label="Create doc" data-busy="Writing…"><i class="fa-solid fa-arrow-up"></i></button></div>
+  </div>
+</form>
+
+<div id="tpls" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5 max-w-[1000px] mx-auto"></div>
+
+<div class="flex flex-wrap items-center gap-2 mt-8">
+  <div class="relative"><button id="fbtn" class="tl-fb"><i class="fa-solid fa-filter"></i>Folder: <b id="flabel">All</b></button><div id="fpop" class="hidden absolute left-0 mt-2 w-56 bz-menu z-30"></div></div>
+  <button id="sbtn" class="tl-fb"><i class="fa-solid fa-arrow-down-wide-short"></i>Sort: <b id="slabel">Last updated</b></button>
+  <span class="w-px h-5 bg-line mx-1"></span><div id="ftags" class="flex flex-wrap gap-1.5"></div>
+  <div class="ml-auto relative"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted"></i><input id="q" class="bz-input !pl-8 !py-2 sm:!w-60 !text-sm" placeholder="Search docs" aria-label="Search docs"></div>
+</div>
+<div id="list" class="mt-3"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "docs", title: "Docs" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id), T = window.TDocs;
+let rows = [], folder = "", sort = "updated";
+const SORTS = [["updated", "Last updated"], ["created", "Date created"], ["name", "Name"]];
+$("tpls").innerHTML = T.TEMPLATES.map((t) => `<a href="doc.html?new=1&t=${t.k}" class="tl-tpl"><span class="w-9 h-9 rounded-xl bg-paper grid place-items-center text-sm"><i class="fa-solid ${t.icon}"></i></span><span class="min-w-0"><b class="block text-[13.5px] truncate">${t.t}</b><span class="block text-xs text-muted truncate">${t.d}</span></span></a>`).join("");
+$("tplmenu").innerHTML = T.TEMPLATES.map((t) => `<a href="doc.html?new=1&t=${t.k}"><span class="ic bg-paper"><i class="fa-solid ${t.icon}"></i></span>${t.t}</a>`).join("");
+$("newdoc").onclick = (e) => { e.stopPropagation(); $("newpop").classList.toggle("hidden"); };
+$("aiplus").onclick = (e) => { e.stopPropagation(); $("newpop").classList.toggle("hidden"); $("newdoc").scrollIntoView({ block: "nearest" }); };
+document.addEventListener("click", (e) => { if (!e.target.closest("#newpop,#fpop")) { $("newpop").classList.add("hidden"); $("fpop").classList.add("hidden"); } });
+$("aiq").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ai").requestSubmit(); } });
+// voice input where the browser supports it
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) $("mic").classList.add("hidden"); else $("mic").onclick = () => { const r = new SR(); r.lang = "en-NG"; r.onresult = (e) => { $("aiq").value += (($("aiq").value ? " " : "") + e.results[0][0].transcript); }; r.onerror = () => toast("Couldn't hear that. Try again.", "err"); r.start(); toast("Listening…"); };
+async function createDoc(title, md, folder) {
+  const html = T.mdToHtml(md), tmp = document.createElement("div"); tmp.innerHTML = html;
+  return await api.m("records:save", { module: "notes", title: title || "Untitled", data: { html, body: tmp.innerText, folder: folder || undefined } });
+}
+$("ai").onsubmit = (e) => { e.preventDefault(); const q = $("aiq").value.trim(); if (!q) return $("aiq").focus();
+  busy($("aigo"), async () => {
+    let md = "";
+    try { const r = await api.a("ai:chat", { messages: [{ role: "user", content: `Write a well-structured document for this request: "${q}". Start with a single "# Title" line. Use ## headings, short paragraphs, bullet lists and "- [ ] " checkboxes for action items. Reply with the document in markdown only, no commentary.` }] }, { silent: true }); md = r.text || ""; } catch {}
+    if (!/^#\s/m.test(md)) md = `# ${q[0].toUpperCase() + q.slice(1)}\n\n## Overview\n${q}\n\n## Details\n- \n\n## Next steps\n- [ ] \n- [ ] `;
+    const title = (md.match(/^#\s+(.+)$/m) || [, q])[1].slice(0, 120);
+    const id = await createDoc(title, md.replace(/^#\s+.+\n?/m, ""));
+    location.href = "doc.html?id=" + id; }).catch((err) => toast(err.message, "err")); };
+$("imp").onchange = async (e) => { const files = [...e.target.files]; let last;
+  for (const f of files) { const txt = await f.text(); const title = (txt.match(/^#\s+(.+)$/m) || [, f.name.replace(/\.(md|markdown|txt)$/i, "")])[1]; last = await createDoc(title, txt.replace(/^#\s+.+\n?/m, ""), "Imported"); }
+  toast(`${files.length} doc${files.length > 1 ? "s" : ""} imported`); if (files.length === 1) location.href = "doc.html?id=" + last; else load(); };
+$("sbtn").onclick = () => { const i = SORTS.findIndex((s) => s[0] === sort); sort = SORTS[(i + 1) % SORTS.length][0]; $("slabel").textContent = SORTS.find((s) => s[0] === sort)[1]; render(); };
+$("fbtn").onclick = (e) => { e.stopPropagation(); const fs = [...new Set(rows.map((r) => r.data?.folder).filter(Boolean))];
+  $("fpop").innerHTML = [["", "All folders"], ...fs.map((f) => [f, f])].map(([v, l]) => `<button data-f="${esc(v)}"><span class="ic bg-paper"><i class="fa-solid ${v ? "fa-folder" : "fa-layer-group"}"></i></span>${esc(l)}</button>`).join(""); $("fpop").classList.toggle("hidden"); };
+$("fpop").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; folder = b.dataset.f; $("flabel").textContent = folder || "All"; $("fpop").classList.add("hidden"); render(); };
+$("q").oninput = render;
+function render() {
+  const s = $("q").value.toLowerCase();
+  const fs = [...new Set(rows.map((r) => r.data?.folder).filter(Boolean))];
+  $("ftags").innerHTML = fs.slice(0, 8).map((f) => `<button data-tag="${esc(f)}" class="tl-tag ${f === folder ? "on" : ""}">${esc(f)}</button>`).join("");
+  $("ftags").querySelectorAll("[data-tag]").forEach((b) => (b.onclick = () => { folder = folder === b.dataset.tag ? "" : b.dataset.tag; $("flabel").textContent = folder || "All"; render(); }));
+  let list = rows.filter((r) => (!folder || r.data?.folder === folder) && (!s || (r.title + " " + (r.data?.body || "")).toLowerCase().includes(s)));
+  list.sort((a, b) => (!!b.data?.pinned - !!a.data?.pinned) || (sort === "name" ? a.title.localeCompare(b.title) : sort === "created" ? b.createdAt - a.createdAt : (b.updatedAt || 0) - (a.updatedAt || 0)));
+  $("list").innerHTML = !rows.length ? `<div class="tl-table p-10 text-center"><span class="w-14 h-14 mx-auto rounded-2xl bg-blue-soft text-blue grid place-items-center text-xl"><i class="fa-solid fa-file-lines"></i></span><p class="font-extrabold mt-4">No docs yet</p><p class="text-sm text-muted mt-1">Describe one above, pick a template, or start blank.</p><a href="doc.html?new=1" class="bz-btn bz-btn-primary mt-4">New doc</a></div>`
+    : `<div class="tl-table"><table><thead><tr><th class="tl-tname">Name</th><th>Folder</th><th>Words</th><th>Date updated</th><th>Created</th><th class="tl-tact"></th></tr></thead><tbody>${list.map((r) => `<tr data-id="${r._id}">
+      <td class="tl-tname"><span class="flex items-center gap-3"><i class="fa-solid fa-file-lines text-blue"></i><b class="truncate">${esc(r.title)}</b>${r.data?.pinned ? '<i class="fa-solid fa-thumbtack text-yellow-deep text-xs"></i>' : ""}</span></td>
+      <td>${r.data?.folder ? `<span class="inline-flex items-center gap-1.5"><i class="fa-regular fa-folder text-muted"></i>${esc(r.data.folder)}</span>` : '<span class="text-[#C4C6CD]">—</span>'}</td>
+      <td class="text-muted">${T.words(r.data?.body)}</td><td>${date(r.updatedAt || r.createdAt)}</td><td class="text-muted">${date(r.createdAt)}</td>
+      <td class="tl-tact"><button class="bz-icbtn !w-8 !h-8" data-pin title="${r.data?.pinned ? "Unpin" : "Pin"}" aria-label="Pin"><i class="fa-solid fa-thumbtack"></i></button><button class="bz-icbtn !w-8 !h-8 hover:!text-danger" data-del title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("") || `<tr><td colspan="6" class="text-center text-muted py-8">No docs match.</td></tr>`}</tbody></table></div>`;
+}
+$("list").onclick = async (e) => { const tr = e.target.closest("tr[data-id]"); if (!tr) return; const r = rows.find((x) => x._id === tr.dataset.id);
+  if (e.target.closest("[data-pin]")) { await api.m("records:patchData", { id: r._id, data: { pinned: !r.data?.pinned } }); return load(); }
+  if (e.target.closest("[data-del]")) { if (await BZ.confirm(`Delete “${r.title}”?`)) { await api.m("records:remove", { id: r._id }); toast("Doc deleted"); load(); } return; }
+  location.href = "doc.html?id=" + r._id; };
+async function load() { rows = await api.q("records:list", { module: "notes" }); render(); }
+window.BZ_RELOAD = load; load();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Settings · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#E4572E">
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="max-w-3xl space-y-6">
+<form id="bf" class="bz-panel bz-panel-pad space-y-4">
+  <div><h2 class="font-display font-bold text-xl">Business profile</h2><p class="text-sm text-muted">Shown on your invoices, receipts, quotations and link page.</p></div>
+  <div class="flex items-center gap-4"><div id="logo" class="w-20 h-20 rounded-xl border border-line bg-paper grid place-items-center overflow-hidden text-muted"><i class="fa-regular fa-image text-xl"></i></div>
+    <label class="bz-btn bz-btn-ghost bz-btn-sm cursor-pointer"><i class="fa-solid fa-upload"></i>Upload logo<input type="file" id="lf" accept="image/png,image/jpeg,image/webp" class="sr-only"></label></div>
+  <div><label class="bz-label" for="bn">Business name</label><input id="bn" name="name" class="bz-input" required></div>
+  <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="bp">Phone</label><input id="bp" name="phone" class="bz-input"></div><div><label class="bz-label" for="be">Email</label><input id="be" name="email" type="email" class="bz-input"></div></div>
+  <div><label class="bz-label" for="ba">Address</label><input id="ba" name="address" class="bz-input"></div>
+  <div class="grid sm:grid-cols-3 gap-3"><div><label class="bz-label" for="bk">Bank</label><input id="bk" name="bankName" class="bz-input"></div><div><label class="bz-label" for="bacn">Account number</label><input id="bacn" name="accountNumber" inputmode="numeric" class="bz-input"></div><div><label class="bz-label" for="bacm">Account name</label><input id="bacm" name="accountName" class="bz-input"></div></div>
+  <div><label class="bz-label" for="bfn">Footer note</label><input id="bfn" name="footerNote" class="bz-input" placeholder="e.g. RC 1234567 · Thank you for your patronage"></div>
+  <button class="bz-btn bz-btn-primary" data-busy="Saving…">Save business profile</button>
+</form>
+<form id="pf" class="bz-panel bz-panel-pad space-y-4"><h2 class="font-display font-bold text-xl">Your profile</h2>
+  <div><label class="bz-label" for="un">Name</label><input id="un" class="bz-input" required></div><div><span class="bz-label">Email</span><p id="ue" class="text-muted"></p></div>
+  <button class="bz-btn bz-btn-primary" data-busy="Saving…">Save profile</button></form>
+<form id="wf" class="bz-panel bz-panel-pad space-y-4"><h2 class="font-display font-bold text-xl">Change password</h2>
+  <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="cp">Current password</label><input id="cp" type="password" class="bz-input" autocomplete="current-password" required></div>
+  <div><label class="bz-label" for="np">New password</label><input id="np" type="password" minlength="8" class="bz-input" autocomplete="new-password" required></div></div>
+  <button class="bz-btn bz-btn-primary" data-busy="Saving…">Change password</button><p class="bz-help">This signs you out on other devices.</p></form>
+<section class="bz-panel bz-panel-pad"><h2 class="font-display font-bold text-xl">Sessions</h2><p class="text-sm text-muted mt-1">Lost a phone? Sign out everywhere, including here.</p><button id="outall" class="bz-btn bz-btn-danger mt-4">Sign out of all devices</button></section>
+</div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "settings", title: "Settings" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id);
+let biz = await api.q("business:get");
+const showLogo = (u) => { if (u) $("logo").innerHTML = `<img src="${esc(u)}" alt="Logo" class="w-full h-full object-contain">`; };
+if (biz) { const f = $("bf"); ["name", "phone", "email", "address", "bankName", "accountNumber", "accountName", "footerNote"].forEach((k) => f[k].value = biz[k] || ""); showLogo(biz.logoUrl); }
+$("un").value = me.name; $("ue").textContent = me.email;
+$("bf").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("button"), async () => { const d = formData(e.target); Object.keys(d).forEach((k) => { if (!d[k]) d[k] = undefined; }); await api.m("business:save", d); toast("Business profile saved"); }); };
+$("lf").onchange = async (e) => { const f = e.target.files[0]; if (!f) return;
+  if (f.size > 2 * 1024 * 1024) return toast("Logo must be under 2 MB.", "err");
+  try { const url = await api.m("business:uploadUrl"); const r = await fetch(url, { method: "POST", headers: { "Content-Type": f.type }, body: f });
+    const { storageId } = await r.json(); await api.m("business:setLogo", { storageId }); biz = await api.q("business:get"); showLogo(biz.logoUrl); toast("Logo updated"); }
+  catch (err) { toast(err.message, "err"); } };
+$("pf").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("button"), async () => { await api.m("users:updateProfile", { name: $("un").value }); toast("Profile saved"); }); };
+$("wf").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("button"), async () => { await api.a("auth:changePassword", { current: $("cp").value, next: $("np").value }); e.target.reset(); toast("Password changed"); }); };
+$("outall").onclick = async () => { if (!(await BZ.confirm("Sign out of every device, including this one?", { ok: "Sign out everywhere" }))) return; await api.m("users:logoutAll", {}, { silent: true }).catch(() => {}); BZ.Token.clear(); location.href = "../login.html"; };
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

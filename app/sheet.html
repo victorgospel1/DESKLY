@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spreadsheet · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="/vendor/xlsx.full.min.js"></script><script src="../js/sheet-engine.js?v=9.1796717299"></script><script src="../js/sheet-editor.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-center gap-3">
+  <a href="sheets.html" class="w-9 h-9 grid place-items-center rounded-lg border border-line bg-white" aria-label="Back to spreadsheets"><i class="fa-solid fa-arrow-left"></i></a>
+  <span class="w-9 h-9 rounded-lg grid place-items-center text-white" style="background:#E4572E"><i class="fa-solid fa-table-cells"></i></span>
+  <input id="title" class="font-display font-bold text-xl bg-transparent border border-transparent hover:border-line focus:border-ledger focus:bg-white rounded-lg px-2 py-1 min-w-0 flex-1 sm:flex-none sm:w-80 outline-none" aria-label="Spreadsheet name">
+  <span id="status" class="text-sm text-muted"><i class="fa-solid fa-check text-green mr-1.5"></i>Saved</span>
+  <div class="ml-auto flex flex-wrap gap-2">
+    <button id="help" class="bz-btn bz-btn-ghost bz-btn-sm"><i class="fa-solid fa-square-root-variable"></i><span class="hidden sm:inline">Formulas</span></button>
+    <button id="imp" class="bz-btn bz-btn-ghost bz-btn-sm"><i class="fa-solid fa-file-import"></i><span class="hidden sm:inline">Import</span></button><input type="file" id="impfile" accept=".xlsx,.xls,.csv" class="hidden">
+    <div class="relative group"><button class="bz-btn bz-btn-primary bz-btn-sm"><i class="fa-solid fa-download"></i>Export</button>
+      <div class="hidden group-focus-within:block group-hover:block absolute right-0 top-full pt-1 z-30"><div class="bz-panel shadow-xl py-1.5 w-44">
+        <button id="exp-xlsx" class="w-full text-left px-4 py-2 text-sm hover:bg-paper"><i class="fa-solid fa-file-excel text-blue mr-2"></i>Excel (.xlsx)</button>
+        <button id="exp-csv" class="w-full text-left px-4 py-2 text-sm hover:bg-paper"><i class="fa-solid fa-file-csv text-blue mr-2"></i>CSV</button>
+        <button id="exp-print" class="w-full text-left px-4 py-2 text-sm hover:bg-paper"><i class="fa-solid fa-print text-blue mr-2"></i>Print / PDF</button></div></div></div>
+    <button id="del" class="bz-btn bz-btn-danger bz-btn-sm" aria-label="Delete spreadsheet"><i class="fa-solid fa-trash"></i></button>
+  </div>
+</div>
+<div class="bz-panel mt-4 px-2 py-1.5 flex flex-wrap items-center gap-0.5" role="toolbar" aria-label="Formatting">
+  <button class="bz-tb" id="tb-undo" title="Undo (Ctrl+Z)" aria-label="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+  <button class="bz-tb" id="tb-redo" title="Redo (Ctrl+Y)" aria-label="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+  <span class="w-px h-6 bg-line mx-1"></span>
+  <select id="tb-fmt" class="bz-input !w-auto !py-1.5 !text-sm" aria-label="Number format"><option value="">General</option><option value="naira">₦ Naira</option><option value="number">1,234.00</option><option value="int">1,234</option><option value="percent">Percent %</option></select>
+  <span class="w-px h-6 bg-line mx-1"></span>
+  <button class="bz-tb font-bold" id="tb-b" title="Bold (Ctrl+B)" aria-label="Bold">B</button>
+  <button class="bz-tb italic" id="tb-i" title="Italic (Ctrl+I)" aria-label="Italic">I</button>
+  <button class="bz-tb" id="tb-left" title="Align left" aria-label="Align left"><i class="fa-solid fa-align-left"></i></button>
+  <button class="bz-tb" id="tb-center" title="Align centre" aria-label="Align centre"><i class="fa-solid fa-align-center"></i></button>
+  <button class="bz-tb" id="tb-right" title="Align right" aria-label="Align right"><i class="fa-solid fa-align-right"></i></button>
+  <span class="w-px h-6 bg-line mx-1"></span>
+  <div class="relative group"><button class="bz-tb" title="Fill colour" aria-label="Fill colour"><i class="fa-solid fa-fill-drip"></i></button>
+    <div class="hidden group-hover:flex group-focus-within:flex absolute left-0 top-full pt-1 z-30"><div class="bz-panel shadow-xl p-2 flex gap-1.5"><button class="bz-sw" data-bg="" style="background:#fff" aria-label="Fill none"><i class='fa-solid fa-ban text-[10px] text-muted'></i></button><button class="bz-sw" data-bg="#FDEBDD" style="background:#FDEBDD" aria-label="Fill #FDEBDD"></button><button class="bz-sw" data-bg="#E4572E" style="background:#E4572E" aria-label="Fill #E4572E"></button><button class="bz-sw" data-bg="#FDEBDD" style="background:#FDEBDD" aria-label="Fill #FDEBDD"></button><button class="bz-sw" data-bg="#F4D9CF" style="background:#F4D9CF" aria-label="Fill #F4D9CF"></button><button class="bz-sw" data-bg="#F1F1EC" style="background:#F1F1EC" aria-label="Fill #F1F1EC"></button></div></div></div>
+  <div class="relative group"><button class="bz-tb" title="Text colour" aria-label="Text colour"><i class="fa-solid fa-font"></i></button>
+    <div class="hidden group-hover:flex group-focus-within:flex absolute left-0 top-full pt-1 z-30"><div class="bz-panel shadow-xl p-2 flex gap-1.5"><button class="bz-sw grid place-items-center font-bold text-xs" data-fc="" style="color:#141A33" aria-label="Text default">A</button><button class="bz-sw grid place-items-center font-bold text-xs" data-fc="#E4572E" style="color:#121212" aria-label="Text #E4572E">A</button><button class="bz-sw grid place-items-center font-bold text-xs" data-fc="#E4572E" style="color:#121212" aria-label="Text #E4572E">A</button><button class="bz-sw grid place-items-center font-bold text-xs" data-fc="#E4572E" style="color:#121212" aria-label="Text #E4572E">A</button><button class="bz-sw grid place-items-center font-bold text-xs" data-fc="#E4572E" style="color:#121212" aria-label="Text #E4572E">A</button></div></div></div>
+  <button class="bz-tb" id="tb-clear" title="Clear formatting" aria-label="Clear formatting"><i class="fa-solid fa-eraser"></i></button>
+  <span class="w-px h-6 bg-line mx-1"></span>
+  <button class="bz-tb text-green font-bold" id="tb-sum" title="AutoSum" aria-label="AutoSum">Σ</button>
+  <button class="bz-tb" id="tb-insrow" title="Insert row above" aria-label="Insert row"><i class="fa-solid fa-arrows-down-to-line"></i></button>
+  <button class="bz-tb" id="tb-delrow" title="Delete row" aria-label="Delete row"><i class="fa-solid fa-delete-left"></i></button>
+  <button class="bz-tb text-sm" id="tb-addrows" title="Add 20 rows">+20 rows</button>
+  <button class="bz-tb text-sm" id="tb-addcol" title="Add column">+ column</button>
+</div>
+<div class="flex items-stretch mt-2 bz-panel !rounded-xl overflow-hidden">
+  <span id="ref" class="w-24 shrink-0 grid place-items-center text-sm font-semibold border-r border-line bg-paper">A1</span>
+  <span class="px-3 grid place-items-center text-green font-bold italic">fx</span>
+  <input id="fx" class="flex-1 min-w-0 px-2 py-2 outline-none text-sm" placeholder="Type a value or a formula like =SUM(B2:B10)" aria-label="Formula bar">
+</div>
+<div id="wrap" class="bz-gridwrap mt-2 outline-none"><table id="grid" class="bz-grid"></table></div>
+<div class="flex justify-between text-sm text-muted mt-2 px-1"><span id="stats"></span><span class="hidden sm:inline">Double-click or start typing to edit · Click cells while writing a formula</span></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "sheets", title: "Spreadsheet" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const id = param("id"); if (!id) { location.href = "sheets.html"; return; }
+(document.querySelector("header h1") || {}).textContent = "Spreadsheets";
+try { await SheetEditor(id); } catch (e) { toast(e.message, "err"); }
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

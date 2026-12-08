@@ -1,0 +1,13 @@
+{
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "directoryListing": false,
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/app", "destination": "/app/dashboard.html" },
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/app/:page([a-z0-9-]+)", "destination": "/app/:page.html" },
+    { "source": "/admin/:page([a-z0-9-]+)", "destination": "/admin/:page.html" },
+    { "source": "/:page([a-z0-9-]+)", "destination": "/:page.html" }
+  ]
+}

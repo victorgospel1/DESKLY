@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #E4572E;
+  --color-brand-soft: #FDEBDD;
+  --color-ink: #121212;
+  --color-ink-2: #1c1c1c;
+  --color-page: #eef1f6;
+  --color-line: #e6e8ee;
+  --color-muted: #6b7280;
+  --color-up: #E4572E;
+  --color-down: #d92d2d;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* The only animations in the app: short fade / slide for popups, and chart bars grow once. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.anim-pop {
+  animation: pop-in 180ms ease-out;
+}
+.anim-fade {
+  animation: fade-in 150ms ease-out;
+}
+.anim-grow {
+  transform-origin: bottom;
+  animation: grow-up 400ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-pop,
+  .anim-fade,
+  .anim-grow {
+    animation: none;
+  }
+}
+
+/* Shared card */
+.card {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+}
+
+/* Popup card: white, lined with black */
+.popup {
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: 16px;
+  color: #000;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+}
+.field {
+  width: 100%;
+  border: 1.5px solid #000;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  outline: none;
+}
+.field:focus {
+  box-shadow: 0 0 0 3px var(--color-brand-soft);
+}

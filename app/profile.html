@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+  <div class="space-y-5">
+    <form id="bf" class="bz-panel p-6 space-y-5">
+      <div><h2 class="text-xl font-extrabold">Brand</h2><p class="text-sm text-muted">How your business shows across Deckly and on your public links page.</p></div>
+      <div><span class="bz-label">Show as</span><div class="bz-seg" id="mode"><button type="button" data-m="text">Business name</button><button type="button" data-m="logo">Logo image</button></div></div>
+      <div class="flex items-center gap-4"><div id="logoBox" class="w-20 h-20 rounded-full border border-line bg-paper grid place-items-center overflow-hidden text-muted"><i class="fa-regular fa-image text-xl"></i></div>
+        <div><label class="bz-btn bz-btn-ghost bz-btn-sm cursor-pointer"><i class="fa-solid fa-upload"></i>Upload logo<input type="file" id="lf" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only"></label><p class="bz-help">A square image works best; it shows in a circle. Max 2 MB.</p></div></div>
+      <div><label class="bz-label" for="bn">Business name</label><input id="bn" class="bz-input" required></div>
+      <div><span class="bz-label">Banner colour</span><div class="flex flex-wrap items-center gap-2" id="sw"><button type="button" data-c="#E4572E" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#E4572E" aria-label="Colour #E4572E"></button><button type="button" data-c="#E4572E" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#E4572E" aria-label="Colour #E4572E"></button><button type="button" data-c="#E4572E" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#E4572E" aria-label="Colour #E4572E"></button><button type="button" data-c="#0E0E10" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#0E0E10" aria-label="Colour #0E0E10"></button><button type="button" data-c="#3A3B41" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#3A3B41" aria-label="Colour #3A3B41"></button><button type="button" data-c="#0F766E" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#0F766E" aria-label="Colour #0F766E"></button><button type="button" data-c="#B8421F" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#B8421F" aria-label="Colour #B8421F"></button><button type="button" data-c="#E4572E" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#E4572E" aria-label="Colour #E4572E"></button><button type="button" data-c="#E4572E" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#E4572E" aria-label="Colour #E4572E"></button><button type="button" data-c="#475569" class="w-9 h-9 rounded-full border-2 border-white ring-1 ring-line" style="background:#475569" aria-label="Colour #475569"></button><label class="w-9 h-9 rounded-full ring-1 ring-line grid place-items-center cursor-pointer bg-white" title="Custom colour"><i class="fa-solid fa-eye-dropper text-sm text-muted"></i><input type="color" id="cc" class="sr-only"></label></div></div>
+      <div class="flex flex-wrap items-center gap-4 rounded-2xl bg-paper p-4" id="heroRow"><span id="heroPrev" class="block w-16 h-16 rounded-full overflow-hidden ring-4 ring-white shadow shrink-0"></span>
+        <div class="flex-1 min-w-0"><div class="font-bold">Dashboard picture</div><div class="text-sm text-muted">Shows on the photo card on your dashboard.</div></div>
+        <button type="button" id="heroBtn" class="bz-btn bz-btn-ghost bz-btn-sm"><i class="fa-solid fa-camera"></i>Change</button></div>
+      <hr class="border-line">
+      <div><h2 class="text-xl font-extrabold">Business details</h2><p class="text-sm text-muted">Used by the AI and on your public page.</p></div>
+      <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="bp">Phone / WhatsApp</label><input id="bp" class="bz-input"></div><div><label class="bz-label" for="be">Email</label><input id="be" type="email" class="bz-input"></div></div>
+      <div><label class="bz-label" for="ba">Address</label><input id="ba" class="bz-input"></div>
+      <div class="grid sm:grid-cols-3 gap-3"><div><label class="bz-label" for="bk">Bank</label><input id="bk" class="bz-input"></div><div><label class="bz-label" for="bacn">Account number</label><input id="bacn" inputmode="numeric" class="bz-input"></div><div><label class="bz-label" for="bacm">Account name</label><input id="bacm" class="bz-input"></div></div>
+      <button class="bz-btn bz-btn-primary" data-busy="Saving…">Save profile</button>
+    </form>
+    <section class="bz-panel p-6"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold">What you do</h2><p class="text-sm text-muted">Deckly shows the sections for your jobs.</p></div><a href="onboarding.html" class="bz-btn bz-btn-ghost bz-btn-sm"><i class="fa-solid fa-pen"></i>Change</a></div>
+      <div id="jobsNow" class="flex flex-wrap gap-2 mt-4"></div></section>
+    <section id="payouts" class="bz-panel p-6 scroll-mt-24"><div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-xl font-extrabold">Get paid online</h2><p class="text-sm text-muted">Customers pay your invoice links by card, transfer or USSD. Paystack sends the money to your bank and the invoice marks itself paid.</p></div><span id="poBadge"></span></div>
+      <div id="poNow" class="mt-4"></div>
+      <form id="pof" class="mt-4 grid sm:grid-cols-2 gap-3" hidden>
+        <div class="sm:col-span-2"><label class="bz-label" for="poBank">Your bank</label><select id="poBank" class="bz-input" required><option value="">Loading banks…</option></select></div>
+        <div><label class="bz-label" for="poAcct">Account number</label><input id="poAcct" class="bz-input" inputmode="numeric" maxlength="10" pattern="\d{10}" required placeholder="10 digits"></div>
+        <div><span class="bz-label">Account name</span><p id="poName" class="py-2.5 text-muted font-semibold min-h-[44px]">Type the number to check</p></div>
+        <p class="sm:col-span-2 text-xs text-muted">Paystack's usual transaction fee comes out of each payment. Deckly adds nothing on top.</p>
+        <div class="sm:col-span-2 flex gap-2"><button class="bz-btn bz-btn-primary" data-busy="Connecting…"><i class="fa-solid fa-building-columns"></i>Connect bank</button><button type="button" id="poCancel" class="bz-btn bz-btn-ghost" hidden>Cancel</button></div>
+      </form></section>
+    <section class="bz-panel p-6"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold">Back up everything</h2><p class="text-sm text-muted">Download all your sales, expenses, clients, products, records, docs and notes in one file. Keep it somewhere safe.</p></div>
+      <button type="button" id="bkAll" class="bz-btn bz-btn-dark" data-busy="Packing…"><i class="fa-solid fa-download"></i>Download backup</button></div></section>
+    <form id="pf" class="bz-panel p-6 space-y-4"><h2 class="text-xl font-extrabold">Your account</h2>
+      <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="un">Your name</label><input id="un" class="bz-input" required></div><div><span class="bz-label">Email</span><p id="ue" class="py-2.5 text-muted font-semibold"></p></div></div>
+      <button class="bz-btn bz-btn-dark" data-busy="Saving…">Save name</button></form>
+    <form id="wf" class="bz-panel p-6 space-y-4"><h2 class="text-xl font-extrabold">Password</h2>
+      <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="cp">Current password</label><input id="cp" type="password" class="bz-input" autocomplete="current-password" required></div><div><label class="bz-label" for="np">New password</label><input id="np" type="password" minlength="8" class="bz-input" autocomplete="new-password" required></div></div>
+      <div class="flex flex-wrap gap-2 items-center"><button class="bz-btn bz-btn-dark" data-busy="Saving…">Change password</button><button type="button" id="outall" class="bz-btn bz-btn-danger">Sign out of all devices</button></div></form>
+  </div>
+  <aside class="lg:sticky lg:top-24 space-y-3"><div class="bz-kicker">Preview</div>
+    <div id="prev" class="rounded-[22px] p-5 text-white transition-colors duration-300 shadow-[0_20px_40px_-24px_rgba(21,23,31,.5)]"></div>
+    <div class="rounded-[18px] bg-[#0E1117] p-3"><div class="text-[10px] font-bold uppercase tracking-widest text-white/40 px-1 mb-2">In your sidebar</div><div id="prevSide" class="rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-3 border border-white/10"></div></div>
+    <p class="text-sm text-muted">The large card is how your public links page starts; the small one sits at the top of your sidebar.</p></aside>
+</div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "profile", title: "Profile" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id);
+let biz = (await api.q("business:get")) || {}, mode = biz.displayMode || "text", color = biz.bannerColor || "#E4572E", logoUrl = biz.logoUrl;
+$("bn").value = biz.name || me.businessName || ""; $("bp").value = biz.phone || ""; $("be").value = biz.email || ""; $("ba").value = biz.address || ""; $("bk").value = biz.bankName || ""; $("bacn").value = biz.accountNumber || ""; $("bacm").value = biz.accountName || "";
+$("un").value = me.name; $("ue").textContent = me.email;
+const light = (hex) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return r * .299 + g * .587 + b * .114 > 170; };
+function prev() {
+  const fg = light(color) ? "#0E0E10" : "#fff", name = $("bn").value || "Your business", sub = $("ba").value || $("bp").value || "Deckly";
+  const mark = mode === "logo" && logoUrl
+    ? `<img src="${esc(logoUrl)}" alt="" class="w-16 h-16 rounded-full object-cover bg-white ring-4 ring-white/30 shadow-lg">`
+    : `<span class="w-16 h-16 rounded-full grid place-items-center text-2xl font-extrabold ring-4 ring-white/25 shadow-lg" style="background:rgba(255,255,255,.18)">${esc(name[0].toUpperCase())}</span>`;
+  $("prev").style.background = color; $("prev").style.color = fg;
+  $("prev").innerHTML = `<div class="flex items-start justify-between">${mark}<div class="flex gap-1" aria-hidden="true"><i class="block w-1.5 h-5 rounded-sm" style="background:${fg};opacity:.9;transform:skewX(-24deg)"></i><i class="block w-1.5 h-5 rounded-sm" style="background:${fg};opacity:.45;transform:skewX(-24deg)"></i><i class="block w-1.5 h-5 rounded-sm bg-yellow" style="transform:skewX(-24deg)"></i></div></div>
+    <div class="mt-8"><div class="text-xl font-extrabold tracking-tight leading-tight">${esc(name)}</div><div class="text-sm opacity-75 mt-0.5 truncate">${esc(sub)}</div></div>`;
+  // small sidebar preview
+  $("prevSide").innerHTML = `${mode === "logo" && logoUrl ? `<img src="${esc(logoUrl)}" alt="" class="w-11 h-11 rounded-full object-cover bg-white ring-2 ring-white/20">` : `<span class="w-11 h-11 rounded-full grid place-items-center font-extrabold ring-2 ring-white/20" style="background:${esc(color)};color:${fg}">${esc(name[0].toUpperCase())}</span>`}
+    <span class="min-w-0 flex-1"><span class="block font-bold text-sm text-white truncate">${esc(name)}</span><span class="block text-[11px] text-white/45">${me.plan === "pro" ? "Pro plan" : "Free plan"}</span></span>`;
+  $("logoBox").innerHTML = logoUrl ? `<img src="${esc(logoUrl)}" alt="Logo" class="w-full h-full object-cover">` : `<i class="fa-regular fa-image text-xl"></i>`;
+  document.querySelectorAll("#mode button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
+  document.querySelectorAll("#sw [data-c]").forEach((b) => b.style.boxShadow = b.dataset.c.toLowerCase() === color.toLowerCase() ? "0 0 0 3px #0E0E10" : "");
+}
+document.getElementById("mode").onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; if (b.dataset.m === "logo" && !logoUrl) toast("Upload a logo first."); mode = b.dataset.m; prev(); };
+document.getElementById("sw").onclick = (e) => { const b = e.target.closest("[data-c]"); if (b) { color = b.dataset.c; prev(); } };
+$("cc").oninput = (e) => { color = e.target.value; prev(); };
+$("bf").addEventListener("input", prev); prev();
+const drawHeroPrev = (m) => { const h = Slat.heroMedia(m); $("heroPrev").innerHTML = h || `<span class="w-full h-full grid place-items-center bg-white text-muted"><i class="fa-solid fa-ban"></i></span>`; };
+$("jobsNow").innerHTML = [me.profession, ...(me.sideJobs || [])].filter(Boolean).map((k, i) => { const j = Mods.prof(k); return j ? `<span class="inline-flex items-center gap-2 rounded-full ${i ? "bg-paper" : "bg-blue-soft text-blue-deep"} pl-1.5 pr-3.5 py-1.5 font-bold text-sm"><span class="w-7 h-7 rounded-full ${i ? "bg-white" : "bg-blue text-white"} grid place-items-center text-xs"><i class="fa-solid ${j.icon}"></i></span>${esc(j.label)}</span>` : ""; }).join("");
+drawHeroPrev(me); $("heroBtn").onclick = () => Slat.heroPicker(BZ.me, drawHeroPrev);
+$("lf").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 2 * 1024 * 1024) return toast("Logo must be under 2 MB.", "err");
+  try { const url = await api.m("business:uploadUrl"); const r = await fetch(url, { method: "POST", headers: { "Content-Type": f.type }, body: f });
+    const { storageId } = await r.json(); await api.m("business:setLogo", { storageId }); biz = await api.q("business:get"); logoUrl = biz.logoUrl; mode = "logo";
+    await api.m("business:save", { name: $("bn").value || biz.name, phone: biz.phone, email: biz.email, address: biz.address, bankName: biz.bankName, accountNumber: biz.accountNumber, accountName: biz.accountName, footerNote: biz.footerNote, displayMode: "logo", bannerColor: color });
+    prev(); toast("Logo added to your sidebar"); setTimeout(() => location.reload(), 700); }
+  catch (err) { toast(err.message, "err"); } };
+$("bf").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("[data-busy]"), async () => {
+  const v = (id) => $(id).value.trim() || undefined;
+  await api.m("business:save", { name: $("bn").value, phone: v("bp"), email: v("be"), address: v("ba"), bankName: v("bk"), accountNumber: v("bacn"), accountName: v("bacm"), footerNote: biz.footerNote, displayMode: mode === "logo" && logoUrl ? "logo" : "text", bannerColor: color });
+  toast("Profile saved"); setTimeout(() => location.reload(), 500); }).catch(() => {}); };
+$("pf").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("[data-busy]"), async () => { await api.m("users:updateProfile", { name: $("un").value }); toast("Name saved"); }); };
+$("wf").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("[data-busy]"), async () => { await api.a("auth:changePassword", { current: $("cp").value, next: $("np").value }); e.target.reset(); toast("Password changed"); }); };
+// ----- get paid online
+const poDraw = async () => { const st = await api.q("invoicepay:payoutStatus").catch(() => null);
+  $("poBadge").innerHTML = st ? `<span class="tl-pill-ok"><i class="fa-solid fa-circle-check"></i>Connected</span>` : "";
+  $("poNow").innerHTML = st ? `<div class="flex flex-wrap items-center gap-3 rounded-2xl bg-paper p-4"><span class="w-11 h-11 rounded-full bg-white grid place-items-center"><i class="fa-solid fa-building-columns"></i></span><div class="flex-1 min-w-0"><div class="font-bold">${esc(st.accountName || "")}</div><div class="text-sm text-muted">${esc(st.bankName || "")} ••••${esc(st.last4 || "")}</div></div><button type="button" id="poChange" class="bz-btn bz-btn-ghost bz-btn-sm">Change bank</button></div>` : "";
+  $("pof").hidden = !!st; $("poCancel").hidden = true;
+  if (st) $("poChange").onclick = () => { $("pof").hidden = false; $("poCancel").hidden = false; loadBanks(); }; else loadBanks(); };
+let banksLoaded = false;
+const loadBanks = async () => { if (banksLoaded) return; try { const bs = await api.a("invoicepay:banks"); banksLoaded = true;
+  $("poBank").innerHTML = `<option value="">Choose your bank</option>` + bs.map((b) => `<option value="${esc(b.code)}">${esc(b.name)}</option>`).join(""); }
+  catch (e) { $("poBank").innerHTML = `<option value="">Couldn't load banks — refresh to try again</option>`; } };
+let poOk = false, poT;
+const poCheck = () => { clearTimeout(poT); poOk = false; const n = $("poAcct").value.replace(/\D/g, ""), c = $("poBank").value;
+  if (n.length !== 10 || !c) { $("poName").textContent = n.length && n.length < 10 ? `${10 - n.length} more digit${n.length === 9 ? "" : "s"}` : "Type the number to check"; return; }
+  $("poName").innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking…`;
+  poT = setTimeout(async () => { try { const r = await api.a("invoicepay:resolveAccount", { bankCode: c, accountNumber: n }); poOk = true; $("poName").innerHTML = `<span class="text-ink"><i class="fa-solid fa-circle-check text-green-600"></i> ${esc(r.accountName)}</span>`; }
+    catch (e) { $("poName").innerHTML = `<span class="text-red-600">${esc(BZ.friendly(e.message))}</span>`; } }, 350); };
+$("poAcct").addEventListener("input", poCheck); $("poBank").addEventListener("change", poCheck);
+$("poCancel").onclick = () => { $("pof").hidden = true; $("poCancel").hidden = true; };
+$("pof").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("[data-busy]"), async () => {
+  const sel = $("poBank"); const r = await api.a("invoicepay:setupPayouts", { bankCode: sel.value, bankName: sel.options[sel.selectedIndex].text, accountNumber: $("poAcct").value.replace(/\D/g, "") });
+  toast(`Connected. Online payments now go to ${r.accountName}.`); $("pof").reset(); await poDraw(); }); };
+poDraw(); if (location.hash === "#payouts") setTimeout(() => $("payouts").scrollIntoView({ behavior: "smooth" }), 300);
+// ----- backup
+$("bkAll").onclick = (e) => busy(e.currentTarget, async () => { const d = await api.a("backup:all");
+  const blob = new Blob([JSON.stringify(d, null, 1)], { type: "application/json" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `deckly-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Backup downloaded: ${Object.values(d.counts).reduce((x, y) => x + y, 0).toLocaleString()} items`); });
+$("outall").onclick = async () => { if (!(await BZ.confirm("Sign out of every device, including this one?", { ok: "Sign out everywhere" }))) return; await api.m("users:logoutAll", {}, { silent: true }).catch(() => {}); BZ.Token.clear(); location.href = "../login.html"; };
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

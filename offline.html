@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're offline · Deckly</title>
+<meta name="theme-color" content="#F7F6F1">
+<link rel="icon" href="/img/icons/favicon-32.png">
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: #F7F6F1; font: 16px/1.55 Inter, system-ui, -apple-system, sans-serif; color: #141416; }
+  main { box-sizing: border-box; width: min(460px, 100%); padding: 28px 24px; border-radius: 26px; background: #fff; border: 1px solid #E6E5E0; box-shadow: 0 24px 50px -28px rgba(20,20,22,.45); text-align: center; }
+  svg { width: 120px; height: 120px; }
+  h1 { margin: 8px 0 6px; font: 600 28px/1.15 Inter, system-ui, sans-serif; }
+  p { margin: 0 0 18px; color: #4B4D57; }
+  button { height: 46px; padding: 0 22px; border-radius: 99px; border: 0; background: #141416; color: #fff; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; }
+  
+  .bob { animation: bob 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
+  @media (prefers-reduced-motion: reduce) { .bob { animation: none; } }
+</style><link rel="stylesheet" href="css/fun.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script></head>
+<body>
+<main>
+  <img src="/img/icons/icon-192.png" alt="" width="72" height="72" style="border-radius:20px">
+  <h1>No internet right now</h1>
+  <p>This page wasn't saved on your phone yet. Pages you've opened before still work offline. Check your data or Wi-Fi and try again.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+</body>
+</html>

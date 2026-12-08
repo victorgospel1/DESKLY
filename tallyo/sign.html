@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Review and sign · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/app.css?v=9.037105">
+<link rel="stylesheet" href="css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="js/config.js?v=9.037105"></script>
+<script src="js/core.js?v=9.037105"></script>
+<script src="js/motion.js?v=9.037105"></script>
+
+</head>
+<body>
+<main class="max-w-3xl mx-auto px-5 py-10" id="wrap"><div class="bz-skel h-10 w-1/2"></div></main>
+<script>
+(async () => {
+  const id = BZ.param("id") || "", key = BZ.param("k") || "";
+  const wrap = document.getElementById("wrap");
+  const c = await BZ.api.q("contracts:publicGet", { id, key }, { auth: false }).catch(() => null);
+  if (!c) { wrap.innerHTML = `<h1 class="font-display font-bold text-2xl">This link isn't valid</h1><p class="text-muted mt-2">Ask the sender for a new link.</p>`; return; }
+  document.title = c.title;
+  const body = BZ.esc(c.body).split(/\n{2,}/).map((p) => `<p class="mt-4">${p.replace(/\n/g, "<br>")}</p>`).join("");
+  wrap.innerHTML = `
+    <div class="flex items-center gap-3">${c.logoUrl ? `<img src="${BZ.esc(c.logoUrl)}" class="w-12 h-12 rounded-lg object-cover" alt="">` : ""}<div><div class="font-semibold">${BZ.esc(c.businessName)}</div><div class="text-sm text-muted">${c.kind === "contract" ? "Contract" : "Proposal"} for ${BZ.esc(c.clientName)}</div></div></div>
+    <article class="bz-panel bz-panel-pad mt-6"><h1 class="font-display font-bold text-3xl">${BZ.esc(c.title)}</h1><div class="leading-relaxed text-[15px]">${body}</div></article>
+    <section class="bz-panel bz-panel-pad mt-6" id="sig"></section>`;
+  const sig = document.getElementById("sig");
+  if (c.status === "signed") {
+    sig.innerHTML = `<h2 class="font-semibold text-lg">Signed</h2><img src="${c.signature}" alt="Signature" class="h-24 mt-3"><p class="text-sm text-muted mt-2">${BZ.esc(c.signedName)} · ${BZ.date(c.signedAt)}</p>`;
+    return;
+  }
+  sig.innerHTML = `<h2 class="font-semibold text-lg">Sign this document</h2><p class="text-sm text-muted mt-1">Draw your signature in the box, then type your full name.</p>
+    <canvas id="pad" class="mt-4 w-full h-40 border border-line rounded-lg bg-white touch-none"></canvas>
+    <button id="clr" class="text-sm text-ledger font-semibold mt-2">Clear signature</button>
+    <div class="mt-4"><label class="bz-label" for="nm">Full name</label><input id="nm" class="bz-input"></div>
+    <label class="flex gap-2 items-start mt-4 text-sm"><input type="checkbox" id="agree" class="mt-1">I have read this document and agree to it.</label>
+    <button id="go" class="bz-btn bz-btn-primary mt-5" data-busy="Signing…">Sign document</button>`;
+  const pad = document.getElementById("pad"), ctx = pad.getContext("2d");
+  const fit = () => { const r = pad.getBoundingClientRect(); pad.width = r.width * 2; pad.height = r.height * 2; ctx.scale(2, 2); ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.strokeStyle = "#16232E"; };
+  fit(); let drawing = false, drawn = false;
+  const pos = (e) => { const r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  pad.addEventListener("pointerdown", (e) => { drawing = true; drawn = true; ctx.beginPath(); ctx.moveTo(...pos(e)); pad.setPointerCapture(e.pointerId); });
+  pad.addEventListener("pointermove", (e) => { if (!drawing) return; ctx.lineTo(...pos(e)); ctx.stroke(); });
+  pad.addEventListener("pointerup", () => (drawing = false));
+  document.getElementById("clr").onclick = () => { ctx.clearRect(0, 0, pad.width, pad.height); drawn = false; };
+  document.getElementById("go").onclick = (e) => BZ.busy(e.currentTarget, async () => {
+    if (!drawn) throw new Error("Draw your signature first.");
+    if (!document.getElementById("agree").checked) throw new Error("Tick the box to confirm you agree.");
+    await BZ.api.m("contracts:sign", { id, key, name: document.getElementById("nm").value, signature: pad.toDataURL("image/png") }, { auth: false });
+    BZ.toast("Signed. The sender has been notified."); setTimeout(() => location.reload(), 900);
+  });
+})();
+</script></body></html>

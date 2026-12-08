@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Games · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><link rel="stylesheet" href="../css/games.css?v=9.1796717299"><script src="../js/games/gk.js"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<section class="gx">
+  <div class="gx-hello fx-in" style="--i:0"><div class="min-w-0"><h1 id="gxHi">Game room</h1><p id="sub"></p></div>
+    <label class="gx-search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Search games" aria-label="Search games"><kbd>/</kbd></label></div>
+  <div class="gx-row1 fx-in" style="--i:1">
+    <div class="gx-hero" id="hero"></div>
+    <div class="gx-side">
+      <a class="gx-daily" id="daily"></a>
+      <div class="gx-pills" id="stats"></div>
+    </div>
+  </div>
+  <div class="gx-sec fx-in" style="--i:2"><div class="gx-sec-h"><h2 id="allH">All games</h2><div class="gx-cats" id="cats" role="tablist"></div></div>
+    <div class="gx-pick" id="grid"></div><p id="none" class="hidden gx-none">No games match that search.</p></div>
+  <div class="gx-sec fx-in" style="--i:3" id="recWrap"><div class="gx-sec-h"><h2>Your records</h2><span>Saved on this device</span></div><div class="gx-rec" id="records"></div></div>
+</section>
+
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "games", title: "Games" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const $ = (id) => document.getElementById(id), L = GK.LIST, B = GK.bests(), RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const label = Object.fromEntries(GK.CATS);
+{ const h = new Date().getHours(), first = ((typeof me !== "undefined" && me && me.name) || "").split(" ")[0]; $("gxHi").textContent = (h < 12 ? "Morning break" : h < 17 ? "Afternoon break" : "Evening break") + (first ? ", " + first : ""); }
+$("sub").textContent = `${L.length} games to play between jobs. They work offline once loaded and keep your best scores on this device.`;
+// ---- spotlight ----
+const plays = GK.S.get("tg_plays", {}), total = Object.values(plays).reduce((a, b) => a + b, 0), days = GK.S.get("tg_days", []);
+const recent = GK.S.get("tg_recent", []).map(GK.info).filter(Boolean);
+const faces = [...recent, ...["chess", "sudoku", "snake", "wordle"].map(GK.info).filter(Boolean)].filter((g, i, a) => a.findIndex((x) => x.k === g.k) === i).slice(0, 3);
+const last = recent[0] || GK.info("sudoku") || L[0];
+$("hero").innerHTML = `<div class="gx-faces">${faces.map((g) => `<span class="gx-ic tg-th-${g.cat}"><i class="fa-solid ${g.icon}"></i></span>`).join("")}</div>
+  <h2>Ready for a quick game?</h2><p>${recent[0] ? `Pick up ${esc(last.title)} where you stopped, or try something new.` : "Pick something light to clear your head, or let us choose for you."}</p>
+  <div class="gx-cta"><a class="gx-go" href="game.html?g=${last.k}#${last.k}"><i class="fa-solid fa-play"></i>${recent[0] ? "Continue " : "Play "}${esc(last.title)}</a><button class="gx-rnd" id="rnd" type="button"><i class="fa-solid fa-shuffle"></i>Surprise me</button></div>`;
+$("rnd").onclick = () => { const g = L[Math.floor(Math.random() * L.length)]; location.href = `game.html?g=${g.k}#${g.k}`; };
+// ---- daily challenge (same game for everyone on a given day) ----
+const today = new Date(), seed = today.getFullYear() * 400 + today.getMonth() * 32 + today.getDate();
+const pool = L.filter((g) => ["puzzle", "brain", "word"].includes(g.cat)), dg = pool[seed % pool.length];
+const dayKey = today.toISOString().slice(0, 10), doneToday = (GK.S.get("tg_daily", {})[dayKey] || null);
+const left = () => { const m = new Date(); m.setHours(24, 0, 0, 0); const s = Math.max(0, Math.floor((m - Date.now()) / 1000)); return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}m`; };
+$("daily").href = `game.html?g=${dg.k}&daily=1#${dg.k}`;
+$("daily").innerHTML = `<div class="gx-daily-h"><span><i class="fa-solid fa-calendar-day"></i>Daily challenge</span><em id="dLeft">New in ${left()}</em></div>
+  <div class="gx-daily-b"><span class="gx-ic tg-th-${dg.cat}"><i class="fa-solid ${dg.icon}"></i></span><div><b>${esc(dg.title)}</b><small>${esc(dg.blurb)}</small></div></div>
+  <span class="gx-daily-go">${doneToday ? '<i class="fa-solid fa-check"></i>Played today' : '<i class="fa-solid fa-play"></i>Play today&rsquo;s game'}</span>`;
+setInterval(() => { const e = document.getElementById("dLeft"); if (e) e.textContent = "New in " + left(); }, 30000);
+// ---- stats ----
+let streak = 0; { const d = new Date(); d.setHours(12); const key = (x) => x.toISOString().slice(0, 10); if (!days.includes(key(d))) d.setDate(d.getDate() - 1); while (days.includes(key(d))) { streak++; d.setDate(d.getDate() - 1); } }
+const recCount = L.filter((g) => B[g.k] != null).length;
+$("stats").innerHTML = [["k", total, "Played"], ["l", streak, "Day streak"], ["w", recCount, "Records"]].map(([c, v, l]) => `<div class="gx-pill ${c}"><b>${v.toLocaleString()}</b><span>${l}</span></div>`).join("");
+// ---- records table ----
+const recs = L.filter((g) => B[g.k] != null).sort((a, b) => (plays[b.k] || 0) - (plays[a.k] || 0)).slice(0, 8);
+$("records").innerHTML = recs.length ? `<table><thead><tr><th>Game</th><th>Type</th><th>Best</th><th>Plays</th><th></th></tr></thead><tbody>${recs.map((g, i) => `<tr style="--d:${i}"><td><span class="gx-tdg"><span class="gx-ic sm tg-th-${g.cat}"><i class="fa-solid ${g.icon}"></i></span>${esc(g.title)}</span></td><td>${label[g.cat]}</td><td class="bz-num"><b>${esc(GK.fmt(g.k, B[g.k]))}</b></td><td class="bz-num">${plays[g.k] || 0}</td><td><a class="gx-mini" href="game.html?g=${g.k}#${g.k}">Beat it</a></td></tr>`).join("")}</tbody></table>`
+  : `<div class="gx-empty"><i class="fa-solid fa-trophy"></i><b>No records yet</b><span>Play any game and your best score lands here.</span></div>`;
+// ---- grid ----
+let cat = param("c") || location.hash.slice(1) || "all", q = "";
+if (!GK.CATS.some(([k]) => k === cat)) cat = "all";
+const count = (c) => c === "all" ? L.length : L.filter((g) => g.cat === c).length;
+function draw() {
+  $("cats").innerHTML = GK.CATS.map(([k, l]) => `<button role="tab" aria-selected="${cat === k}" data-c="${k}" class="${cat === k ? "on" : ""}">${l}<span>${count(k)}</span></button>`).join("");
+  const list = L.filter((g) => (cat === "all" || g.cat === cat) && (!q || (g.title + " " + g.blurb + " " + g.cat).toLowerCase().includes(q)));
+  $("allH").textContent = q ? `Results for \u201c${q}\u201d` : cat === "all" ? "All games" : label[cat] + " games";
+  $("grid").innerHTML = list.map((g) => `<a href="game.html?g=${g.k}#${g.k}" class="gx-pk" title="${esc(g.blurb)}"><span class="gx-ic tg-th-${g.cat}"><i class="fa-solid ${g.icon}"></i>${(plays[g.k] || 0) >= 5 ? '<em class="gx-fav"></em>' : ""}</span><b>${esc(g.title)}</b><small>${B[g.k] != null ? esc(GK.fmt(g.k, B[g.k])) : label[g.cat]}</small></a>`).join("");
+  $("none").classList.toggle("hidden", !!list.length);
+}
+$("cats").onclick = (e) => { const b = e.target.closest("[data-c]"); if (b) { cat = b.dataset.c; history.replaceState(null, "", cat === "all" ? "games.html" : "#" + cat); draw(); } };
+$("q").oninput = () => { q = $("q").value.trim().toLowerCase(); if (q) cat = "all"; draw(); if (q) $("grid").scrollIntoView({ behavior: "smooth", block: "start" }); };
+addEventListener("keydown", (e) => { if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); } });
+draw();
+
+})();
+</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>

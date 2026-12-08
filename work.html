@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#E4572E">
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="css/motion.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="js/config.js?v=9.1796717299"></script>
+<script src="js/core.js?v=9.1796717299"></script>
+<script src="js/motion.js?v=9.1796717299"></script>
+
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="stylesheet" href="css/dark.css?v=9.1796717299">
+<link rel="stylesheet" href="css/tw.css?v=9.1796717299"><link rel="stylesheet" href="css/fun.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script></head>
+<body class="min-h-screen">
+<main id="page" class="max-w-3xl mx-auto px-5 py-10"><div class="bz-skel h-28 w-28 rounded-full mx-auto"></div></main>
+<script>
+(async () => {
+  const { esc, money } = BZ, slug = BZ.param("u") || "";
+  const p = await BZ.api.q("records:publicList", { slug, module: "portfolio" }, { auth: false }).catch(() => null);
+  const main = document.getElementById("page");
+  if (!p) { main.innerHTML = `<h1 class="text-2xl font-extrabold text-center">Page not found</h1>`; return; }
+  document.title = p.name + " · Portfolio";
+  const head = `<div class="rounded-[28px] p-8 text-center text-white" style="background:${esc(p.bannerColor)}">
+    ${p.logoUrl ? `<img src="${esc(p.logoUrl)}" alt="" class="w-24 h-24 mx-auto rounded-full object-cover bg-white ring-4 ring-white/30">` : `<div class="w-24 h-24 mx-auto rounded-full bg-white/20 grid place-items-center text-3xl font-extrabold">${esc(p.name[0] || "?")}</div>`}
+    <h1 class="text-3xl font-extrabold mt-4">${esc(p.name)}</h1><p class="opacity-80 mt-1">Portfolio${p.address ? " · " + esc(p.address) : ""}</p>
+    ${p.phone ? `<a href="https://wa.me/${p.phone.replace(/[^\d]/g, "").replace(/^0/, "234")}" class="inline-flex items-center gap-2 mt-5 bz-btn !bg-white !text-ink"><i class="fa-brands fa-whatsapp"></i>Order on WhatsApp</a>` : ""}</div>`;
+  const groups = {}; p.items.forEach((i) => (groups[i.category || ""] ??= []).push(i));
+  main.innerHTML = head + (p.items.length ? Object.entries(groups).map(([g, items]) => `${g ? `<h2 class="bz-kicker mt-10 mb-3">${esc(g)}</h2>` : '<div class="mt-8"></div>'}
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${items.map((i) => `<figure class="text-center">${i.imageUrls.length ? `<a href="${esc(i.imageUrls[0])}" target="_blank" rel="noopener"><img src="${esc(i.imageUrls[0])}" alt="${esc(i.title)}" class="w-full aspect-square rounded-full object-cover ring-4 ring-white shadow-lg hover:scale-[1.03] transition"></a>` : ""}<figcaption class="mt-3 font-bold">${esc(i.title)}</figcaption>${i.description ? `<p class="text-xs text-muted">${esc(i.description)}</p>` : ""}${i.imageUrls.length > 1 ? `<div class="flex justify-center gap-1.5 mt-2">${i.imageUrls.slice(1, 5).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" class="w-9 h-9 rounded-full object-cover"></a>`).join("")}</div>` : ""}</figure>`).join("")}</div>`).join("") : `<p class="text-center text-muted mt-10">Nothing here yet.</p>`) + `<p class="text-center text-xs text-muted mt-14">Made with <a href="index.html" class="font-bold text-ink">Deckly</a></p>`;
+})();
+</script><script src="js/fun.js?v=1793642822"></script><script src="js/welcome.js?v=1793642822"></script></body></html>

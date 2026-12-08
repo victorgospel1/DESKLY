@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orders · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid fa-bag-shopping"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">Orders</h2><p class="text-muted">Who ordered what, what's paid, and what's due.</p></div></div>
+  <button id="add" class="bz-btn bz-btn-primary"><i class="fa-solid fa-plus"></i>New order</button>
+</div>
+<div class="flex flex-wrap items-center gap-2 mt-6"><div class="bz-seg" id="view"><button data-v="open" class="on">Open</button><button data-v="delivered">Delivered</button><button data-v="cancelled">Cancelled</button></div>
+  <input id="q" class="bz-input sm:!w-64 sm:ml-auto" placeholder="Search customer or item" aria-label="Search"></div>
+<div id="board" class="mt-4"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "orders", title: "Orders" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+let rows = [], view = "open";
+document.getElementById("add").onclick = () => Slat.orderForm({}, load);
+document.getElementById("view").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; view = b.dataset.v; document.querySelectorAll("#view button").forEach((x) => x.classList.toggle("on", x === b)); render(); };
+document.getElementById("q").oninput = render;
+const now = Date.now();
+function card(o) {
+  const bal = o.total - o.deposit, late = o.dueDate && o.dueDate < now && o.status !== "delivered" && o.status !== "cancelled";
+  const next = { pending: ["ready", "Mark ready", "fa-check"], ready: ["delivered", "Delivered", "fa-truck"] }[o.status];
+  const msg = `Hello ${o.customerName}, ` + (o.status === "ready" ? `your order is ready.` : `about your order:`) + ` ${o.items.map((i) => `${i.qty} × ${i.name}`).join(", ")}. Total ${money(o.total)}` + (bal > 0 ? `, balance ${money(bal)}.` : `, fully paid.`) + ` Thank you, ${me.businessName}.`;
+  return `<article class="bz-card p-4 flex flex-col gap-3" data-o="${o._id}">
+    <div class="flex justify-between items-start gap-2"><div class="flex items-center gap-3 min-w-0"><span class="w-10 h-10 shrink-0 rounded-full bg-blue-soft text-blue grid place-items-center font-extrabold">${esc((o.customerName[0] || "?").toUpperCase())}</span><div class="min-w-0"><div class="font-extrabold truncate">${esc(o.customerName)}</div><div class="text-xs text-muted">${o.phone ? esc(o.phone) + " · " : ""}${date(o.createdAt)}</div></div></div><span class="bz-chip bz-chip-${late ? "overdue" : o.status}">${late ? "overdue" : o.status}</span></div>
+    <ul class="text-sm space-y-1">${o.items.map((i) => `<li class="flex justify-between gap-2"><span class="truncate">${i.qty} × ${esc(i.name)}</span><span class="bz-num text-muted">${money(i.qty * i.price)}</span></li>`).join("")}</ul>
+    ${o.note ? `<p class="text-xs text-muted bg-paper rounded-lg px-2.5 py-1.5">${esc(o.note)}</p>` : ""}
+    <div class="grid grid-cols-3 gap-2 text-center text-xs rounded-xl bg-paper p-2"><div><div class="text-muted font-semibold">Total</div><b class="bz-num text-sm">${moneyShort(o.total)}</b></div><div><div class="text-muted font-semibold">Paid</div><b class="bz-num text-sm">${moneyShort(o.deposit)}</b></div><div><div class="text-muted font-semibold">Balance</div><b class="bz-num text-sm ${bal > 0 ? "text-yellow-deep" : "text-blue"}">${moneyShort(bal)}</b></div></div>
+    <div class="flex items-center justify-between text-xs ${late ? "text-danger font-bold" : "text-muted font-semibold"}"><span>${o.dueDate ? (late ? "Was due " : "Due ") + date(o.dueDate) : "No due date"}</span></div>
+    <div class="flex gap-2 mt-auto">
+      ${next ? `<button class="bz-btn ${next[0] === "delivered" ? "bz-btn-primary" : "bz-btn-dark"} bz-btn-sm flex-1" data-next="${next[0]}"><i class="fa-solid ${next[2]}"></i>${next[1]}</button>` : ""}
+      ${o.phone ? `<a class="bz-btn bz-btn-ghost bz-btn-sm" target="_blank" rel="noopener" href="${Slat.wa(o.phone, msg)}" aria-label="WhatsApp customer"><i class="fa-brands fa-whatsapp"></i></a>` : ""}
+      ${o.status !== "delivered" && o.status !== "cancelled" ? `<button class="bz-btn bz-btn-ghost bz-btn-sm" data-edit aria-label="Edit"><i class="fa-solid fa-pen"></i></button><button class="bz-btn bz-btn-ghost bz-btn-sm" data-cancel aria-label="Cancel order" title="Cancel order"><i class="fa-solid fa-ban"></i></button>` : `<button class="bz-btn bz-btn-danger bz-btn-sm" data-del aria-label="Delete"><i class="fa-solid fa-trash"></i></button>`}
+    </div></article>`;
+}
+function render() {
+  const q = document.getElementById("q").value.toLowerCase(), el = document.getElementById("board");
+  const match = (o) => !q || (o.customerName + " " + o.items.map((i) => i.name).join(" ")).toLowerCase().includes(q);
+  if (!rows.length) { el.innerHTML = `<div class="bz-panel">${empty("fa-bag-shopping", "No orders yet", "Log orders as customers place them. When you deliver, Tallyo adds the sale to your ledger.", `<button class="bz-btn bz-btn-primary" onclick="document.getElementById('add').click()">New order</button>`)}</div>`; return; }
+  if (view === "open") {
+    const col = (st, title, hint) => { const list = rows.filter((o) => o.status === st && match(o)).sort((a, b) => (a.dueDate || 9e15) - (b.dueDate || 9e15));
+      return `<div><div class="flex items-center gap-2 mb-3"><h3 class="font-extrabold">${title}</h3><span class="bz-chip">${list.length}</span><span class="text-xs text-muted ml-auto">${hint}</span></div><div class="space-y-3">${list.map(card).join("") || `<div class="rounded-2xl border-2 border-dashed border-line p-6 text-center text-sm text-muted">Nothing here</div>`}</div></div>`; };
+    el.innerHTML = `<div class="grid md:grid-cols-2 gap-5">${col("pending", "Pending", "Being prepared")}${col("ready", "Ready", "Waiting for pickup or delivery")}</div>`;
+  } else { const list = rows.filter((o) => o.status === view && match(o));
+    el.innerHTML = list.length ? `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">${list.map(card).join("")}</div>` : `<div class="bz-panel p-6 text-muted">No ${view} orders.</div>`; }
+}
+document.getElementById("board").onclick = async (ev) => {
+  const a = ev.target.closest("[data-o]"); if (!a) return; const o = rows.find((x) => x._id === a.dataset.o);
+  try {
+    if (ev.target.closest("[data-edit]")) return Slat.orderForm(o, load);
+    if (ev.target.closest("[data-cancel]")) { if (await BZ.confirm("Cancel this order?", { ok: "Cancel order" })) { await api.m("orders:setStatus", { id: o._id, status: "cancelled" }); toast("Order cancelled"); load(); } return; }
+    if (ev.target.closest("[data-del]")) { if (await BZ.confirm("Delete this order? Any sale it created stays in your ledger.")) { await api.m("orders:remove", { id: o._id }); load(); } return; }
+    const n = ev.target.closest("[data-next]"); if (!n) return;
+    if (n.dataset.next === "ready") { await api.m("orders:setStatus", { id: o._id, status: "ready" }); toast("Marked ready"); return load(); }
+    const bal = o.total - o.deposit;
+    const m = modal(`<form class="p-6 space-y-4"><h3 class="text-xl font-extrabold">Deliver order</h3><p class="text-sm text-muted">This adds a <b class="text-ink">${money(o.total)}</b> sale for ${esc(o.customerName)} to your ledger.</p>
+      <div class="grid grid-cols-2 gap-3"><div><label class="bz-label" for="dv-p">Balance paid now (₦)</label><input id="dv-p" type="number" min="0" step="any" class="bz-input" value="${bal}"></div>
+      <div><label class="bz-label" for="dv-m">Paid by</label><select id="dv-m" class="bz-input"><option value="">—</option>${Slat.METHODS.map((x) => `<option>${x}</option>`).join("")}</select></div></div>
+      <p class="bz-help">Anything left unpaid is tracked as money owed to you.</p>
+      <div class="flex justify-end gap-2"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Saving…">Mark delivered</button></div></form>`);
+    m.el.querySelector("form").onsubmit = (e) => { e.preventDefault(); busy(m.el.querySelector("[data-busy]"), async () => {
+      await api.m("orders:setStatus", { id: o._id, status: "delivered", paidNow: Number(m.el.querySelector("#dv-p").value) || 0, method: m.el.querySelector("#dv-m").value || undefined });
+      m.close(); toast("Delivered and added to your ledger"); load(); }); };
+  } catch (err) { toast(err.message, "err"); }
+};
+window.BZ_RELOAD = () => load();
+async function load() { rows = await api.q("orders:list"); render(); }
+load();
+
+})();
+</script>
+</body></html>

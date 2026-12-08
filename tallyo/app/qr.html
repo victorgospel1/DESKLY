@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR codes · tallyo</title>
+<meta name="description" content="Tallyo is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#3D2EFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 40 36'%3E%3Crect x='3' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='10.6' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF'/%3E%3Crect x='18.2' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.6'/%3E%3Crect x='25.8' y='2' width='4.6' height='24' rx='2.3' fill='%232E5BFF' opacity='.32'/%3E%3Cline x1='1.5' y1='21' x2='34.5' y2='7' stroke='%23FFC83D' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../js/tw.js?v=9.037105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.037105">
+<link rel="stylesheet" href="../css/motion.css?v=9.037105">
+<script src="https://unpkg.com/convex@1/dist/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.037105"></script>
+<script src="../js/core.js?v=9.037105"></script>
+<script src="../js/motion.js?v=9.037105"></script>
+<script src="../js/kit.js?v=9.037105"></script><script src="../js/modules.js?v=9.037105"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<main id="bz-main" hidden>
+
+<h2 class="font-display font-bold text-2xl">QR codes</h2><p class="text-muted">For your counter, flyers, packaging and menus.</p>
+<div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 mt-6 items-start">
+  <form id="f" class="bz-panel bz-panel-pad space-y-4">
+    <div><span class="bz-label">Type</span><div id="types" class="flex flex-wrap gap-1.5"></div></div>
+    <div id="fields" class="space-y-4"></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="bz-label" for="fg">Colour</label><input id="fg" type="color" value="#16232E" class="bz-input !p-1 h-11"></div><div><label class="bz-label" for="bg">Background</label><input id="bg" type="color" value="#FFFFFF" class="bz-input !p-1 h-11"></div></div>
+    <div><label class="bz-label" for="logo">Logo in the middle (optional)</label><input id="logo" type="file" accept="image/*" class="bz-input"></div>
+    <div><label class="bz-label" for="cap">Caption under the code (optional)</label><input id="cap" class="bz-input" placeholder="e.g. Scan to chat with us"></div>
+  </form>
+  <aside class="bz-panel bz-panel-pad text-center lg:sticky lg:top-24"><canvas id="out" class="mx-auto max-w-full rounded-lg border border-line"></canvas>
+    <button id="dl" class="bz-btn bz-btn-primary w-full mt-4"><i class="fa-solid fa-download"></i>Download PNG</button><p class="text-xs text-muted mt-2">Test the code with your phone camera before printing.</p></aside>
+</div><div id="tmp" class="hidden"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "qr", title: "QR codes" });
+const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
+
+const TYPES = { link: "Website link", whatsapp: "WhatsApp chat", bank: "Bank details", wifi: "Wi-Fi", text: "Plain text" };
+let type = "link", logoImg = null;
+const FIELDS = {
+  link: `<div><label class="bz-label" for="url">Link</label><input id="url" class="bz-input" placeholder="https://"></div>`,
+  whatsapp: `<div><label class="bz-label" for="ph">WhatsApp number</label><input id="ph" class="bz-input" placeholder="0803 000 0000"></div><div><label class="bz-label" for="msg">Starting message</label><input id="msg" class="bz-input" placeholder="Hello, I want to order…"></div>`,
+  bank: `<div><label class="bz-label" for="bn">Bank</label><input id="bn" class="bz-input"></div><div><label class="bz-label" for="an">Account number</label><input id="an" class="bz-input" inputmode="numeric"></div><div><label class="bz-label" for="am">Account name</label><input id="am" class="bz-input"></div>`,
+  wifi: `<div><label class="bz-label" for="ss">Network name</label><input id="ss" class="bz-input"></div><div><label class="bz-label" for="pw">Password</label><input id="pw" class="bz-input"></div>`,
+  text: `<div><label class="bz-label" for="tx">Text</label><textarea id="tx" class="bz-input" rows="3"></textarea></div>`,
+};
+const v = (id) => (document.getElementById(id)?.value || "").trim();
+function payload() {
+  if (type === "link") return v("url");
+  if (type === "whatsapp") { let p = v("ph").replace(/[^\d]/g, ""); if (p.startsWith("0")) p = "234" + p.slice(1); return p ? `https://wa.me/${p}${v("msg") ? "?text=" + encodeURIComponent(v("msg")) : ""}` : ""; }
+  if (type === "bank") return [v("bn") && "Bank: " + v("bn"), v("an") && "Account: " + v("an"), v("am") && "Name: " + v("am")].filter(Boolean).join("\n");
+  if (type === "wifi") return v("ss") ? `WIFI:T:WPA;S:${v("ss").replace(/([\\;,:"])/g, "\\$1")};P:${v("pw").replace(/([\\;,:"])/g, "\\$1")};;` : "";
+  return v("tx");
+}
+function drawTypes() {
+  document.getElementById("types").innerHTML = Object.entries(TYPES).map(([k, l]) => `<button type="button" data-k="${k}" class="bz-btn bz-btn-sm ${k === type ? "bz-btn-primary" : "bz-btn-ghost"}">${l}</button>`).join("");
+  document.getElementById("fields").innerHTML = FIELDS[type]; render();
+}
+document.getElementById("types").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { type = b.dataset.k; drawTypes(); } };
+document.getElementById("f").addEventListener("input", render);
+document.getElementById("logo").onchange = (e) => { const f = e.target.files[0]; if (!f) { logoImg = null; return render(); } const i = new Image(); i.onload = () => { logoImg = i; render(); }; i.src = URL.createObjectURL(f); };
+function render() {
+  const text = payload() || "https://example.com"; const tmp = document.getElementById("tmp"); tmp.innerHTML = "";
+  new QRCode(tmp, { text, width: 640, height: 640, colorDark: v("fg") || "#16232E", colorLight: v("bg") || "#FFFFFF", correctLevel: QRCode.CorrectLevel.H });
+  const src = tmp.querySelector("canvas"); const cap = v("cap"); const pad = 48, capH = cap ? 70 : 0;
+  const out = document.getElementById("out"); out.width = 640 + pad * 2; out.height = 640 + pad * 2 + capH; const x = out.getContext("2d");
+  x.fillStyle = v("bg") || "#fff"; x.fillRect(0, 0, out.width, out.height); x.drawImage(src, pad, pad);
+  if (logoImg) { const s = 140, cx = pad + 320 - s / 2; x.fillStyle = v("bg") || "#fff"; x.fillRect(cx - 10, cx - 10, s + 20, s + 20); const r = Math.min(s / logoImg.width, s / logoImg.height); x.drawImage(logoImg, cx + (s - logoImg.width * r) / 2, cx + (s - logoImg.height * r) / 2, logoImg.width * r, logoImg.height * r); }
+  if (cap) { x.fillStyle = v("fg") || "#16232E"; x.font = "600 34px Figtree, sans-serif"; x.textAlign = "center"; x.fillText(cap, out.width / 2, 640 + pad + 50); }
+  out.style.width = "300px";
+}
+document.getElementById("dl").onclick = () => document.getElementById("out").toBlob((b) => BZ.download(b, "qr-" + type + ".png"));
+drawTypes();
+
+})();
+</script>
+</body></html>

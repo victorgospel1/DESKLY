@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin panel · Deckly</title>
+<meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
+<meta name="theme-color" content="#F7F7F5">
+<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<script src="/vendor/convex/browser.bundle.js"></script>
+<script src="../js/config.js?v=9.1796717299"></script>
+<script src="../js/core.js?v=9.1796717299"></script>
+<script src="../js/motion.js?v=9.1796717299"></script>
+<script src="/vendor/chart.umd.min.js"></script><script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<body>
+<main id="bz-main" hidden>
+
+<header class="ad-head">
+  <div class="ad-top">
+    <div class="min-w-0">
+      <div class="tl-eyebrow">Admin <span class="ad-owner">Owner</span></div>
+      <h1 class="ad-title"><span id="adHello">Hello</span><span class="fade"> Here's Deckly today.</span></h1>
+    </div>
+    <div class="ad-top-r">
+      <a href="#live" class="ad-livepill" id="adLive"><span class="ad-dot"></span><b id="adOn">0</b> online</a>
+      <a href="../index.html" target="_blank" class="bz-btn bz-btn-ghost"><i class="fa-solid fa-arrow-up-right-from-square"></i>Website</a>
+      <a href="#ads" class="bz-btn bz-btn-primary" id="adNewAd"><i class="fa-solid fa-plus"></i>New video ad</a>
+    </div>
+  </div>
+  <nav class="ad-tabs" id="tabs"><a href="#live" data-t="live">Live<span class="ad-badge" data-b="live" hidden></span></a><a href="#overview" data-t="overview">Overview<span class="ad-badge" data-b="overview" hidden></span></a><a href="#users" data-t="users">Users<span class="ad-badge" data-b="users" hidden></span></a><a href="#ads" data-t="ads">Video ads<span class="ad-badge" data-b="ads" hidden></span></a><a href="#broadcast" data-t="broadcast">Broadcast<span class="ad-badge" data-b="broadcast" hidden></span></a><a href="#payments" data-t="payments">Payments<span class="ad-badge" data-b="payments" hidden></span></a><a href="#support" data-t="support">Support<span class="ad-badge" data-b="support" hidden></span></a><a href="#pricing" data-t="pricing">Pricing<span class="ad-badge" data-b="pricing" hidden></span></a></nav>
+</header>
+<div id="view" class="mt-6"></div>
+</main>
+<script>
+(async () => {
+const me = await BZ.boot({ page: "admin", title: "Admin panel", admin: true });
+const { api, money, date, esc, toast, modal, busy, empty } = BZ;
+const V = document.getElementById("view"); const tab = () => (location.hash.slice(1) || "live").split("?")[0];
+const hr = new Date().getHours();
+document.getElementById("adHello").textContent = `${hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"}, ${me.name.split(" ")[0]}.`;
+const TINT = { blue: "", yellow: "", green: "", violet: "", rose: "", ink: "" };
+const kpi = (l, v, icon = "fa-circle", tint = "blue", sub = "") => `<div class="ad-kpi"><div class="ad-kt"><span class="ad-kl">${l}</span><i class="fa-solid ${icon}"></i></div><div class="ad-kv bz-num">${v}</div>${sub ? `<div class="ad-ks">${sub}</div>` : ""}</div>`;
+const AVC = ["#0E0E10", "#2B2C31", "#3F4148", "#55585F"];
+const av = (name, seed) => `<span class="ad-av" style="background:${AVC[[...String(seed || name)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVC.length]}">${esc((name || "?")[0].toUpperCase())}</span>`;
+const ago = (t) => { if (!t) return "—"; const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + "s ago" : s < 3600 ? Math.round(s / 60) + "m ago" : s < 86400 ? Math.round(s / 3600) + "h ago" : date(t); };
+const dur = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
+const devIc = (d) => `<i class="fa-solid ${d === "Phone" ? "fa-mobile-screen" : d === "Tablet" ? "fa-tablet-screen-button" : "fa-desktop"}"></i>`;
+const setBadge = (k, v, cls = "") => { const b = document.querySelector(`[data-b="${k}"]`); if (b) { b.textContent = v || ""; b.className = "ad-badge " + cls; b.hidden = !v; } };
+const charts = {}; const mkChart = (id, cfg) => { if (charts[id]) charts[id].destroy(); const el = document.getElementById(id); if (el && window.Chart) charts[id] = new Chart(el.getContext("2d"), cfg); };
+if (window.Chart) { Chart.defaults.font.family = '"Inter", sans-serif'; Chart.defaults.color = "#8B8E98"; Chart.defaults.font.size = 11; }
+const barOpts = (isMoney) => ({ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: "#0E0E10", padding: 10, cornerRadius: 10, callbacks: isMoney ? { label: (c) => " " + money(c.parsed.y) } : {} } },
+  scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 4, callback: isMoney ? (v) => BZ.moneyShort(v) : undefined }, grid: { color: "#F0F0EB" }, border: { display: false } }, x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } } } });
+const PROF = Object.fromEntries(((window.Mods && Mods.PROFESSIONS) || []).map((p) => [p.k, p.label.split(" /")[0]]));
+
+// The header counter and the Live tab stay in sync in real time (Convex live query)
+api.watch("admin:live", {}, (L) => { window.__L = L; document.getElementById("adOn").textContent = L.counts.online; setBadge("live", L.counts.online, "on"); if (tab() === "live" && V.dataset.ready) drawLive(L); });
+
+function drawLive(L) {
+  const c = L.counts, dev = {}; L.online.forEach((p) => (dev[p.device || "Computer"] = (dev[p.device || "Computer"] || 0) + 1));
+  const who = (u, vid) => u ? `<button class="flex items-center gap-2.5 text-left group min-w-0" data-u="${u._id}">${av(u.name, u._id)}<span class="min-w-0"><b class="block truncate group-hover:text-ink">${esc(u.name)}</b><span class="block text-xs text-muted truncate">${esc(u.business || u.email)}</span></span></button>`
+    : `<button class="flex items-center gap-2.5 text-left group min-w-0" data-v="${esc(vid)}"><span class="ad-av ad-av-anon"><i class="fa-solid fa-user-secret text-[11px]"></i></span><span><b class="block text-muted group-hover:text-ink">Visitor</b><span class="block text-xs text-muted">#${esc(vid.slice(0, 6))}</span></span></button>`;
+  const fIcon = (x) => (x.kind === "view" ? "fa-eye" : /ad:/i.test(x.label) ? "fa-film" : /AI/.test(x.label) ? "fa-wand-magic-sparkles" : /Played/.test(x.label) ? "fa-gamepad" : /sale|payment|expense|salary/i.test(x.label) ? "fa-naira-sign" : /Logged|account/i.test(x.label) ? "fa-right-to-bracket" : "fa-bolt");
+  const COLS = ["#0E0E10", "#2B2C31", "#45474F", "#62656F", "#8B8E98", "#B4B4BA"];
+  V.innerHTML = `<div class="ad-grid4">${kpi("Online now", `${c.online}<span class="ad-livetag"><span class="ad-dot"></span>live</span>`, "fa-signal", "green")}${kpi("Signed-in users online", c.signedIn, "fa-user-check", "blue")}${kpi("Visitors online", c.visitors, "fa-user-secret", "violet")}${kpi("People in the last 24 h", c.today, "fa-clock-rotate-left", "yellow", `${c.todaySignedIn} signed in`)}</div>
+    <div class="grid xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-4 mt-4">
+      <section class="ad-panel overflow-hidden"><div class="ad-ph"><h3>Online now</h3><span class="ad-sync"><i class="fa-solid fa-arrows-rotate"></i>Syncs in real time</span></div>
+        <div class="bz-scroll-x">${L.online.length ? `<table class="ad-table"><thead><tr><th>Who</th><th>Looking at</th><th>Device</th><th>On for</th></tr></thead><tbody>${L.online.map((p) => `<tr><td>${who(p.user, p.vid)}</td><td><b class="block">${esc(p.title || p.page)}</b><span class="block text-xs text-muted truncate max-w-[220px]">${esc(p.page)}</span></td><td class="text-muted whitespace-nowrap">${devIc(p.device)} <span class="text-xs">${esc(p.device || "")}</span></td><td class="text-sm whitespace-nowrap">${dur(p.since)}</td></tr>`).join("")}</tbody></table>`
+          : `<div class="ad-empty"><i class="fa-solid fa-moon"></i><b>Quiet right now</b><span>People appear here the moment they open the website or app.</span></div>`}</div></section>
+      <div class="flex flex-col gap-4 min-w-0">
+        <section class="ad-panel p-5"><h3 class="ad-h3">Busiest pages</h3><div class="mt-3 space-y-3">${Object.entries(L.pages).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n], i) => `<div><div class="flex justify-between text-sm"><span class="truncate font-semibold">${esc(k)}</span><b>${n}</b></div><div class="ad-bar"><i style="width:${Math.round((n / Math.max(1, c.online)) * 100)}%;background:${COLS[i]}"></i></div></div>`).join("") || '<p class="text-sm text-muted">No one online.</p>'}</div></section>
+        <section class="ad-panel p-5"><h3 class="ad-h3">Devices online</h3><div class="grid grid-cols-3 gap-2 mt-3">${["Phone", "Computer", "Tablet"].map((d) => `<div class="ad-dev">${devIc(d)}<b>${dev[d] || 0}</b><span>${d}</span></div>`).join("")}</div></section>
+      </div>
+    </div>
+    <section class="ad-panel overflow-hidden mt-4"><div class="ad-ph"><div><h3>What people are doing</h3><p class="text-xs text-muted mt-0.5">Pages opened and actions taken. Click a name for their full history.</p></div></div>
+      <div class="ad-feed">${L.feed.map((x) => `<div class="ad-fi"><span class="ad-fic ${x.kind === "view" ? "" : "act"}"><i class="fa-solid ${fIcon(x)}"></i></span>
+        <div class="w-48 shrink-0 min-w-0">${who(x.user, x.vid)}</div><div class="flex-1 min-w-0 text-sm"><span class="${x.kind === "view" ? "text-muted" : "font-bold"}">${x.kind === "view" ? "Opened " : ""}${esc(x.label)}</span></div><span class="text-xs text-muted shrink-0">${ago(x.at)}</span></div>`).join("") || '<div class="ad-empty"><i class="fa-solid fa-wave-square"></i><b>No activity yet</b><span>It shows up as soon as someone opens the site.</span></div>'}</div></section>`;
+}
+
+const V_ = {
+  async live() {
+    V.dataset.ready = 1;
+    if (window.__L) drawLive(window.__L); else V.innerHTML = `<div class="ad-skel"></div>`;
+    V.onclick = (e) => { const u = e.target.closest("[data-u]"), vv = e.target.closest("[data-v]"); if (u) history_(u.dataset.u, null); else if (vv) history_(null, vv.dataset.v); };
+  },
+
+  async overview() { const s = await api.q("admin:stats");
+    V.innerHTML = `<div class="ad-grid4">${kpi("Users", s.users.toLocaleString(), "fa-users", "blue", `${s.newUsers30} new in 30 days`)}${kpi("Pro subscribers", s.pro, "fa-crown", "yellow", s.users ? Math.round((s.pro / s.users) * 100) + "% of users" : "")}${kpi("Revenue, 30 days", money(s.revenue30), "fa-naira-sign", "green", money(s.revenueAll) + " all time")}${kpi("Open tickets", s.openTickets, "fa-inbox", s.openTickets ? "rose" : "ink")}</div>
+      <div class="grid lg:grid-cols-2 gap-4 mt-4">
+        <section class="ad-panel p-5"><div class="flex justify-between items-center"><h3 class="ad-h3">Sign-ups, last 30 days</h3><span class="ad-chip blue">${s.newUsers30} total</span></div><div class="h-[220px] mt-3"><canvas id="cSign"></canvas></div></section>
+        <section class="ad-panel p-5"><div class="flex justify-between items-center"><h3 class="ad-h3">Revenue, last 30 days</h3><span class="ad-chip green">${money(s.revenue30)}</span></div><div class="h-[220px] mt-3"><canvas id="cRev"></canvas></div></section>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-4 mt-4">
+        <section class="ad-panel p-5"><h3 class="ad-h3">Plans</h3><div class="h-[170px] mt-3 relative"><canvas id="cPlan"></canvas><div class="absolute inset-0 grid place-items-center pointer-events-none"><div class="text-center"><b class="text-2xl">${s.users}</b><div class="text-xs text-muted">users</div></div></div></div><div class="flex justify-center gap-5 mt-3 text-sm font-semibold"><span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-[#D6D6D1]"></i>Free ${s.plans.free}</span><span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-ink"></i>Pro ${s.plans.pro}</span></div></section>
+        <section class="ad-panel p-5"><h3 class="ad-h3">Top kinds of work</h3><div class="mt-3 space-y-3">${Object.entries(s.professions).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `<div><div class="flex justify-between text-sm"><span class="font-semibold truncate">${esc(PROF[k] || k)}</span><b>${n}</b></div><div class="ad-bar"><i style="width:${Math.round((n / Math.max(1, s.users)) * 100)}%"></i></div></div>`).join("") || '<p class="text-sm text-muted">No data yet.</p>'}</div></section>
+        <section class="ad-panel p-5"><h3 class="ad-h3">What people have saved</h3><div class="mt-2 divide-y divide-line">${[...Object.entries(s.counts), ...Object.entries(s.toolTotals).map(([k, n]) => ["AI " + k + " uses", n])].map(([k, n]) => `<div class="flex justify-between py-2 text-sm"><span>${esc(k)}</span><b class="bz-num">${Number(n).toLocaleString()}</b></div>`).join("")}</div></section>
+      </div>`;
+    const days = [...Array(30)].map((_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10)), lbl = days.map((d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+    mkChart("cSign", { type: "bar", data: { labels: lbl, datasets: [{ data: days.map((d) => s.signups[d] || 0), backgroundColor: "#0E0E10", borderRadius: 5, maxBarThickness: 14 }] }, options: barOpts(false) });
+    mkChart("cRev", { type: "bar", data: { labels: lbl, datasets: [{ data: days.map((d) => s.revenueDaily[d] || 0), backgroundColor: "#E4572E", borderRadius: 5, maxBarThickness: 14 }] }, options: barOpts(true) });
+    mkChart("cPlan", { type: "doughnut", data: { labels: ["Free", "Pro"], datasets: [{ data: [s.plans.free, s.plans.pro], backgroundColor: ["#E4E4DF", "#0E0E10"], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "72%", plugins: { legend: { display: false } } } });
+  },
+
+  async users() {
+    V.innerHTML = `<div class="flex flex-wrap items-center gap-2"><label class="ad-search"><i class="fa-solid fa-magnifying-glass"></i><input id="us" placeholder="Search name, email or business"></label>
+      <div class="bz-seg" id="uf"><button data-f="all" class="on">All</button><button data-f="free">Free</button><button data-f="pro">Pro</button><button data-f="online">Online</button><button data-f="sus">Suspended</button></div>
+      <button class="bz-btn bz-btn-ghost !bg-white ml-auto" id="uexp"><i class="fa-solid fa-file-csv"></i>Export CSV</button></div>
+      <section class="ad-panel mt-4 overflow-hidden"><div id="ut" class="bz-scroll-x"><div class="ad-skel m-4"></div></div></section>`;
+    let rows = [], f = "all";
+    const draw = () => { const list = rows.filter((u) => f === "all" || (f === "free" && !u.activePro) || (f === "pro" && u.activePro) || (f === "sus" && u.suspended) || (f === "online" && u.lastSeen && Date.now() - u.lastSeen < 90000));
+      setBadge("users", rows.length);
+      document.getElementById("ut").innerHTML = list.length ? `<table class="ad-table"><thead><tr><th>User</th><th>Work</th><th>Joined</th><th>Last seen</th><th>Plan</th><th class="text-right">Credits</th><th></th></tr></thead><tbody>` + list.map((u) => `<tr>
+        <td><div class="flex items-center gap-2.5">${av(u.name, u._id)}<div class="min-w-0"><div class="font-bold flex items-center gap-1.5">${esc(u.name)}${u.role === "admin" ? '<span class="ad-chip violet !py-0">admin</span>' : ""}${u.suspended ? '<span class="ad-chip rose !py-0">suspended</span>' : ""}</div><div class="text-xs text-muted">${esc(u.email)}${u.business ? " · " + esc(u.business) : ""}</div></div></div></td>
+        <td class="text-sm">${esc(PROF[u.profession] || "—")}</td><td class="text-muted text-sm whitespace-nowrap">${date(u.createdAt)}</td>
+        <td class="text-sm whitespace-nowrap">${u.lastSeen && Date.now() - u.lastSeen < 90000 ? '<span class="ad-chip green"><span class="ad-dot"></span>online</span>' : `<span class="text-muted">${ago(u.lastSeen)}</span>`}</td>
+        <td>${u.activePro ? `<span class="ad-chip yellow"><i class="fa-solid fa-crown"></i>Pro to ${date(u.planExpiresAt)}</span>` : '<span class="ad-chip">Free</span>'}</td><td class="text-right bz-num">${u.credits}</td>
+        <td class="text-right whitespace-nowrap"><div class="ad-acts"><button data-act="${u._id}" title="Activity"><i class="fa-solid fa-clock-rotate-left"></i></button><button data-msg="${u._id}" title="Send a message"><i class="fa-solid fa-paper-plane"></i></button><button data-pro="${u._id}" title="Give Pro"><i class="fa-solid fa-crown"></i></button><button data-cr="${u._id}" title="Add credits"><i class="fa-solid fa-coins"></i></button><button data-sus="${u._id}" data-v="${!u.suspended}" title="${u.suspended ? "Restore" : "Suspend"}" class="${u.suspended ? "" : "danger"}"><i class="fa-solid ${u.suspended ? "fa-rotate-left" : "fa-ban"}"></i></button></div></td></tr>`).join("") + `</tbody></table>`
+        : `<div class="ad-empty"><i class="fa-solid fa-user-slash"></i><b>No users match</b></div>`; };
+    const load = async () => { rows = await api.q("admin:users", { search: document.getElementById("us").value }); draw(); };
+    document.getElementById("us").oninput = () => { clearTimeout(window._t); window._t = setTimeout(load, 300); };
+    document.getElementById("uf").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; f = b.dataset.f; document.querySelectorAll("#uf button").forEach((x) => x.classList.toggle("on", x === b)); draw(); };
+    document.getElementById("uexp").onclick = () => { const head = ["Name", "Email", "Business", "Work", "Joined", "Last seen", "Plan", "Credits"];
+      const csv = [head, ...rows.map((u) => [u.name, u.email, u.business || "", PROF[u.profession] || "", new Date(u.createdAt).toISOString().slice(0, 10), u.lastSeen ? new Date(u.lastSeen).toISOString() : "", u.activePro ? "Pro" : "Free", u.credits])].map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "deckly-users.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`Exported ${rows.length} users`); };
+    document.getElementById("ut").onclick = async (e) => {
+      const act = e.target.closest("[data-act]"); if (act) return history_(act.dataset.act, null);
+      const msg = e.target.closest("[data-msg]"); if (msg) { const u = rows.find((x) => x._id === msg.dataset.msg); const m = modal(`<form class="p-6 space-y-4"><h3 class="text-xl font-extrabold pr-10">Message ${esc(u.name)}</h3><p class="text-sm text-muted -mt-2">Shows in their notifications bell, on any device.</p><div><label class="bz-label" for="mt">Title</label><input id="mt" class="bz-input" required></div><div><label class="bz-label" for="mb">Message</label><textarea id="mb" class="bz-input" rows="3" required></textarea></div><div class="flex justify-end gap-2"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Sending…"><i class="fa-solid fa-paper-plane"></i>Send</button></div></form>`);
+        m.el.querySelector("form").onsubmit = (ev) => { ev.preventDefault(); busy(m.el.querySelector("[data-busy]"), async () => { await api.m("admin:notifyUser", { userId: u._id, title: m.el.querySelector("#mt").value, body: m.el.querySelector("#mb").value }); m.close(); toast("Message sent"); }); }; return; }
+      const p = e.target.closest("[data-pro]"), c = e.target.closest("[data-cr]"), s = e.target.closest("[data-sus]");
+      try {
+        if (p) { const d = prompt("Days of Pro to add (0 to remove Pro):", "30"); if (d === null) return; await api.m("admin:setPlan", { userId: p.dataset.pro, days: Number(d) }); }
+        if (c) { const n = prompt("Credits to add (negative to remove):", "50"); if (n === null) return; await api.m("admin:addCredits", { userId: c.dataset.cr, amount: Number(n) }); }
+        if (s) { if (!(await BZ.confirm(s.dataset.v === "true" ? "Suspend this user? They'll be signed out." : "Restore this user?", { ok: "Confirm", danger: s.dataset.v === "true" }))) return; await api.m("admin:setSuspended", { userId: s.dataset.sus, suspended: s.dataset.v === "true" }); }
+        if (p || c || s) { toast("Updated"); load(); }
+      } catch (err) { toast(err.message, "err"); } };
+    load(); },
+
+  async ads() {
+    const [rows, daily] = await Promise.all([api.q("admin:listAds"), api.q("admin:adDaily", {})]);
+    const PL = { both: "Website + app", site: "Website", app: "App" }, AU = { all: "Everyone", visitors: "Visitors only", free: "Free users only" };
+    const live = rows.filter((a) => a.active), tot = (k) => rows.reduce((s, a) => s + (a.stats[k] || 0), 0), views = tot("views"), clicks = tot("clicks"), fin = tot("completes"), skips = tot("skips");
+    setBadge("ads", live.length || "", live.length ? "on" : "");
+    const sched = (a) => { const n = Date.now(); if (a.startAt && a.startAt > n) return `<span class="ad-chip violet"><i class="fa-regular fa-clock"></i>Starts ${date(a.startAt)}</span>`; if (a.endAt && a.endAt <= n) return `<span class="ad-chip rose">Ended ${date(a.endAt)}</span>`; return a.endAt ? `<span class="ad-chip">Until ${date(a.endAt)}</span>` : ""; };
+    V.innerHTML = `<div class="ad-grid4">${kpi("Live ads", live.length, "fa-tower-broadcast", "green", `${rows.length} in total`)}${kpi("Views", views.toLocaleString(), "fa-eye", "blue", `${tot("reach").toLocaleString()} people reached`)}${kpi("Clicks", clicks.toLocaleString(), "fa-arrow-pointer", "violet", views ? `${Math.round((clicks / views) * 1000) / 10}% click rate` : "No views yet")}${kpi("Watched to the end", views ? Math.round((fin / views) * 100) + "%" : "—", "fa-circle-play", "yellow", `${skips} skipped`)}</div>
+      <div class="grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-4 mt-4">
+        <section class="ad-panel p-5"><div class="flex justify-between items-center"><h3 class="ad-h3">Views and clicks, last 14 days</h3><div class="flex gap-3 text-xs font-bold text-muted"><span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-ink"></i>Views</span><span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-blue"></i>Clicks</span></div></div><div class="h-[210px] mt-3"><canvas id="cAd"></canvas></div></section>
+        <div id="dropAll" class="ad-drop"><span class="ad-drop-ic"><i class="fa-solid fa-cloud-arrow-up"></i></span><b>Drop a video to make an ad</b><span>MP4 or WebM, up to 50 MB. 15 to 30 seconds works best.</span><span class="bz-btn bz-btn-primary bz-btn-sm mt-3"><i class="fa-solid fa-plus"></i>New video ad</span></div>
+      </div>
+      <div class="flex flex-wrap items-end justify-between gap-2 mt-7 mb-3"><h3 class="text-[17px] font-extrabold tracking-tight">Your ads</h3><span class="text-xs text-muted">At least 10 minutes between any two ads for the same person.</span></div>
+      <div class="grid md:grid-cols-2 2xl:grid-cols-3 gap-4">${rows.map((a) => `<article class="ad-card"><div class="ad-thumb">${a.videoSrc && !/youtu/.test(a.videoSrc) ? `<video src="${esc(a.videoSrc)}" muted loop playsinline preload="metadata" onmouseenter="this.play()" onmouseleave="this.pause()"></video>` : a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="">` : `<div class="w-full h-full grid place-items-center text-white/60"><i class="${a.videoSrc ? "fa-brands fa-youtube" : "fa-solid fa-film"} text-3xl"></i></div>`}
+          <span class="ad-status ${a.active ? "on" : ""}">${a.active ? '<span class="ad-dot"></span>Live' : "Off"}</span><button class="ad-play" data-pv="${a._id}" aria-label="Preview"><i class="fa-solid fa-play"></i></button></div>
+        <div class="p-4"><div class="flex items-start gap-3"><div class="min-w-0 flex-1"><b class="block truncate">${esc(a.title)}</b><p class="text-sm text-muted truncate">${esc(a.body || "")}</p></div>
+            <label class="ad-switch" title="${a.active ? "Turn off" : "Make live"}"><input type="checkbox" data-live="${a._id}" ${a.active ? "checked" : ""}><span></span></label></div>
+          <div class="flex flex-wrap gap-1.5 mt-2.5"><span class="ad-chip blue"><i class="fa-solid fa-display"></i>${PL[a.placement || "both"]}</span><span class="ad-chip"><i class="fa-solid fa-users"></i>${AU[a.audience || "all"]}</span><span class="ad-chip">${a.maxShows || 2}× per person</span>${sched(a)}</div>
+          <div class="ad-stats">${[["Views", a.stats.views], ["Reach", a.stats.reach], ["Clicks", a.stats.clicks], ["CTR", a.stats.ctr + "%"], ["Skipped", a.stats.skips], ["Finished", a.stats.views ? Math.round((a.stats.completes / a.stats.views) * 100) + "%" : "—"]].map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+          <div class="flex flex-wrap gap-1.5 mt-3"><button class="bz-btn bz-btn-ghost bz-btn-sm" data-ph="${a._id}"><i class="fa-solid fa-mobile-screen"></i>Phone</button><button class="bz-btn bz-btn-ghost bz-btn-sm" data-pv="${a._id}"><i class="fa-solid fa-desktop"></i>Desktop</button><button class="bz-btn bz-btn-ghost bz-btn-sm" data-ea="${a._id}"><i class="fa-solid fa-pen"></i>Edit</button><button class="bz-btn bz-btn-ghost bz-btn-sm" data-dup="${a._id}" title="Duplicate"><i class="fa-solid fa-clone"></i></button><button class="bz-btn bz-btn-danger bz-btn-sm ml-auto" data-da="${a._id}" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></div></div></article>`).join("")
+        || '<div class="ad-panel md:col-span-2"><div class="ad-empty"><i class="fa-solid fa-film"></i><b>No ads yet</b><span>Drop a video above to make your first one.</span></div></div>'}</div>`;
+    mkChart("cAd", { type: "bar", data: { labels: daily.map((d) => new Date(d.d).toLocaleDateString("en-GB", { day: "numeric", month: "short" })), datasets: [{ label: "Views", data: daily.map((d) => d.views), backgroundColor: "#0E0E10", borderRadius: 5, maxBarThickness: 16 }, { label: "Clicks", data: daily.map((d) => d.clicks), backgroundColor: "#E4572E", borderRadius: 5, maxBarThickness: 16 }] }, options: barOpts(false) });
+    const up = async (file) => { const url = await api.m("admin:adUploadUrl"); const r = await fetch(url, { method: "POST", headers: { "Content-Type": file.type }, body: file }); if (!r.ok) throw new Error("Upload failed. Try again."); return (await r.json()).storageId; };
+    const dt = (t) => (t ? new Date(t - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
+    const edit = (a = {}, preFile = null) => { let vFile = preFile;
+      const hasV = a.videoSrc && !/youtu/.test(a.videoSrc);
+      const m = modal(`<form class="grid md:grid-cols-[minmax(0,1fr)_290px]"><div class="p-6 space-y-4 min-w-0"><h3 class="text-xl font-extrabold">${a._id ? "Edit video ad" : "New video ad"}</h3>
+        <div id="vz" class="ad-vz"><video id="vp" class="${hasV ? "" : "hidden"}" ${hasV ? `src="${esc(a.videoSrc)}"` : ""} muted loop playsinline autoplay></video>
+          <div id="vzt" class="relative px-6 text-center ${hasV ? "hidden" : ""}"><span class="ad-drop-ic mx-auto"><i class="fa-solid fa-film"></i></span><p class="font-bold mt-3">Drop your video here</p><p class="text-xs text-muted">or click to choose · MP4/WebM up to 50 MB</p></div><span id="vzc" class="ad-chip absolute bottom-2 right-2 ${hasV ? "" : "hidden"}">Click or drop to replace</span></div>
+        <input id="av" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden">
+        <div><label class="bz-label" for="at">Headline</label><input id="at" class="bz-input" value="${esc(a.title || "")}" placeholder="Deckly Pro: your full history, no ads" required></div>
+        <div><label class="bz-label" for="ab">Short text</label><textarea id="ab" class="bz-input" rows="2" placeholder="One or two lines under the video">${esc(a.body || "")}</textarea></div>
+        <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="al">Button label</label><input id="al" class="bz-input" value="${esc(a.ctaLabel || "")}" placeholder="Learn more"></div><div><label class="bz-label" for="au">Button link</label><input id="au" class="bz-input" value="${esc(a.ctaUrl || "")}" placeholder="https:// or billing.html"></div></div>
+        <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="apl">Show it on</label><select id="apl" class="bz-input">${Object.entries(PL).map(([k, l]) => `<option value="${k}" ${(a.placement || "both") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+          <div><label class="bz-label" for="aau">Who sees it</label><select id="aau" class="bz-input">${Object.entries(AU).map(([k, l]) => `<option value="${k}" ${(a.audience || "all") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+        <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="as">Start (optional)</label><input id="as" type="datetime-local" class="bz-input" value="${dt(a.startAt)}"></div><div><label class="bz-label" for="ae">End (optional)</label><input id="ae" type="datetime-local" class="bz-input" value="${dt(a.endAt)}"></div></div>
+        <div class="grid grid-cols-2 gap-3"><div><label class="bz-label" for="amx">Times per person</label><input id="amx" type="number" min="1" max="20" class="bz-input" value="${a.maxShows || 2}"></div><div><label class="bz-label" for="agp">Hours between repeats</label><input id="agp" type="number" min="0" max="168" step="0.5" class="bz-input" value="${a.gapHours ?? 1}"></div></div>
+        <details class="text-sm"><summary class="cursor-pointer font-bold text-muted">More options</summary><div class="grid sm:grid-cols-2 gap-3 mt-3"><div><label class="bz-label" for="ai">Poster image</label><input id="ai" type="file" accept="image/*" class="bz-input"></div><div><label class="bz-label" for="avu">…or a video link instead</label><input id="avu" class="bz-input" value="${esc(a.videoUrl || "")}" placeholder="https://…/ad.mp4, YouTube, or media/ads/tallyo-ad.html"></div></div>${a.videoSrc ? '<label class="mt-2 inline-flex items-center gap-2"><input type="checkbox" id="avx"> Remove the current video</label>' : ""}</details>
+        <div class="flex flex-wrap items-center justify-between gap-2"><label class="inline-flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="alive" class="w-4 h-4 accent-[#0E0E10]" ${a._id ? (a.active ? "checked" : "") : "checked"}> Make it live</label>
+          <div class="flex gap-2"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Uploading…">Save ad</button></div></div></div>
+        <aside class="ad-prev"><div class="text-xs font-extrabold text-muted mb-2">Phone preview</div><div class="ad-phone"><div class="ad-phone-in"><div class="ad-phone-v"><video id="pvv" muted loop playsinline autoplay ${hasV ? `src="${esc(a.videoSrc)}"` : ""}></video><span>Sponsored</span><em>Skip in 5</em></div><div class="p-3"><b id="pvt" class="block text-[13px] leading-snug">${esc(a.title || "Your headline")}</b><p id="pvb" class="text-[11px] text-muted mt-1">${esc(a.body || "Your short text")}</p><span id="pvc" class="ad-phone-cta">${esc(a.ctaLabel || "Learn more")}</span></div></div></div></aside></form>`, { wide: true });
+      const $m = (q) => m.el.querySelector(q), vz = $m("#vz"), vp = $m("#vp");
+      m.el.querySelector(".bz-modal").style.maxWidth = "980px";
+      const sync = () => { $m("#pvt").textContent = $m("#at").value || "Your headline"; $m("#pvb").textContent = $m("#ab").value || "Your short text"; $m("#pvc").textContent = $m("#al").value || "Learn more"; };
+      ["#at", "#ab", "#al"].forEach((q) => ($m(q).oninput = sync));
+      const setFile = (f) => { if (!f) return; if (!/^video\//.test(f.type)) return toast("That isn't a video file.", "err"); if (f.size > 50 * 1048576) return toast("Video is over 50 MB.", "err"); vFile = f; const u = URL.createObjectURL(f); vp.src = u; $m("#pvv").src = u; vp.classList.remove("hidden"); $m("#vzt").classList.add("hidden"); $m("#vzc").classList.remove("hidden"); if (!$m("#at").value) { $m("#at").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "); sync(); } };
+      vz.onclick = () => $m("#av").click(); $m("#av").onchange = (e) => setFile(e.target.files[0]);
+      vz.ondragover = (e) => { e.preventDefault(); vz.classList.add("over"); }; vz.ondragleave = () => vz.classList.remove("over");
+      vz.ondrop = (e) => { e.preventDefault(); vz.classList.remove("over"); setFile(e.dataTransfer.files[0]); };
+      if (preFile) setFile(preFile);
+      const ts = (q) => ($m(q).value ? new Date($m(q).value).getTime() : null);
+      $m("form").onsubmit = (e) => { e.preventDefault(); busy($m("[data-busy]"), async () => {
+        const img = $m("#ai").files[0], imageId = img ? await up(img) : undefined, videoId = vFile ? await up(vFile) : undefined;
+        const id = await api.m("admin:saveAd", { id: a._id, title: $m("#at").value, body: $m("#ab").value, ctaLabel: $m("#al").value || undefined, ctaUrl: $m("#au").value || undefined, imageId, videoId, videoUrl: vFile ? "" : $m("#avu").value.trim(), clearVideo: !!$m("#avx")?.checked,
+          placement: $m("#apl").value, audience: $m("#aau").value, startAt: ts("#as"), endAt: ts("#ae"), maxShows: Number($m("#amx").value) || 2, gapHours: Number($m("#agp").value) });
+        const rid = a._id || id; if (rid) await api.m("admin:setAdActive", { id: rid, active: $m("#alive").checked });
+        m.close(); toast($m("#alive").checked ? "Ad saved and live" : "Ad saved"); V_.ads(); }); }; };
+    const phone = (a) => { modal(`<div class="p-6 text-center"><h3 class="text-lg font-extrabold pr-8">How it looks on a phone</h3><div class="ad-phone mx-auto mt-4"><div class="ad-phone-in"><div class="ad-phone-v">${a.videoSrc && !/youtu/.test(a.videoSrc) ? `<video src="${esc(a.videoSrc)}" muted loop playsinline autoplay></video>` : a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="">` : ""}<span>Sponsored</span><em>Skip in 5</em></div><div class="p-3 text-left"><b class="block text-[13px] leading-snug">${esc(a.title)}</b><p class="text-[11px] text-muted mt-1">${esc(a.body || "")}</p><span class="ad-phone-cta">${esc(a.ctaLabel || "Learn more")}</span></div></div></div></div>`); };
+    window.__newAd = () => edit();
+    const da = document.getElementById("dropAll");
+    da.onclick = () => edit(); da.ondragover = (e) => { e.preventDefault(); da.classList.add("over"); }; da.ondragleave = () => da.classList.remove("over");
+    da.ondrop = (e) => { e.preventDefault(); da.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) edit({}, f); };
+    if (location.hash.includes("new")) { history.replaceState(null, "", "#ads"); edit(); }
+    V.onchange = async (e) => { const l = e.target.closest("[data-live]"); if (!l) return; try { await api.m("admin:setAdActive", { id: l.dataset.live, active: l.checked }); toast(l.checked ? "Ad is live" : "Ad turned off"); V_.ads(); } catch (err) { toast(err.message, "err"); } };
+    V.onclick = async (e) => { const ed = e.target.closest("[data-ea]"), d = e.target.closest("[data-da]"), pv = e.target.closest("[data-pv]"), ph = e.target.closest("[data-ph]"), du = e.target.closest("[data-dup]");
+      try { if (ed) edit(rows.find((r) => r._id === ed.dataset.ea));
+        if (pv) { const a = rows.find((r) => r._id === pv.dataset.pv); BZ.showAd({ ...a, videoUrl: a.videoSrc }, true, { preview: true }); }
+        if (ph) phone(rows.find((r) => r._id === ph.dataset.ph));
+        if (du) { const a = rows.find((r) => r._id === du.dataset.dup); await api.m("admin:saveAd", { title: a.title + " (copy)", body: a.body, ctaLabel: a.ctaLabel, ctaUrl: a.ctaUrl, imageId: a.imageId, videoId: a.videoId, videoUrl: a.videoUrl || undefined, placement: a.placement, audience: a.audience, maxShows: a.maxShows, gapHours: a.gapHours }); toast("Copy made (turned off)"); V_.ads(); }
+        if (d && await BZ.confirm("Delete this ad, its video and its stats?")) { await api.m("admin:deleteAd", { id: d.dataset.da }); V_.ads(); } } catch (err) { toast(err.message, "err"); } }; },
+
+  async broadcast() {
+    const [ann, sent] = await Promise.all([api.q("admin:getAnnouncement"), api.q("admin:broadcasts")]);
+    const A = ann || { text: "", tone: "blue", where: "both", active: false };
+    V.innerHTML = `<div class="grid xl:grid-cols-2 gap-4">
+      <section class="ad-panel p-6"><div class="flex items-center gap-3"><span class="ad-kic ${TINT.blue}"><i class="fa-solid fa-bullhorn"></i></span><div><h3 class="ad-h3">Announcement bar</h3><p class="text-xs text-muted">A strip across the top of the website and app. People see it until they close it.</p></div></div>
+        <div id="annPrev" class="mt-4 rounded-2xl overflow-hidden border border-line"></div>
+        <form id="annF" class="space-y-3 mt-4"><div><label class="bz-label" for="an">Message</label><input id="an" class="bz-input" maxlength="200" value="${esc(A.text || "")}" placeholder="New: Tag game and the Business toolkit are live!"></div>
+          <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="anl">Button link (optional)</label><input id="anl" class="bz-input" value="${esc(A.link || "")}" placeholder="app/games.html"></div><div><label class="bz-label" for="anb">Button label</label><input id="anb" class="bz-input" value="${esc(A.linkLabel || "")}" placeholder="Take a look"></div></div>
+          <div class="grid sm:grid-cols-2 gap-3"><div><span class="bz-label">Colour</span><div class="flex gap-2" id="anTone">${[["blue", "#E4572E"], ["yellow", "#E4572E"], ["ink", "#0E0E10"]].map(([k, c]) => `<button type="button" data-tone="${k}" class="ad-swatch ${(A.tone || "blue") === k ? "on" : ""}" style="background:${c}" aria-label="${k}"></button>`).join("")}</div></div>
+            <div><label class="bz-label" for="anw">Show on</label><select id="anw" class="bz-input">${[["both", "Website + app"], ["site", "Website only"], ["app", "App only"]].map(([k, l]) => `<option value="${k}" ${A.where === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+          <div class="flex items-center justify-between gap-3 pt-1"><label class="inline-flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="ana" class="w-4 h-4 accent-[#0E0E10]" ${A.active ? "checked" : ""}> Show it now</label><button class="bz-btn bz-btn-primary" data-busy="Saving…">Save announcement</button></div></form></section>
+      <section class="ad-panel p-6"><div class="flex items-center gap-3"><span class="ad-kic ${TINT.violet}"><i class="fa-solid fa-paper-plane"></i></span><div><h3 class="ad-h3">Message everyone</h3><p class="text-xs text-muted">Lands in every user's notifications bell straight away, wherever they are.</p></div></div>
+        <form id="bcF" class="space-y-3 mt-4"><div><label class="bz-label" for="bt">Title</label><input id="bt" class="bz-input" maxlength="80" required placeholder="Big update this week"></div><div><label class="bz-label" for="bb">Message</label><textarea id="bb" class="bz-input" rows="3" maxlength="400" required placeholder="Tell people what's new"></textarea></div>
+          <div class="grid sm:grid-cols-2 gap-3"><div><label class="bz-label" for="bl">Link (optional)</label><input id="bl" class="bz-input" placeholder="app/sections.html"></div><div><label class="bz-label" for="bto">Send to</label><select id="bto" class="bz-input"><option value="all">All users</option><option value="free">Free users</option><option value="pro">Pro users</option></select></div></div>
+          <div class="flex justify-end"><button class="bz-btn bz-btn-primary" data-busy="Sending…"><i class="fa-solid fa-paper-plane"></i>Send message</button></div></form>
+        <h4 class="text-[13px] font-extrabold mt-6 mb-2">Sent before</h4><div class="space-y-2">${sent.map((b) => `<div class="ad-sent"><div class="flex justify-between gap-2"><b class="truncate">${esc(b.title)}</b><span class="text-xs text-muted shrink-0">${ago(b.at)}</span></div><p class="text-sm text-muted">${esc(b.body)}</p><span class="ad-chip mt-1.5">Sent to ${b.count} ${b.to === "all" ? "" : b.to + " "}${b.count === 1 ? "user" : "users"}</span></div>`).join("") || '<p class="text-sm text-muted">Nothing sent yet.</p>'}</div></section></div>`;
+    let tone = A.tone || "blue";
+    const prev = () => { const t = document.getElementById("an").value || "Your announcement shows here"; const lb = document.getElementById("anb").value; document.getElementById("annPrev").innerHTML = `<div class="tl-ann tl-ann-${tone}"><i class="fa-solid fa-bullhorn"></i><span class="flex-1 min-w-0">${esc(t)}</span>${lb ? `<span class="tl-ann-btn">${esc(lb)}</span>` : ""}<span class="tl-ann-x"><i class="fa-solid fa-xmark"></i></span></div>`; };
+    ["an", "anb"].forEach((id) => (document.getElementById(id).oninput = prev)); prev();
+    document.getElementById("anTone").onclick = (e) => { const b = e.target.closest("[data-tone]"); if (!b) return; tone = b.dataset.tone; document.querySelectorAll("#anTone button").forEach((x) => x.classList.toggle("on", x === b)); prev(); };
+    document.getElementById("annF").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("[data-busy]"), async () => { await api.m("admin:setAnnouncement", { text: document.getElementById("an").value, link: document.getElementById("anl").value || undefined, linkLabel: document.getElementById("anb").value || undefined, tone, where: document.getElementById("anw").value, active: document.getElementById("ana").checked }); toast(document.getElementById("ana").checked ? "Announcement is live everywhere" : "Announcement saved (hidden)"); }); };
+    document.getElementById("bcF").onsubmit = async (e) => { e.preventDefault(); const to = document.getElementById("bto").value; if (!(await BZ.confirm(`Send this message to ${to === "all" ? "every user" : "all " + to + " users"}?`, { ok: "Send" }))) return;
+      busy(e.target.querySelector("[data-busy]"), async () => { const n = await api.m("admin:broadcast", { title: document.getElementById("bt").value, body: document.getElementById("bb").value, link: document.getElementById("bl").value || undefined, to }); toast(`Sent to ${n} user${n === 1 ? "" : "s"}`); V_.broadcast(); }); }; },
+
+  async payments() {
+    const [rows, cfg] = await Promise.all([api.q("admin:payments"), api.q("admin:getBank")]);
+    const ok = rows.filter((p) => p.status === "success"), review = rows.filter((p) => p.status === "review"), waiting = rows.filter((p) => p.status === "awaiting");
+    const sum = (a) => money(a.reduce((s, p) => s + p.amount, 0) / 100), d30 = ok.filter((p) => (p.paidAt || p.createdAt) > Date.now() - 30 * 864e5);
+    const LBL = { pro_monthly: "Pro · 1 month", pro_yearly: "Pro · 12 months", credits_100: "100 credits", credits_500: "500 credits" };
+    const CH = { card: "Card", bank_transfer: "Paystack transfer", ussd: "USSD", bank: "Bank", direct_transfer: "Direct transfer" };
+    const ST = { success: ["Paid", "green"], review: ["To confirm", "yellow"], awaiting: ["Not sent yet", ""], pending: ["Checkout open", ""], failed: ["Failed", "rose"], rejected: ["Rejected", "rose"] };
+    setBadge("payments", review.length, review.length ? "warn" : "");
+    const B = cfg.bank || {};
+    const stat = (on, t, d) => `<div class="ad-pset ${on ? "on" : ""}"><i class="fa-solid ${on ? "fa-circle-check" : "fa-circle-xmark"}"></i><div class="min-w-0"><b>${t}</b><small>${d}</small></div></div>`;
+    V.innerHTML = `<div class="ad-grid4">${kpi("Collected, 30 days", sum(d30), "fa-naira-sign", "", `${d30.length} payment${d30.length === 1 ? "" : "s"}`)}${kpi("Collected, all time", sum(ok), "fa-sack-dollar", "", `${ok.length} paid`)}${kpi("Transfers to confirm", review.length, "fa-hourglass-half", "", review.length ? "Check your bank app" : "All clear")}${kpi("Started, not paid", waiting.length + rows.filter((p) => p.status === "pending").length, "fa-cart-shopping", "", "Checkouts and transfers not finished")}</div>
+      ${review.length ? `<section class="ad-panel mt-4"><div class="ad-ph"><h3>Transfers to confirm</h3><small class="text-muted text-[12.5px]">Check your bank app. Approve only when the money has arrived.</small></div><div class="ad-tq">${review.map((p) => `<div class="ad-tqi"><div class="min-w-0 flex-1"><b>${esc(p.name || p.email)} · ${money(p.amount / 100)}</b><small>${esc(LBL[p.purpose] || p.purpose)} · sent from <b>${esc(p.sender || "?")}</b> · narration <span class="font-mono">${esc(p.reference)}</span> · ${ago(p.createdAt)}</small></div>${p.proofUrl ? `<a class="bz-btn bz-btn-ghost bz-btn-sm" href="${esc(p.proofUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-paperclip"></i>Receipt</a>` : ""}<button class="bz-btn bz-btn-ghost bz-btn-sm" data-rej="${p._id}">Not received</button><button class="bz-btn bz-btn-primary bz-btn-sm" data-ok="${p._id}"><i class="fa-solid fa-check"></i>Money received</button></div>`).join("")}</div></section>` : ""}
+      <div class="grid lg:grid-cols-2 gap-4 mt-4">
+        <section class="ad-panel p-5"><h3 class="ad-h3">Card, Paystack transfer &amp; USSD</h3><p class="text-xs text-muted mt-1">Instant. Pro switches on by itself the moment Paystack confirms.</p>
+          <div class="mt-4 space-y-2">${stat(cfg.paystack, "Paystack secret key", cfg.paystack ? "Set" : 'Run: <code>npx convex env set PAYSTACK_SECRET_KEY sk_live_…</code>')}${stat(cfg.appUrl, "Website address (APP_URL)", cfg.appUrl ? "Set" : 'Run: <code>npx convex env set APP_URL https://your-site</code>')}
+            <div class="ad-pset on"><i class="fa-solid fa-link"></i><div class="min-w-0 flex-1"><b>Webhook URL</b><small>Paste this in Paystack: Settings → API Keys &amp; Webhooks → Live Webhook URL</small><code class="ad-wh">${esc(cfg.webhook || "")}</code></div><button class="bz-icbtn" id="cpWh" aria-label="Copy webhook URL"><i class="fa-regular fa-copy"></i></button></div></div></section>
+        <form class="ad-panel p-5" id="bankF"><h3 class="ad-h3">Direct bank transfer</h3><p class="text-xs text-muted mt-1">Customers send money straight to this account. You confirm it above. Leave the account number empty to turn this off.</p>
+          <div class="grid sm:grid-cols-2 gap-3 mt-4"><div><label class="bz-label" for="bn">Bank</label><input id="bn" class="bz-input" placeholder="e.g. Moniepoint" value="${esc(B.bankName || "")}"></div><div><label class="bz-label" for="ba">Account number</label><input id="ba" class="bz-input font-mono" inputmode="numeric" maxlength="10" placeholder="10 digits" value="${esc(B.accountNumber || "")}"></div></div>
+          <label class="bz-label mt-3" for="bm">Account name</label><input id="bm" class="bz-input" placeholder="e.g. Deckly Technologies" value="${esc(B.accountName || "")}">
+          <label class="bz-label mt-3" for="bt">Note for customers (optional)</label><input id="bt" class="bz-input" maxlength="200" placeholder="e.g. Confirmed within 2 hours, 8am to 10pm" value="${esc(B.note || "")}">
+          <div class="flex items-center justify-between mt-4"><span class="text-xs text-muted">${B.accountNumber ? '<i class="fa-solid fa-circle-check text-[#121212]"></i> Bank transfer is on' : "Bank transfer is off"}</span><button class="bz-btn bz-btn-primary">Save</button></div></form>
+      </div>
+      <section class="ad-panel mt-4 overflow-hidden"><div class="ad-ph"><h3>All payments</h3></div><div class="bz-scroll-x">${rows.length ? `<table class="ad-table"><thead><tr><th>Date</th><th>User</th><th>Item</th><th>How</th><th>Reference</th><th class="text-right">Amount</th><th>Status</th></tr></thead><tbody>` +
+        rows.map((p) => `<tr><td class="text-muted whitespace-nowrap">${date(p.paidAt || p.createdAt)}</td><td>${esc(p.name || "")}<div class="text-xs text-muted">${esc(p.email)}</div></td><td>${esc(LBL[p.purpose] || p.purpose)}</td><td class="text-muted">${CH[p.channel] || (p.method === "transfer" ? "Direct transfer" : "Paystack")}</td><td class="text-xs text-muted font-mono">${esc(p.reference)}</td><td class="text-right bz-num font-semibold">${money(p.amount / 100)}</td><td><span class="ad-chip ${(ST[p.status] || ["", ""])[1]}">${(ST[p.status] || [p.status])[0]}</span></td></tr>`).join("") + `</tbody></table>` : '<div class="ad-empty"><i class="fa-solid fa-credit-card"></i><b>No payments yet</b><span>Card, Paystack and bank transfer payments appear here.</span></div>'}</div></section>`;
+    document.getElementById("cpWh").onclick = async () => { try { await navigator.clipboard.writeText(cfg.webhook); } catch {} toast("Webhook URL copied"); };
+    document.getElementById("bankF").onsubmit = (e) => { e.preventDefault(); busy(e.target.querySelector("button"), async () => { await api.m("admin:setBank", { bankName: document.getElementById("bn").value, accountNumber: document.getElementById("ba").value, accountName: document.getElementById("bm").value, note: document.getElementById("bt").value }); toast("Bank details saved"); V_.payments(); }).catch(() => {}); };
+    V.querySelectorAll("[data-ok],[data-rej]").forEach((b) => (b.onclick = async () => {
+      const approve = !!b.dataset.ok, id = b.dataset.ok || b.dataset.rej;
+      if (approve && !(await BZ.confirm("Has this money arrived in your account? The customer gets what they paid for straight away.", { ok: "Yes, it arrived", danger: false }))) return;
+      const note = approve ? undefined : prompt("Why? (the customer sees this)", "We couldn't find this transfer in our account.") ?? null; if (note === null) return;
+      busy(b, async () => { await api.m("admin:confirmTransfer", { paymentId: id, approve, note: note || undefined }); toast(approve ? "Confirmed. The customer has been upgraded." : "Marked as not received"); V_.payments(); }).catch(() => {}); }));
+  },
+
+  async support() { const rows = await api.q("admin:tickets"); setBadge("support", rows.filter((t) => t.status === "open").length, "warn");
+    V.innerHTML = rows.length ? `<div class="space-y-3">${rows.map((t) => `<article class="ad-panel p-5"><div class="flex flex-wrap justify-between gap-2"><div class="flex items-center gap-2.5">${av(t.name, t.email)}<div><b>${esc(t.name)}</b> <a href="mailto:${esc(t.email)}" class="block text-sm text-ink">${esc(t.email)}</a></div></div><div class="flex gap-2 items-center"><span class="text-sm text-muted">${date(t.createdAt)}</span><span class="ad-chip ${t.status === "open" ? "yellow" : "green"}">${t.status}</span></div></div>
+      <p class="mt-3 whitespace-pre-wrap">${esc(t.message)}</p>${t.reply ? `<p class="mt-3 p-3 rounded-xl bg-[#F4F4F1] text-sm"><b>Your reply:</b> ${esc(t.reply)}</p>` : ""}
+      <form data-id="${t._id}" class="mt-3 flex flex-wrap gap-2"><input name="r" class="bz-input flex-1 min-w-[200px]" placeholder="Reply (shown to the user as a notification)"><button class="bz-btn bz-btn-ghost" name="keep">Reply</button><button class="bz-btn bz-btn-primary" name="close">Reply & close</button></form></article>`).join("")}</div>`
+      : `<div class="ad-panel"><div class="ad-empty"><i class="fa-solid fa-inbox"></i><b>Inbox zero</b><span>Messages from users and the contact page appear here.</span></div></div>`;
+    V.querySelectorAll("form[data-id]").forEach((f) => (f.onsubmit = async (e) => { e.preventDefault(); const close = e.submitter?.name === "close";
+      try { await api.m("admin:replyTicket", { id: f.dataset.id, reply: f.r.value, close }); toast("Saved"); V_.support(); } catch (err) { toast(err.message, "err"); } })); },
+
+  async pricing() { const p = await api.q("admin:getPricesAdmin");
+    V.innerHTML = `<form id="pf" class="ad-panel p-6 max-w-2xl space-y-4"><div class="flex items-center gap-3"><span class="ad-kic ${TINT.yellow}"><i class="fa-solid fa-tag"></i></span><div><h3 class="ad-h3">Prices (₦)</h3><p class="text-xs text-muted">Changes apply to new checkouts straight away.</p></div></div>
+      ${Object.entries(p).map(([k, v]) => `<div class="grid grid-cols-[1fr_9rem] gap-3"><div><label class="bz-label" for="l-${k}">${k}</label><input id="l-${k}" data-l="${k}" class="bz-input" value="${esc(v.label)}"></div><div><label class="bz-label" for="a-${k}">Price</label><input id="a-${k}" data-a="${k}" type="number" min="100" class="bz-input" value="${v.amount / 100}"></div></div>`).join("")}
+      <button class="bz-btn bz-btn-primary" data-busy="Saving…">Save prices</button></form>`;
+    document.getElementById("pf").onsubmit = (e) => { e.preventDefault(); const prices = {};
+      Object.keys(p).forEach((k) => (prices[k] = { label: V.querySelector(`[data-l="${k}"]`).value, naira: Number(V.querySelector(`[data-a="${k}"]`).value) }));
+      busy(e.target.querySelector("button"), async () => { await api.m("admin:setPrices", { prices }); toast("Prices saved"); }); }; },
+};
+
+async function history_(userId, vid) {
+  const m = modal(`<div class="p-6" id="hx"><div class="ad-skel"></div></div>`, { wide: true });
+  try {
+    const d = await api.q("admin:userActivity", userId ? { userId } : { vid });
+    const u = d.user, days = {}; d.rows.forEach((x) => (days[new Date(x.at).toDateString()] ??= []).push(x));
+    m.el.querySelector("#hx").innerHTML = `<div class="flex items-center gap-3 pr-10">${u ? av(u.name, u._id).replace("ad-av", "ad-av ad-av-lg") : '<span class="ad-av ad-av-lg ad-av-anon"><i class="fa-solid fa-user-secret"></i></span>'}
+      <div class="min-w-0"><h3 class="text-xl font-extrabold truncate">${esc(u ? u.name : "Visitor #" + (vid || "").slice(0, 6))}</h3><p class="text-sm text-muted truncate">${u ? esc(u.email) + (u.business ? " · " + esc(u.business) : "") + " · " + (u.plan === "pro" ? "Pro" : "Free") : "Not signed in"}</p></div></div>
+      ${d.usage ? `<div class="flex flex-wrap gap-1.5 mt-4"><span class="ad-chip blue">${d.usage.entries} ledger entries</span>${Object.entries(d.usage.records).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="ad-chip">${n} ${esc(k)}</span>`).join("")}</div>` : ""}
+      <div class="mt-5 max-h-[55vh] overflow-y-auto pr-1">${Object.entries(days).map(([dn, rows]) => `<div class="text-xs font-extrabold text-muted mt-3 mb-1.5">${esc(dn)}</div><div class="ad-tl">${rows.map((x) => `<div class="ad-tli ${x.kind === "view" ? "" : "act"}"><span class="text-xs text-muted w-12 shrink-0">${new Date(x.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span><span class="${x.kind === "view" ? "text-muted" : "font-bold"}">${x.kind === "view" ? "Opened " : ""}${esc(x.label)}</span></div>`).join("")}</div>`).join("") || '<p class="text-sm text-muted">No activity recorded yet.</p>'}</div>`;
+  } catch (e) { toast(e.message, "err"); m.close(); }
+}
+async function render() {
+  V.onclick = null; V.onchange = null; delete V.dataset.ready;
+  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("on", a.dataset.t === tab()));
+  V.innerHTML = `<div class="ad-skel"></div>`;
+  try { await (V_[tab()] || V_.live)(); } catch (e) { V.innerHTML = `<div class="ad-panel"><div class="ad-empty"><i class="fa-solid fa-triangle-exclamation"></i><b>Couldn't load this</b><span>${esc(e.message)}</span></div></div>`; }
+}
+document.getElementById("adNewAd").addEventListener("click", (e) => { e.preventDefault(); if (tab() === "ads" && window.__newAd) window.__newAd(); else location.hash = "ads?new"; });
+api.q("admin:tickets").then((t) => setBadge("support", t.filter((x) => x.status === "open").length, "warn")).catch(() => {});
+api.q("admin:listAds").then((r) => { const n = r.filter((a) => a.active).length; setBadge("ads", n || "", n ? "on" : ""); }).catch(() => {});
+api.q("admin:payments").then((r) => { const n = r.filter((p) => p.status === "review").length; setBadge("payments", n || "", n ? "warn" : ""); }).catch(() => {});
+window.addEventListener("hashchange", render); render();
+
+})();
+</script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>
