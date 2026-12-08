@@ -20,24 +20,37 @@
 <script src="js/core.js?v=1796741365000"></script>
 <script src="js/motion.js?v=9.1796737613"></script>
 
-<link rel="stylesheet" href="css/tw.css?v=9.1796737613"><link rel="stylesheet" href="css/login-v13.css?v=1796764222"><link rel="stylesheet" href="css/fun.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script></head>
+<link rel="stylesheet" href="css/tw.css?v=9.1796737613"><link rel="stylesheet" href="css/login-v13.css?v=1796765393"><link rel="stylesheet" href="css/fun.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script></head>
 <body class="ty">
 <div class="ty-auth">
   <div class="ty-auth-l">
     <header class="flex items-center justify-between gap-3"><a href="index.html" aria-label="Deckly home"><span class="ty-logo" aria-label="Deckly"><img class="dk-mk" src="img/deckly-mark.svg" width="30" height="30" alt=""><span class="ty-word text-ink" style="font-size:22px">Deckly</span></span></a>
       </header>
     <main class="ty-auth-form bz-load">
-  <div><h1 class="ty-h2 dk-lh">Welcome Back!</h1>
+  <div class="dk-tg" role="tablist"><button type="button" data-m="login" class="on">Log in</button><button type="button" data-m="signup">Sign up</button></div>
+  <div id="dkLoginHead"><h1 class="ty-h2 dk-lh">Welcome Back!</h1>
   <p class="dk-ls">Enter your details below</p></div>
+  <div id="dkSignHead" hidden><h1 class="ty-h2 dk-lh">Create your workspace</h1><p class="dk-ls">Free forever. Set up for your job in a minute.</p></div>
   <form id="f" class="mt-7 space-y-4">
     <div><label class="bz-label" for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" class="bz-input !py-3" required></div>
     <div><div class="flex justify-between"><label class="bz-label" for="pw">Password</label><a href="forgot.html" class="text-sm text-blue font-semibold hover:underline">Forgot?</a></div>
     <div class="dk-pw"><input id="pw" name="password" type="password" autocomplete="current-password" class="bz-input !py-3" required></div></div>
     <button class="bz-btn bz-btn-primary w-full !py-3.5 !text-base" data-busy="Logging in…">Log in</button>
-  </form><p class="dk-su">Don't have an account? <a href="signup.html">Sign up</a></p></main>
+  </form>
+  <form id="fs" class="mt-7 space-y-4" hidden>
+    <div><label class="bz-label" for="s-name">Your name</label><input id="s-name" name="name" autocomplete="name" class="bz-input !py-3" required></div>
+    <div><label class="bz-label" for="s-biz">Business name</label><input id="s-biz" name="businessName" autocomplete="organization" class="bz-input !py-3" placeholder="e.g. Adaeze Fabrics"></div>
+    <div><label class="bz-label" for="s-email">Email</label><input id="s-email" name="email" type="email" autocomplete="email" class="bz-input !py-3" required></div>
+    <div><label class="bz-label" for="s-pw">Password</label><div class="dk-pw"><input id="s-pw" name="password" type="password" autocomplete="new-password" minlength="8" class="bz-input !py-3" required></div></div>
+    <button class="bz-btn bz-btn-primary w-full !py-3.5 !text-base" data-busy="Creating account…">Create workspace <i class="fa-solid fa-arrow-right"></i></button>
+    <p class="dk-su" style="margin-top:10px">By continuing you agree to the <a href="legal.html">terms and privacy policy</a>.</p>
+  </form></main>
     <div class="flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-muted"><span><i class="fa-solid fa-lock mr-1.5"></i>Your data stays private</span><span><i class="fa-solid fa-mobile-screen mr-1.5"></i>Works on any phone</span><span><i class="fa-solid fa-gift mr-1.5"></i>Free plan forever</span></div>
   </div>
-  <aside class="ty-auth-r dk-art dk-flip" aria-hidden="true"><div class="dk-fg" id="dkFg"></div></aside>
+  <aside class="ty-auth-r dk-art dk-ill" aria-hidden="true">
+    <div class="dk-ill-in"><img class="on" src="img/auth-1.jpg" alt=""><img src="img/auth-2.png" alt=""></div>
+    <div class="dk-dots"><i class="on"></i><i></i></div>
+  </aside>
 </div>
 <script>
 document.querySelectorAll('input[type=password]').forEach((i) => { const w = document.createElement('div'); w.className = 'relative'; i.parentNode.insertBefore(w, i); w.appendChild(i); i.classList.add('!pr-11');
@@ -52,10 +65,7 @@ document.getElementById("f").onsubmit = (e) => { e.preventDefault(); const f = e
     const next = BZ.param("next");
     location.href = next && /^(app|admin)\//.test(next) ? next : "app/dashboard.html";
   });
-};</script><script src="js/fun.js?v=1793642822"></script><script src="js/welcome.js?v=1793642822"></script><link rel="stylesheet" href="css/intro.css?v=2"><script src="js/intro.js?v=2"></script><script>document.addEventListener("click",function(e){var b=e.target.closest("#dkEye");if(!b)return;var i=document.getElementById("pw");i.type=i.type==="password"?"text":"password";b.firstChild.className=i.type==="password"?"fa-regular fa-eye":"fa-regular fa-eye-slash"});</script><script>(function(){var IM=[["img/login-man.jpg",.12],["img/login-man2.jpg",.2],["img/login-man3.jpg",.42]],COLS=5,ROWS=6,GAP=6,fg=document.getElementById("dkFg");if(!fg)return;var sz=[],tiles=[],cur=0,busy=0;
-function lay(){var W=fg.clientWidth,H=fg.clientHeight;if(!W)return;var tw=(W-GAP*(COLS-1))/COLS,th=(H-GAP*(ROWS-1))/ROWS;tiles.forEach(function(t){t.el.style.width=tw+"px";t.el.style.height=th+"px";t.el.style.left=t.c*(tw+GAP)+"px";t.el.style.top=t.r*(th+GAP)+"px";t.tw=tw;t.th=th;paint(t,t.a,t.ai);paint(t,t.b,t.bi)})}
-function paint(t,face,i){var s=sz[i];if(!s)return;var W=fg.clientWidth,H=fg.clientHeight,k=Math.max(W/s[0],H/s[1]),w=s[0]*k,h=s[1]*k,ox=(W-w)/2,oy=(H-h)*IM[i][1],x=t.c*(t.tw+GAP),y=t.r*(t.th+GAP);face.style.backgroundImage="url("+IM[i][0]+")";face.style.backgroundSize=w+"px "+h+"px";face.style.backgroundPosition=(ox-x)+"px "+(oy-y)+"px"}
-for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var el=document.createElement("div");el.className="dk-tl";el.innerHTML='<i class="fa"></i><i class="fb"></i>';fg.appendChild(el);tiles.push({el:el,a:el.firstChild,b:el.lastChild,r:r,c:c,ai:0,bi:1,flipped:0})}
-var n=0;IM.forEach(function(m,i){var im=new Image();im.onload=function(){sz[i]=[im.naturalWidth,im.naturalHeight];if(++n==IM.length){lay();fg.classList.add("on");setInterval(next,4200)}};im.src=m[0]});
-function next(){if(busy||document.hidden)return;busy=1;var nx=(cur+1)%IM.length;tiles.forEach(function(t){var hid=t.flipped?t.a:t.b;if(t.flipped)t.ai=nx;else t.bi=nx;paint(t,hid,nx);setTimeout(function(){t.flipped=!t.flipped;t.el.classList.toggle("fl",!!t.flipped)},(t.r+t.c)*70+Math.random()*120)});cur=nx;setTimeout(function(){busy=0},(ROWS+COLS)*70+1400)}
-addEventListener("resize",lay)})();</script></body></html>
+};</script><script src="js/fun.js?v=1793642822"></script><script src="js/welcome.js?v=1793642822"></script><link rel="stylesheet" href="css/intro.css?v=2"><script src="js/intro.js?v=2"></script><script>document.addEventListener("click",function(e){var b=e.target.closest("#dkEye");if(!b)return;var i=document.getElementById("pw");i.type=i.type==="password"?"text":"password";b.firstChild.className=i.type==="password"?"fa-regular fa-eye":"fa-regular fa-eye-slash"});</script><script>(function(){var im=document.querySelectorAll(".dk-ill-in img"),dt=document.querySelectorAll(".dk-dots i"),k=0;if(im.length<2)return;setInterval(function(){if(document.hidden)return;im[k].classList.remove("on");dt[k].classList.remove("on");k=(k+1)%im.length;im[k].classList.add("on");dt[k].classList.add("on")},3800)})();</script><script>(function(){var tg=document.querySelector(".dk-tg"),L=document.getElementById("f"),S=document.getElementById("fs"),hl=document.getElementById("dkLoginHead"),hs=document.getElementById("dkSignHead");
+function mode(m){var su=m==="signup";L.hidden=su;S.hidden=!su;hl.hidden=su;hs.hidden=!su;tg.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)});try{history.replaceState(null,"",su?"#signup":"#login")}catch(e){}}
+tg.addEventListener("click",function(e){var b=e.target.closest("button");if(b)mode(b.dataset.m)});mode(/signup/.test(location.hash+location.search)?"signup":"login");
+S.onsubmit=function(e){e.preventDefault();BZ.busy(S.querySelector("button"),async function(){var r=await BZ.api.a("auth:signup",BZ.formData(S),{auth:false});BZ.Token.set(r.token);location.href="app/dashboard.html?welcome=1"})}})();</script></body></html>
