@@ -1,5 +1,5 @@
 /* Deckly service worker: the app shell and static files are cached so Deckly opens with no network. */
-const VERSION = 'dk-1796761213';
+const VERSION = 'dk-1796764222';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 
