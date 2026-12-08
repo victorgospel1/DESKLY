@@ -6,30 +6,30 @@
 <title>Teams · Deckly</title>
 <meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
 <meta name="theme-color" content="#F7F7F5">
-<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<script>(function(){try{var p="light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
 <link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
-<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css"><link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/app.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/site.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796737613">
 <script src="/vendor/convex/browser.bundle.js"></script>
-<script src="../js/config.js?v=9.1796717299"></script>
-<script src="../js/core.js?v=9.1796717299"></script>
-<script src="../js/motion.js?v=9.1796717299"></script>
-<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="/vendor/chart.umd.min.js"></script>
-<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<script src="../js/config.js?v=9.1796737613"></script>
+<script src="../js/core.js?v=1796741365000"></script>
+<script src="../js/motion.js?v=9.1796737613"></script>
+<script src="../js/kit.js?v=9.1796737613"></script><script src="../js/modules.js?v=1796751241"></script><script src="/vendor/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796737613"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796748350000"></head>
 <body>
-<main id="bz-main" hidden>
+<main id="bz-main" class="tmp" hidden>
 
 <header class="tl-dh">
   <div class="flex flex-wrap items-end justify-between gap-5">
     <div class="min-w-0"><div class="tl-eyebrow">Team</div>
       <h2 class="tl-hello-h mt-4">Your teams<span class="fade">, working together.</span></h2>
       <p class="tl-hello-sub">Share spreadsheets, files, charts and updates with your people. Meet face to face from anywhere.</p></div>
-    <div class="flex flex-wrap gap-2"><button class="bz-btn bz-btn-primary" id="newTeam"><i class="fa-solid fa-plus"></i>New team</button><button class="bz-btn bz-btn-ghost" id="joinTeam"><i class="fa-solid fa-key"></i>Join with a code</button></div>
+    <div class="flex flex-wrap gap-2"><button class="bz-btn bz-btn-primary" id="newTeam"><i class="fa-solid fa-plus"></i>New team</button><button class="bz-btn bz-btn-ghost" id="joinTeam"><i class="fa-solid fa-key"></i>Join with a code</button><span class="tm-struct" id="struct" title="Page layout"><button data-s="classic"><i class="fa-solid fa-table-cells-large"></i>Classic</button><button data-s="split"><i class="fa-solid fa-table-columns"></i>Split</button></span></div>
   </div>
 </header>
 <div id="invites" class="mt-6 space-y-2"></div>
@@ -41,11 +41,14 @@ const me = await BZ.boot({ page: "team", title: "Teams" });
 const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
 
 const $ = (id) => document.getElementById(id);
-let teams = [], invites = [], cur = param("t"), tab = param("tab") || "feed", detail = null, filter = "all", charts = [];
+let struct = (() => { try { return localStorage.getItem("dk_team_struct") || "split"; } catch { return "split"; } })();
+let teams = [], invites = [], cur = param("t"), tab = param("tab") || "feed", detail = null, filter = "all", charts = [], view = (() => { try { return localStorage.getItem("dk_team_view") || "feed"; } catch { return "feed"; } })();
+if (tab === "people") view = "people";
 const KIND = { sheet: ["Spreadsheet", "fa-table-cells", "#E4572E"], file: ["File", "fa-file", "#E4572E"], chart: ["Chart", "fa-chart-column", "#E4572E"], info: ["Update", "fa-note-sticky", "#E0177A"] };
 const ROLE = { owner: "Owner", admin: "Admin", member: "Member", viewer: "Viewer" };
 const ROLE_HELP = { admin: "Can invite people, share, and manage everything", member: "Can share things and edit what's shared for editing", viewer: "Can only look. Can't share or edit" };
 const ago = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : date(t); };
+const PH = (i) => `../img/team-${(i % 4) + 1}.jpg`;
 const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
 const AVC = ["#E4572E", "#E4572E", "#E0177A", "#14B8A0", "#E4572E", "#0E0E10"];
 const av = (n, i = 0, size = "w-9 h-9 text-[12px]") => `<span class="tm-av ${size}" style="background:${AVC[(n || "").length % AVC.length]}" title="${esc(n)}">${esc(initials(n))}</span>`;
@@ -54,6 +57,7 @@ const fsize = (b) => b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.r
 async function loadList() { const r = await api.q("teams:mine"); teams = r.teams; invites = r.invites; drawInvites(); if (!cur && teams.length) cur = teams[0]._id; if (cur && !teams.some((t) => t._id === cur)) cur = teams[0]?._id || null; await loadDetail(); }
 async function loadDetail() { detail = cur ? await api.q("teams:detail", { teamId: cur }).catch((e) => { toast(e.message, "err"); return null; }) : null; draw(); }
 window.BZ_RELOAD = () => loadList();
+document.getElementById("struct")?.addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; struct = b.dataset.s; try { localStorage.setItem("dk_team_struct", struct); } catch {} draw(); });
 
 function drawInvites() {
   $("invites").innerHTML = invites.map((i) => `<div class="tm-invite"><span class="tm-tdot" style="background:${esc(i.color)}"><i class="fa-solid fa-people-group"></i></span>
@@ -70,30 +74,67 @@ function draw() {
     <div class="flex flex-wrap justify-center gap-2 mt-6"><button class="bz-btn bz-btn-primary" onclick="document.getElementById('newTeam').click()"><i class="fa-solid fa-plus"></i>Create a team</button><button class="bz-btn bz-btn-ghost" onclick="document.getElementById('joinTeam').click()"><i class="fa-solid fa-key"></i>I have a code</button></div></section>`; return; }
   const T = detail?.team, mgr = detail && (detail.me.role === "owner" || detail.me.role === "admin"), viewer = detail?.me.role === "viewer";
   const active = (detail?.people || []).filter((p) => p.status === "active"), pending = (detail?.people || []).filter((p) => p.status !== "active");
-  $("body").innerHTML = `<div class="tm-grid">
-    <aside class="tm-list">${teams.map((t) => `<button class="tm-tcard ${t._id === cur ? "on" : ""}" data-team="${t._id}"><span class="tm-tdot" style="background:${esc(t.color)}">${esc(initials(t.name))}</span>
+  if (struct === "split" && view === "people") view = "feed";
+  $("body").innerHTML = `<div class="tm-grid ${struct === "split" ? "sp" : ""}">
+    <aside class="tm-list">${teams.map((t) => `<button class="tm-tcard ${t._id === cur ? "on" : ""}" data-team="${t._id}"><span class="tm-tdot" title="${esc(t.name)}"><img src="../img/deckly-mark.svg" alt=""></span>
       <span class="min-w-0 flex-1"><b>${esc(t.name)}</b><small>${t.count} ${t.count === 1 ? "person" : "people"} · ${ROLE[t.role]}</small></span><i class="fa-solid fa-chevron-right text-[11px] text-muted"></i></button>`).join("")}</aside>
     <section class="min-w-0">${!detail ? `<div class="tl-panel p-8 text-muted">Loading…</div>` : `
       <div class="tm-head" style="--tc:${esc(T.color)}">
         <div class="flex flex-wrap items-center gap-4">
-          <span class="tm-big" style="background:${esc(T.color)}">${esc(initials(T.name))}</span>
+          <span class="tm-big" title="${esc(T.name)}"><img src="../img/deckly-mark.svg" alt=""></span>
           <div class="min-w-0 flex-1"><h3>${esc(T.name)}</h3><div class="flex items-center gap-2 mt-2 flex-wrap"><span class="tm-faces">${active.slice(0, 6).map((p, i) => av(p.name, i, "w-8 h-8 text-[11px]")).join("")}</span><span class="text-[13px] text-muted">${active.length} ${active.length === 1 ? "person" : "people"}${pending.length && mgr ? ` · ${pending.length} waiting` : ""}</span></div></div>
           <div class="flex flex-wrap gap-2">${T.code ? `<button class="tm-code" id="copyCode" title="Copy team code"><span>Team code</span><b>${esc(T.code)}</b><i class="fa-regular fa-copy"></i></button>` : ""}
             <button class="bz-btn bz-btn-primary" id="meetNow"><i class="fa-solid fa-video"></i>Start meeting</button></div>
         </div>
-        <div class="tl-views mt-5" id="tabs"><button data-tab="feed" class="${tab === "feed" ? "on" : ""}"><i class="fa-solid fa-layer-group"></i>Shared</button><button data-tab="people" class="${tab === "people" ? "on" : ""}"><i class="fa-solid fa-user-group"></i>People${pending.length && mgr ? `<span class="tm-badge">${pending.length}</span>` : ""}</button>${mgr ? `<button data-tab="settings" class="${tab === "settings" ? "on" : ""}"><i class="fa-solid fa-gear"></i>Settings</button>` : ""}</div>
+        <div class="tl-views mt-5" id="tabs">${[["feed", "fa-layer-group", "Feed"], ["board", "fa-table-columns", "Board"], ["list", "fa-list", "List"], ["overview", "fa-chart-pie", "Overview"], ["people", "fa-user-group", "People"]].filter(([k]) => !(struct === "split" && k === "people")).map(([k, ic, l]) => `<button data-view="${k}" class="${(tab === "settings" ? "" : view === k) ? "on" : ""}"><i class="fa-solid ${ic}"></i>${l}${k === "people" && pending.length && mgr ? `<span class="tm-badge">${pending.length}</span>` : ""}</button>`).join("")}${mgr ? `<button data-tab="settings" class="${tab === "settings" ? "on" : ""}"><i class="fa-solid fa-gear"></i>Settings</button>` : ""}</div>
       </div>
-      <div id="pane" class="mt-4">${tab === "people" ? people(active, pending, mgr) : tab === "settings" && mgr ? settings(T) : feed(viewer)}</div>`}
+      ${struct === "split" && !(tab === "settings" && mgr) ? `<div class="sp-cols"><div id="pane" class="sp-main">${view === "board" ? board(viewer) : view === "list" ? listV(viewer) : view === "overview" ? overview(active, pending, viewer) : feed(viewer)}</div>
+        <aside class="sp-side"><div class="sp-sh"><b>People</b><span>${active.length}</span>${pending.length && mgr ? `<em>${pending.length} waiting</em>` : ""}</div>${people(active, pending, mgr)}</aside></div>`
+        : `<div id="pane" class="mt-4">${tab === "settings" && mgr ? settings(T) : view === "people" ? people(active, pending, mgr) : view === "board" ? board(viewer) : view === "list" ? listV(viewer) : view === "overview" ? overview(active, pending, viewer) : feed(viewer)}</div>`}`}
     </section></div>`;
-  if (detail && tab === "feed") drawCharts();
+  document.getElementById("bz-main").classList.toggle("sp-on", struct === "split");
+  document.querySelectorAll("#struct button").forEach((b) => b.classList.toggle("on", b.dataset.s === struct));
+  if (detail && tab !== "settings" && view === "feed") drawCharts();
 }
 
 // ---------- shared feed ----------
+const sharedKinds = () => ["sheet", "file", "chart", "info"];
+function compose(viewer) {
+  const ICO = { sheet: "fa-table-cells", file: "fa-paperclip", chart: "fa-chart-column", info: "fa-note-sticky" };
+  return viewer ? `<div class="tm-note"><i class="fa-solid fa-eye"></i>You're a viewer in this team. You can see everything shared here, but can't share or edit.</div>` : `<div class="tm-sec"><b>Share with the team</b></div><div class="tm-compose">${Object.entries(KIND).map(([k, [l]]) => `<button data-new="${k}"><span><i class="fa-solid ${ICO[k]}"></i></span><b>${k === "info" ? "Post an update" : "Share " + l.toLowerCase()}</b></button>`).join("")}</div>`;
+}
+const itemLink = (p) => p.kind === "sheet" && p.refId ? `href="sheet.html?id=${p.refId}"` : p.kind === "file" && p.file ? `href="${esc(p.file.url)}" target="_blank" rel="noopener"` : `href="#" data-view="feed" data-k="${p.kind}"`;
+function board(viewer) {
+  const cols = [["sheet", "Spreadsheets"], ["file", "Files"], ["chart", "Charts"], ["info", "Updates"]];
+  return `${compose(viewer)}<div class="tv-board">${cols.map(([k, l]) => { const its = detail.feed.filter((p) => p.kind === k), [, ic] = KIND[k];
+    return `<div class="tv-col"><div class="tv-ch"><span><i class="fa-solid ${ic}"></i></span><b>${l}</b><em>${its.length}</em></div>
+      ${its.length ? its.map((p) => `<a class="tv-card" ${itemLink(p)}><b>${esc(p.title)}</b><small>${esc(p.author)} · ${ago(p.createdAt)}</small>${p.kind === "sheet" || p.kind === "info" ? `<i class="tv-tag ${p.permission}">${p.permission === "edit" ? "Team can edit" : "View only"}</i>` : ""}</a>`).join("") : `<p class="tv-none">Nothing yet</p>`}</div>`; }).join("")}</div>`;
+}
+function listV(viewer) {
+  const rows = detail.feed;
+  return `${compose(viewer)}<div class="tv-list">${rows.length ? `<div class="tv-lh"><span>Name</span><span>Type</span><span>Shared by</span><span>When</span><span>Access</span></div>${rows.map((p) => { const [l, ic] = KIND[p.kind] || KIND.info;
+    return `<a class="tv-lr" ${itemLink(p)}><span class="tv-n"><i class="fa-solid ${ic}"></i><b>${esc(p.title)}</b></span><span>${l}</span><span>${esc(p.author)}</span><span>${ago(p.createdAt)}</span><span>${p.kind === "file" || p.kind === "chart" ? "Can view" : p.permission === "edit" ? "Can edit" : "View only"}</span></a>`; }).join("")}` : `<p class="tv-none">Nothing shared yet.</p>`}</div>`;
+}
+function overview(active, pending, viewer) {
+  const f = detail.feed, by = (k) => f.filter((p) => p.kind === k).length, mine = f.filter((p) => p.mine).length;
+  return `${compose(viewer)}<div class="tv-stats">${[["People", active.length, "fa-user-group"], ["Shared", f.length, "fa-layer-group"], ["By you", mine, "fa-user"], ["Waiting", pending.length, "fa-hourglass-half"]].map(([l, n, ic]) => `<div><span><i class="fa-solid ${ic}"></i></span><small>${l}</small><b>${n}</b></div>`).join("")}</div>
+    <div class="tv-two"><div class="tv-box"><h4>Recently shared</h4>${f.length ? f.slice(0, 6).map((p) => { const [, ic] = KIND[p.kind] || KIND.info; return `<a class="tv-r" ${itemLink(p)}><span><i class="fa-solid ${ic}"></i></span><span class="min-w-0 flex-1"><b>${esc(p.title)}</b><small>${esc(p.author)} · ${ago(p.createdAt)}</small></span><i class="fa-solid fa-arrow-right tv-ar"></i></a>`; }).join("") : `<p class="tv-none">Nothing shared yet.</p>`}</div>
+      <div class="tv-box"><h4>What is in the team</h4>${[["sheet", "Spreadsheets"], ["file", "Files"], ["chart", "Charts"], ["info", "Updates"]].map(([k, l]) => { const n = by(k), pc = f.length ? Math.round((n / f.length) * 100) : 0; return `<div class="tv-bar"><span>${l}</span><div><i style="width:${pc}%"></i></div><b>${n}</b></div>`; }).join("")}
+        <h4 class="mt-5">Who is here</h4><div class="tv-who">${active.slice(0, 8).map((p) => av(p.name, 0, "w-9 h-9 text-[12px]")).join("")}<span>${active.length} ${active.length === 1 ? "person" : "people"}</span></div></div></div>`;
+}
+const TPL = [
+  { i: "fa-sack-dollar", c: "#c9f03f", n: "Daily sales report", d: "Cash, sales and expenses for the day", t: "Sales report, today", b: "**Opening cash:** \n**Sales:** \n**Expenses:** \n**Closing cash:** \n\n- Best seller: \n- Problems today: " },
+  { i: "fa-boxes-stacked", c: "#f0b39f", n: "Stock count", d: "What is in, what is low, what to order", t: "Stock count, this week", b: "**Low stock**\n- \n\n**Out of stock**\n- \n\n**To order**\n- " },
+  { i: "fa-calendar-days", c: "#f1e7dc", n: "Shift roster", d: "Who works when, day by day", t: "Shift roster, next week", b: "- Monday: \n- Tuesday: \n- Wednesday: \n- Thursday: \n- Friday: \n- Saturday: " },
+  { i: "fa-handshake", c: "#9ad0c0", n: "Meeting notes", d: "Decisions and who does what", t: "Meeting notes", b: "**Present:** \n\n**Decided**\n- \n\n**Actions**\n- Who: / What: / By when: " },
+  { i: "fa-bullhorn", c: "#c9f03f", n: "Announcement", d: "One clear message for everyone", t: "Announcement", b: "**What is happening:** \n\n**When:** \n\n**What I need from you:** " },
+  { i: "fa-bullseye", c: "#f0b39f", n: "Weekly targets", d: "Goals for the week and who owns them", t: "Targets for this week", b: "**Sales target:** \n\n- Goal 1: \n- Goal 2: \n- Goal 3: " }
+];
 function feed(viewer) {
   const items = detail.feed.filter((p) => filter === "all" || p.kind === filter);
   return `${viewer ? `<div class="tm-note"><i class="fa-solid fa-eye"></i>You're a viewer in this team. You can see everything shared here, but can't share or edit. Ask the owner if you need more.</div>` : `
     <div class="tm-compose">${Object.entries(KIND).map(([k, [l, ic, c]]) => `<button data-new="${k}"><span style="background:${c}"><i class="fa-solid ${ic}"></i></span><b>${k === "info" ? "Post an update" : "Share " + l.toLowerCase()}</b><small>${{ sheet: "Live, view or edit", file: "PDF, photo, doc…", chart: "From your records", info: "Notes, reports, records" }[k]}</small></button>`).join("")}</div>`}
-    <div class="flex flex-wrap gap-1.5 mt-5" id="filt">${[["all", "Everything"], ...Object.entries(KIND).map(([k, v]) => [k, v[0] + "s"])].map(([k, l]) => `<button class="tm-chip ${filter === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div>
+    ${viewer ? "" : `<div class="tm-sec"><b>Start from a template</b><small>tap one, fill in the blanks, post</small></div><div class="tm-tpls">${TPL.map((t, i) => `<button data-tpl="${i}"><span style="background:${t.c}"><i class="fa-solid ${t.i}"></i></span><b>${t.n}</b><small>${t.d}</small><i class="fa-solid fa-arrow-right tm-tgo"></i></button>`).join("")}</div>`}<div class="tm-sec"><b>Shared with the team</b><em>${items.length}</em></div><div class="flex flex-wrap gap-1.5 mt-2" id="filt">${[["all", "Everything"], ...Object.entries(KIND).map(([k, v]) => [k, v[0] + "s"])].map(([k, l]) => `<button class="tm-chip ${filter === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div>
     <div class="tm-feed mt-3">${items.length ? items.map(post).join("") : `<div class="tl-panel p-8 text-center"><span class="w-14 h-14 mx-auto rounded-full bg-ink text-lime grid place-items-center text-xl"><i class="fa-solid fa-layer-group"></i></span><p class="font-semibold mt-3">Nothing shared yet</p><p class="text-sm text-muted">${viewer ? "Things the team shares will appear here." : "Share a spreadsheet, a file, a chart or a quick update. Everyone in the team sees it here."}</p></div>`}</div>`;
 }
 function post(p) {
@@ -147,8 +188,10 @@ function settings(T) {
 // ---------- clicks ----------
 $("body").addEventListener("click", async (e) => {
   const t = e.target.closest("[data-team]"); if (t) { cur = t.dataset.team; tab = "feed"; filter = "all"; history.replaceState(null, "", "?t=" + cur); return loadDetail(); }
-  const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; draw(); return; }
+  const vb = e.target.closest("[data-view]"); if (vb) { view = vb.dataset.view; tab = view === "people" ? "people" : "feed"; if (vb.dataset.k) filter = vb.dataset.k; try { localStorage.setItem("dk_team_view", view); } catch {} draw(); return; }
+  const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; if (tab === "feed") view = view === "people" ? "feed" : view; draw(); return; }
   const f = e.target.closest("[data-f]"); if (f) { filter = f.dataset.f; draw(); return; }
+  const tp = e.target.closest("[data-tpl]"); if (tp) return shareForm("info", TPL[+tp.dataset.tpl]);
   const n = e.target.closest("[data-new]"); if (n) return shareForm(n.dataset.new);
   if (e.target.closest("#copyCode")) { try { await navigator.clipboard.writeText(detail.team.code); } catch {} return toast("Team code copied. Send it to people you want to add."); }
   if (e.target.closest("#meetNow")) return busy(e.target.closest("#meetNow"), async () => { const code = await api.m("meet:create", { teamId: cur }); location.href = "../meet.html?code=" + code; }).catch(() => {});
@@ -179,11 +222,12 @@ $("joinTeam").onclick = () => { const m = modal(`<form class="p-6"><h3 class="te
 // ---------- share ----------
 const permSeg = (def = "view") => `<div><span class="bz-label">What can the team do?</span><div class="bz-seg" data-perm><button type="button" data-v="view" class="${def === "view" ? "on" : ""}"><i class="fa-solid fa-eye mr-1"></i>View only</button><button type="button" data-v="edit" class="${def === "edit" ? "on" : ""}"><i class="fa-solid fa-pen mr-1"></i>View and edit</button></div><p class="bz-help">Viewers in the team can never edit.</p></div>`;
 const wirePerm = (el) => { const s = el.querySelector("[data-perm]"); if (!s) return () => "view"; s.onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) s.querySelectorAll("[data-v]").forEach((x) => x.classList.toggle("on", x === b)); }; return () => s.querySelector(".on")?.dataset.v || "view"; };
-async function shareForm(kind) {
+async function shareForm(kind, pre) {
   if (kind === "info") { const m = modal(`<form class="p-6"><h3 class="text-xl font-semibold pr-10">Post an update</h3><p class="text-sm text-muted mt-1">Daily reports, notes, prices, instructions… kept as a record for the team.</p>
       <label class="bz-label mt-5" for="it">Title</label><input id="it" class="bz-input" placeholder="e.g. Sales report, Monday" required maxlength="140">
       <label class="bz-label mt-3" for="ib">Details</label><textarea id="ib" class="bz-input" rows="7" placeholder="Write it here. Use **bold** and - lists."></textarea><div class="mt-3">${permSeg("view")}</div>
       <div class="flex justify-end gap-2 mt-6"><button type="button" class="bz-btn bz-btn-ghost" data-close>Cancel</button><button class="bz-btn bz-btn-primary" data-busy="Posting…">Post</button></div></form>`, { wide: true });
+    if (pre) { m.el.querySelector("#it").value = pre.t; m.el.querySelector("#ib").value = pre.b; }
     const perm = wirePerm(m.el);
     m.el.querySelector("form").onsubmit = (e) => { e.preventDefault(); busy(m.el.querySelector("[data-busy]"), async () => { await api.m("teams:share", { teamId: cur, kind, title: m.el.querySelector("#it").value, body: m.el.querySelector("#ib").value, permission: perm() }); m.close(); toast("Posted to the team"); await loadDetail(); }).catch(() => {}); }; return; }
   if (kind === "sheet") { const sheets = await api.q("sheets:list");
@@ -254,4 +298,4 @@ loadList();
 setInterval(() => { if (!document.hidden && !document.querySelector(".bz-modal-wrap") && cur) api.q("teams:detail", { teamId: cur }, { silent: true }).then((d) => { if (d && JSON.stringify(d.feed.map((x) => x._id + (x.updatedAt || ""))) !== JSON.stringify(detail?.feed.map((x) => x._id + (x.updatedAt || "")))) { detail = d; draw(); } }).catch(() => {}); }, 15000);
 
 })();
-</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>
+</script><script src="../js/app2.js?v=1796744139000"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><link rel="stylesheet" href="../css/teams-v12.css?v=1796759979"><script src="../js/deckly.js?v=1796741365000"></script></body></html>

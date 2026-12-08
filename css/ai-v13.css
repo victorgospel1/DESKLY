@@ -1,0 +1,71 @@
+/* Deckly AI: clean centered search-style layout */
+html body.ai2 .tl-ai{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0 12px 40px!important;min-height:70vh}
+html body.ai2 .tl-ai .tl-fluid,html body.ai2 .tl-ai .ai2-deco,html body.ai2 .tl-ai .ai2-glow,html body.ai2 .tl-ai .ai2-top,html body.ai2 .tl-ai .ai2-reads,html body.ai2 .tl-ai .ai2-chips,html body.ai2 .tl-ai #suggest{display:none!important}
+html body.ai2 .tl-ai #hero{text-align:center!important;padding-top:9vh!important;max-width:800px;margin:0 auto}
+html body.ai2 .tl-ai .fx-brain{justify-content:center;display:flex}
+html body.ai2 .tl-ai .dk-aib{width:56px;height:56px;display:grid;place-items:center;background:none;border:0}
+html body.ai2 .tl-ai .dk-aib img{width:52px;height:52px}
+html body.ai2 .tl-ai .tl-ai-h{font-family:Bitter,serif!important;font-weight:500!important;font-size:38px!important;color:#111!important;margin-top:14px!important;letter-spacing:-.01em}
+html body.ai2 .tl-ai #heroSub{display:none!important}
+html body.ai2 .tl-ai .tl-aibtn{border:0!important;background:transparent!important;color:#555!important}
+html body.ai2 .tl-ai .tl-aibtn:hover{background:#f1efe8!important;border-radius:999px}
+/* tabs as small pills under the heading */
+html body.ai2 .tl-ai .tl-aiseg{background:#f4f2ea!important;border:1px solid #e4e0d3!important;border-radius:999px!important;padding:3px!important;margin:18px auto 0!important}
+html body.ai2 .tl-ai .tl-aiseg button{border-radius:999px!important;color:#333!important;background:transparent!important}
+html body.ai2 .tl-ai .tl-aiseg button.on{background:#fff!important;color:#111!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* composer */
+html body.ai2 .tl-ai .tl-composer{background:#fff!important;border:1px solid #e4e0d3!important;border-radius:22px!important;box-shadow:0 2px 12px rgba(31,61,54,.07)!important;padding:16px 18px 12px!important}
+html body.ai2 .tl-ai .tl-q{font-size:16px}
+html body.ai2 .tl-ai .tl-send{background:#111!important;color:#c9f03f!important;border:0!important;border-radius:50%!important}
+html body.ai2 .tl-ai .tl-cbtn,html body.ai2 .tl-ai .tl-mode{border:0!important;background:#f4f2ea!important;color:#222!important;border-radius:999px!important}
+html body.ai2 .tl-ai .tl-mode{background:transparent!important}
+/* two soft cards underneath */
+html body.ai2 .tl-ai .ai2-stack{display:grid!important;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;height:auto!important;position:static!important}
+html body.ai2 .tl-ai .ai2-card.c2{display:none!important}
+@media(max-width:700px){html body.ai2 .tl-ai .ai2-stack{grid-template-columns:1fr}}
+html body.ai2 .tl-ai .ai2-card{position:static!important;transform:none!important;width:auto!important;opacity:1!important;border:1px solid #e4e0d3!important;background:#f7f5ee!important;border-radius:16px!important;box-shadow:none!important;text-align:left}
+html body.ai2 .tl-ai .ai2-card:hover{background:#f0f7d6!important;border-color:#c9f03f!important}
+html body.ai2 .tl-ai .ai2-tag{background:#c9f03f!important;color:#1f3d36!important;border-radius:999px}
+html body.ai2 .tl-ai .tl-umsg{background:#1f3d36!important;color:#fff!important;border-radius:18px 18px 4px 18px!important}
+html body.ai2 .tl-ai .tl-amsg{background:#fff!important;border:1px solid #e4e0d3!important;border-radius:18px 18px 18px 4px!important;color:#111!important}
+html body.ai2 .ai2-rings,html body.ai2 .ai2-ico{display:none!important}
+html body.ai2 #hero{display:block!important;padding-top:9vh!important}
+html body.ai2 #hero #heroH.tl-ai-h{display:flex!important;flex-direction:column;align-items:center;gap:14px;font-family:Bitter,Georgia,serif!important;font-size:38px!important;font-weight:500!important;white-space:normal!important}
+html body.ai2 #hero #heroH.tl-ai-h::before{width:56px!important;height:56px!important}
+html body.ai2 .tl-ai .tl-aiseg{align-self:center!important;margin:0 0 14px!important;order:0!important}
+html body.ai2 .tl-ai .max-w-\[760px\]{max-width:800px!important}
+html body.ai2 .ai2-stack{grid-template-columns:1fr 1fr!important;margin-top:22px!important}
+html body.ai2 .ai2-stack::before{content:none!important}
+html body.ai2 .ai2-card.c2{display:none!important}
+html body.ai2 #composer,html body.ai2 .tl-composer{border:1px solid #e4e0d3!important;box-shadow:0 2px 12px rgba(31,61,54,.07)!important}
+html body.ai2 .tl-ai{border:0!important;background:transparent!important}
+html body.ai2 .tl-ai::before,html body.ai2 .tl-ai::after,html body.ai2 .tl-ai>.relative::before,html body.ai2 .tl-ai>.relative::after,html body.ai2 #hero::before,html body.ai2 #hero::after{display:none!important;content:none!important;background:none!important;box-shadow:none!important}
+html body.ai2 #ai2Stack{grid-template-columns:1fr 1fr!important;gap:14px!important}
+html body.ai2 .tl-ai .tl-aiseg{width:fit-content!important;max-width:100%}
+html body.ai2 .main,html body.ai2 #bz-main{background:#fdfcf8!important}
+html body.ai2 #ai2Stack,html body.ai2 .ai2-chips{display:none!important}
+html body.ai2 .dk-tabs-in{display:inline-flex!important;background:#f4f2ea!important;border:1px solid #e4e0d3!important;border-radius:999px!important;padding:2px!important;margin:0 0 0 6px!important;width:auto!important;align-self:center!important}
+html body.ai2 .dk-tabs-in button{padding:7px 14px!important;font-size:14px;font-weight:500}
+html body.ai2 .dk-tabs-in button.on{background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html body.ai2 .dk-tabs-in .fx-flower{display:none}
+html body.ai2 #composer{border-radius:22px!important;padding:20px 22px 14px!important;min-height:150px}
+html body.ai2 .dk-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px;order:4}
+@media(max-width:700px){html body.ai2 .dk-cards{grid-template-columns:1fr}}
+html body.ai2 .dk-cards button{text-align:left;background:#f4f2ea;border:1px solid #e4e0d3;border-radius:14px;padding:16px 18px}
+html body.ai2 .dk-cards button:hover{background:#f0f7d6;border-color:#c9f03f}
+html body.ai2 .dk-cards b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;color:#111}
+html body.ai2 .dk-cards b i{color:#e4572e}
+html body.ai2 .dk-cards em{font-style:normal;font-size:10px;font-weight:700;background:#c9f03f;color:#1f3d36;border-radius:999px;padding:2px 8px}
+html body.ai2 .dk-cards small{display:block;margin-top:6px;font-size:13.5px;color:#555;line-height:1.4}
+html body.ai2 .dk-cards{width:100%;box-sizing:border-box;margin-left:0;margin-right:0}
+html body.ai2 .tl-ai .fx-sparkle,html body.ai2 .tl-ai [class*="spark"],html body.ai2 #hero>*:not(h2):not(.fx-brain){display:none!important}
+html body.ai2 .dk-cards{max-width:720px;margin:26px auto 0!important;width:auto}
+html body.ai2 #hero #heroH.tl-ai-h::after,html body.ai2 .tl-ai #hero *::after{content:none!important;display:none!important}
+/* toolbar alignment */
+html body.ai2 #composer>.flex.items-center{display:flex!important;align-items:center!important;gap:8px!important;margin-top:14px!important;padding-top:12px;border-top:1px solid #efece2}
+html body.ai2 #composer .tl-cbtn,html body.ai2 #composer .tl-send{width:38px!important;height:38px!important;min-width:38px;padding:0!important;display:grid!important;place-items:center;flex:none}
+html body.ai2 #composer .dk-tabs-in{height:38px;box-sizing:border-box;margin:0!important;flex:none}
+html body.ai2 #composer .dk-tabs-in button{height:32px;padding:0 14px!important;display:inline-flex;align-items:center;gap:6px;line-height:1}
+html body.ai2 #composer #mode,html body.ai2 #composer .tl-mode{height:38px!important;box-sizing:border-box;appearance:none;-webkit-appearance:none;background:#f4f2ea url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 12px center!important;border:1px solid #e4e0d3!important;border-radius:999px!important;padding:0 32px 0 16px!important;font-size:13.5px!important;font-weight:600!important;color:#111!important;width:auto!important;margin-left:auto;cursor:pointer}
+html body.ai2 #composer .flex-1{display:none}
+html body.ai2 #composer #mic{background:#f4f2ea!important}

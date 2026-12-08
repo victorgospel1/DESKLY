@@ -105,7 +105,7 @@
 
 
 /* load the intro (js/intro.js + css/intro.css) */
-(function () { try { const R = location.pathname.replace(/\/(app|admin)\/.*$/, "/"); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = R + "css/intro.css?v=2"; document.head.appendChild(l); const s = document.createElement("script"); s.src = R + "js/intro.js?v=2"; document.body.appendChild(s); } catch (e) {} })();
+(function () { try { const R = location.pathname.replace(/\/(app|admin)\/.*$/, "/").replace(/[^/]*$/, ""); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = R + "css/intro.css?v=2"; document.head.appendChild(l); const s = document.createElement("script"); s.src = R + "js/intro.js?v=2"; document.body.appendChild(s); } catch (e) {} })();
 
 /* page-to-page fade */
 document.addEventListener("click", (e) => {
@@ -115,3 +115,35 @@ document.addEventListener("click", (e) => {
   e.preventDefault(); document.documentElement.classList.add("dk-leave"); setTimeout(() => { location.href = a.href; }, 200);
 });
 addEventListener("pageshow", () => document.documentElement.classList.remove("dk-leave"));
+
+/* small-screen menu: the desktop sidebar itself (help card, HOME / TOOLS rows, picture card); tapping a row opens its pages */
+(function () {
+  const R = location.pathname.replace(/\/(app|admin)\/.*$/, "/").replace(/[^/]*$/, "");
+  function build(late) {
+    const box = document.getElementById("tl-side-mobile"); if (!box || box.dataset.mn) return;
+    const rail = document.querySelector(".tl-rail"); const btns = rail ? [...rail.querySelectorAll(".fx-groups .tl-r")] : [];
+    if (!late && !(rail && rail.querySelector(".d-hey") && btns.length)) return; box.dataset.mn = "1";
+    const secs = []; [...box.children].forEach((c) => { if (c.classList.contains("tl-mh")) secs.push({ t: c.textContent.trim(), items: [] }); else if (c.matches("a.tl-item") && secs.length) secs[secs.length - 1].items.push(c); });
+    const dark = document.documentElement.dataset.theme === "dark";
+    const row = (sec, i, b) => {
+      const ic = b ? (b.querySelector("span") || {}).innerHTML || "" : '<i class="fa-solid fa-circle"></i>';
+      const on = sec.items.some((a) => a.classList.contains("on")) || (b && b.classList.contains("on"));
+      return `<div class="sb-g${on ? " open" : ""}"><button type="button" class="sb-r${on ? " on" : ""}"><span>${ic}</span><b>${b ? ((b.querySelector("b") || {}).textContent || sec.t) : sec.t}</b></button><div class="sb-sub">${sec.items.map((a) => `<a href="${a.getAttribute("href")}" class="${a.classList.contains("on") ? "on" : ""}">${(a.querySelector("span") || a).textContent.trim()}</a>`).join("")}</div></div>`;
+    };
+    const rows = secs.map((sec, i) => { const b = btns.find((x) => (x.getAttribute("title") || "").toLowerCase() === sec.t.toLowerCase()) || btns[i]; return row(sec, i, b); });
+    const k = Math.min(5, rows.length);
+    box.innerHTML = `<div class="sb-top"><a class="d-hey" href="${R}app/ai.html"><div><b>Hey, Need help?&#128075;</b><span>Just ask me anything!</span></div><i class="fa-solid fa-arrow-up-right-from-square"></i></a><button type="button" class="mn-x" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="sb-lab">HOME</div>${rows.slice(0, k).join("")}
+      ${rows.length > k ? `<div class="sb-lab"><span>TOOLS</span><a href="${R}app/tools.html" title="All tools">+</a></div>${rows.slice(k).join("")}` : ""}
+      <div class="mn-pw"><div class="d-pic"><a class="d-pic-a" href="${R}app/help.html"><span class="dp-pat"><img class="dp-mark" src="${R}img/deckly-mark.svg" alt="" width="40" height="40"></span><span class="dp-b"><b>Grow your business faster</b><small>Tips, updates and new features</small><span class="dp-go">See what is new <i class="fa-solid fa-arrow-right"></i></span></span></a></div></div>
+      <div class="mn-foot">
+      <div class="mn-two"><a href="${R}app/help.html" class="mn-fl"><i class="fa-regular fa-circle-question"></i>Help</a><button type="button" class="mn-fl out" data-out><i class="fa-solid fa-arrow-right-from-bracket"></i>Log out</button></div></div>`;
+    box.addEventListener("click", (e) => {
+      if (e.target.closest(".mn-x")) { document.getElementById("bz-scrim").click(); return; }
+      const r = e.target.closest(".sb-r"); if (r) { const g = r.parentElement, o = g.classList.contains("open"); box.querySelectorAll(".sb-g").forEach((x) => { x.classList.remove("open"); }); if (!o) g.classList.add("open"); return; }
+      const m = e.target.closest("[data-mm]"); if (m) { const b = document.querySelector('.fx-mode [data-mode="' + m.dataset.mm + '"]'); if (b) b.click(); box.querySelectorAll("[data-mm]").forEach((x) => x.classList.toggle("on", x === m)); return; }
+      if (e.target.closest("[data-out]")) { const o = document.getElementById("bz-logout"); if (o) o.click(); }
+    });
+  }
+  let n = 0; const t = setInterval(() => { n++; build(n > 20); const b = document.getElementById("tl-side-mobile"); if ((b && b.dataset.mn) || n > 80) clearInterval(t); }, 150);
+})();

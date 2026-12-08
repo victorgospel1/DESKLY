@@ -1,0 +1,166 @@
+/* Sheets, spreadsheet editor and Analyse Excel: Deckly look */
+html body #bz-main{--sk:#111;--sl:#e4572e;--sg:#c9f03f}
+/* ---------- shared bits ---------- */
+html body #bz-main .bz-btn{border-radius:99px!important;font-weight:600}
+html body #bz-main .bz-btn-primary{background:#e4572e!important;color:#fff!important;border:1.5px solid #111!important}
+html body #bz-main .bz-btn-dark{background:#111!important;color:#fff!important;border:1.5px solid #111!important}
+html body #bz-main .bz-btn-ghost{background:#fff!important;color:#111!important;border:1.5px solid #111!important}
+html body #bz-main .bz-btn-danger{background:#fff!important;color:#c4421f!important;border:1.5px solid #c4421f!important}
+html body #bz-main .bz-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #111}
+html body #bz-main .bz-btn i.text-yellow{color:#c9f03f!important}
+/* ---------- Sheets home ---------- */
+html body #bz-main #tpls{gap:14px!important}
+html body #bz-main #tpls>button.bz-panel{border:1.5px solid #111!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important;padding:18px!important;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s!important}
+html body #bz-main #tpls>button.bz-panel:hover{transform:translateY(-4px)!important;box-shadow:4px 5px 0 #111!important}
+html body #bz-main #tpls>button.bz-panel>span{background:#c9f03f!important;color:#111!important;border:1.5px solid #111;width:46px!important;height:46px!important}
+html body #bz-main #tpls>button.bz-panel:first-child>span{background:#e4572e!important;color:#fff!important}
+html body #bz-main #tpls>button.bz-panel .font-semibold{font-family:"DM Sans",Inter,sans-serif;font-size:15px}
+html body #bz-main #list>div.bz-panel{border:1.5px solid #111!important;border-radius:24px!important;background:#fff!important;box-shadow:none!important;padding:18px!important;transition:transform .25s,box-shadow .25s!important}
+html body #bz-main #list>div.bz-panel:hover{transform:translateY(-4px);box-shadow:5px 6px 0 #111!important}
+
+/* ---------- Editor: one clean white workbook card ---------- */
+html body #bz-main .wb{background:#fff;border-radius:28px;box-shadow:0 22px 50px -30px rgba(31,61,54,.35);overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.wb-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:22px 28px 16px;border-bottom:1px solid #f0efe9}
+html body #bz-main .wb-head a[aria-label="Back to spreadsheets"]{width:36px;height:36px;border:0!important;border-radius:50%!important;background:#f4f3ee!important;color:#111;display:grid;place-items:center}
+html body #bz-main .wb-head a[aria-label="Back to spreadsheets"]:hover{background:#c9f03f!important}
+.wb-head>span.w-9{width:36px!important;height:36px!important;border-radius:11px!important}
+.wb-ti{display:flex;flex-direction:column;min-width:0;flex:1}
+.wb-ti small{font:600 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9aa3b5;margin-left:10px}
+html body #bz-main .wb-title{font:600 19px Inter,sans-serif!important;letter-spacing:-.01em;color:#222;background:transparent!important;border:1px solid transparent!important;border-radius:10px!important;padding:3px 10px!important;width:100%;max-width:420px;outline:0}
+html body #bz-main .wb-title:hover{border-color:#e6e6e0!important}html body #bz-main .wb-title:focus{border-color:#e4572e!important;background:#fff!important}
+html body #bz-main #status{font-size:12px;color:#9aa3b5}
+html body #bz-main .wb-head .bz-btn{border-radius:99px!important;padding:9px 18px!important;font-size:12.5px!important;font-weight:600;border:0!important;box-shadow:0 8px 20px -10px rgba(0,0,0,.28)!important}
+html body #bz-main .wb-head .bz-btn-ghost{background:#fff!important;color:#444!important}
+html body #bz-main .wb-head .bz-btn-ghost:hover{background:#eefac0!important}
+html body #bz-main .wb-head .bz-btn-primary{background:#e4572e!important;color:#fff!important}
+html body #bz-main .wb-head .bz-btn-danger{width:36px;height:36px;padding:0!important;display:grid;place-items:center;background:#fff!important;color:#e4572e!important}
+.wb-tool{display:flex;align-items:center;gap:2px;padding:10px 24px;overflow-x:auto;flex-wrap:nowrap}
+html body #bz-main .wb-tool .bz-tb{width:32px;height:32px;border-radius:8px!important;display:inline-grid;place-items:center;flex:none;color:#6b7280;font-size:13px;transition:background .15s}
+html body #bz-main .wb-tool .bz-tb.text-sm{width:auto;padding:0 10px;font-size:12px;font-weight:500}
+html body #bz-main .wb-tool .bz-tb:hover{background:#f1f1ec!important;color:#111}
+html body #bz-main .wb-tool .bz-tb.on{background:#fdeadf!important;color:#e4572e!important}
+html body #bz-main .wb-tool .bz-tb.text-green{color:#6b7280!important}
+html body #bz-main .wb-tool .bg-line{background:#e8e8e2!important;height:20px!important;margin:0 8px!important}
+html body #bz-main .wb-tool select{border:1px solid #e6e6e0!important;border-radius:8px!important;background:#fff!important;font-size:12px!important;padding:6px 10px!important;color:#555;box-shadow:none!important}
+.wb-fx{display:flex;align-items:center;gap:0;margin:0 24px 14px;border:1px solid #e6e6e0;border-radius:10px;background:#fff;overflow:hidden}
+html body #bz-main #ref{width:78px;height:38px;display:grid;place-items:center;font:600 12.5px Inter,sans-serif;color:#555;background:#fff!important;border-right:1px solid #e6e6e0;border-radius:0!important}
+html body #bz-main #ref+span{color:#9aa3b5!important;font:italic 500 12px Inter,sans-serif;padding:0 12px}
+html body #bz-main #fx{font:400 13px Inter,sans-serif;border:0!important;box-shadow:none!important;background:transparent!important}
+.wb-ck,.wb-cx{width:36px;height:38px;border:0;background:transparent;cursor:pointer;font-size:13px}.wb-ck{color:#e4572e}.wb-cx{color:#e4572e;opacity:.8}.wb-ck:hover,.wb-cx:hover{background:#fdeadf}
+html body #bz-main .wb .bz-gridwrap{border:0!important;border-top:1px solid #efeee8!important;border-radius:0!important;box-shadow:none!important;background:#fff;max-height:calc(100vh - 380px)}
+html body #bz-main .bz-grid th,html body #bz-main .bz-grid td{border-right:1px solid #eeede8!important;border-bottom:1px solid #eeede8!important;font-family:Inter,sans-serif}
+html body #bz-main .bz-grid thead th{background:#fff!important;color:#8a93a4!important;font:600 11px Inter,sans-serif!important;letter-spacing:.04em}
+html body #bz-main .bz-grid tbody th{background:#fff!important;color:#9aa3b5!important;font:500 11px Inter,sans-serif!important}
+html body #bz-main .bz-grid thead th.hl,html body #bz-main .bz-grid tbody th.hl{background:#fff!important;color:#e4572e!important}
+html body #bz-main .bz-grid td.sel{background:#fdf1e9!important}
+html body #bz-main .bz-grid td.act{outline:2px solid #e4572e!important;outline-offset:-2px;background:#fff!important}
+html body #bz-main .bz-grid td.err{color:#c4421f}
+.wb-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 28px;background:#f7f7f3;border-top:1px solid #efeee8;font-size:12px;color:#8a93a4}
+.wb-foot b{color:#222}
+@media(max-width:640px){.wb-head{padding:16px}.wb-tool{padding:8px 12px}.wb-fx{margin:0 12px 12px}.wb-foot{padding:10px 16px}}
+/* ---------- Analyse Excel ---------- */
+html body #bz-main .ax-start{gap:20px!important;align-items:stretch}
+html body #bz-main .ax-drop{border:2px dashed #111!important;border-radius:28px!important;background:#faf9f5!important;box-shadow:none!important;transition:background .2s,transform .2s!important}
+html body #bz-main .ax-drop:hover{background:#f3f9d9!important;transform:translateY(-2px)}
+html body #bz-main .ax-drop-ic{width:76px!important;height:76px!important;border-radius:50%!important;background:#c9f03f!important;color:#111!important;border:1.5px solid #111;display:grid;place-items:center;font-size:30px!important}
+html body #bz-main .ax-drop b{font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:22px;letter-spacing:-.02em}
+html body #bz-main .ax-side>*{border:1.5px solid #111!important;border-radius:24px!important;background:#fff!important;box-shadow:none!important}
+html body #bz-main .ax-what li>i{width:34px!important;height:34px!important;flex:none;border-radius:50%!important;background:#c9f03f!important;color:#111!important;display:grid;place-items:center;font-size:13px!important}
+html body #bz-main .ax-what li:nth-child(even)>i{background:#fbd5c6!important}
+html body #bz-main .ax-file{border:1.5px solid #111!important;border-radius:99px!important;background:#fff!important;box-shadow:4px 4px 0 #111!important;padding:10px 12px 10px 12px!important}
+html body #bz-main .ax-file-ic{background:#51b048!important;color:#fff!important;border:1.5px solid #111;border-radius:50%!important}
+html body #bz-main .ax-sheets button,html body #bz-main .ax-sheets a{border:1.5px solid #111!important;border-radius:99px!important;background:#fff!important;color:#111!important;font-weight:600}
+html body #bz-main .ax-sheets .on,html body #bz-main .ax-sheets [aria-selected=true]{background:#111!important;color:#c9f03f!important}
+html body #bz-main .ax-views{display:flex;flex-wrap:wrap;gap:8px;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+html body #bz-main .ax-views button{border:1.5px solid #111!important;border-radius:99px!important;background:#fff!important;color:#111!important;font-weight:600;padding:8px 16px!important;display:inline-flex;align-items:center;gap:8px;transition:background .2s}
+html body #bz-main .ax-views button:hover{background:#efefe9!important}
+html body #bz-main .ax-views button.on{background:#e4572e!important;color:#fff!important}
+html body #bz-main .ax-views button span{background:rgba(0,0,0,.1);border-radius:99px;padding:0 8px;font-size:12px}
+html body #bz-main .ax-whole,html body #bz-main .ax-card,html body #bz-main .ax-col,html body #bz-main .ax-f,html body #bz-main .ax-story,html body #bz-main .ax-fcol,html body #bz-main .ax-stats>*{border:1px solid #e3e2da!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important}
+html body #bz-main .ax-whole{border:1.5px solid #111!important;background:#eefac0!important}
+html body #bz-main .ax-pane table th{background:#f4f2ea!important;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+html body .ax-ask{border:1.5px solid #111!important;border-radius:26px 0 0 26px!important;box-shadow:-6px 6px 0 #111!important}
+html body .ax-ask-ic{background:#1f3d36!important;color:#c9f03f!important;border-radius:50%!important}
+html[data-theme=dark] body #bz-main .ax-drop,html[data-theme=dark] body #bz-main .ax-side>*,html[data-theme=dark] body #bz-main .ax-file,html[data-theme=dark] body #bz-main #tpls>button.bz-panel,html[data-theme=dark] body #bz-main #list>div.bz-panel,html[data-theme=dark] body #bz-main [role=toolbar]{background:#17171a!important;border-color:#f2f2f2!important}
+html body #bz-main span.bg-ink{background:#111!important;color:#c9f03f!important;box-shadow:none!important}
+
+/* template gallery with picture covers */
+html body #bz-main .sh-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:14px}
+html body #bz-main .sh-card{position:relative;display:block;text-align:left;border:1.5px solid #111;border-radius:24px;background:#fff;overflow:hidden;cursor:pointer;padding:0;transition:transform .25s,box-shadow .25s;color:#111}
+html body #bz-main .sh-card:hover{transform:translateY(-5px);box-shadow:5px 6px 0 #111}
+.sh-cv,.sh-dcv{display:flex;justify-content:center;height:150px;position:relative;overflow:hidden;border-bottom:0}
+.orange.sh-card .sh-cv,.sh-dcv.orange{background:#e4572e}.lime.sh-card .sh-cv,.sh-dcv.lime{background:#c9f03f}.forest.sh-card .sh-cv,.sh-dcv.forest{background:#1f3d36}.cream.sh-card .sh-cv,.sh-dcv.cream{background:#f5e9df}
+.sh-cv img,.sh-dcv img{height:100%;width:auto;max-width:none;transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%}
+.sh-card:hover .sh-cv img,.sh-doc:hover .sh-dcv img{transform:scale(1.07)}
+.sh-ic{position:absolute;left:14px;top:128px;width:40px;height:40px;border-radius:50%;background:#fff;border:1.5px solid #111;display:grid;place-items:center;font-size:15px;z-index:2;color:#111}
+.sh-card:first-child .sh-ic{background:#111;color:#c9f03f}
+.sh-bd{display:block;padding:30px 16px 16px;border-top:1.5px solid #111;background:#fff}.sh-bd b{display:block;font:600 15.5px "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.01em}.sh-bd small{display:block;margin-top:3px;font:400 12.5px/1.4 "DM Sans",Inter,sans-serif;color:#777}
+html body #bz-main .sh-doc{padding:0!important;display:block!important;overflow:hidden}
+.sh-dcv{height:110px;border-bottom:1.5px solid #111}.sh-dcv span{position:absolute;left:12px;bottom:10px;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #111;display:grid;place-items:center;font-size:13px;color:#111}
+.sh-dbd{display:flex;align-items:center;gap:10px;padding:14px 16px}
+@media(max-width:520px){html body #bz-main .sh-gal{grid-template-columns:1fr 1fr;gap:12px}.sh-cv{height:110px}.sh-ic{top:88px;width:34px;height:34px;font-size:13px}.sh-bd{padding:26px 12px 14px}}
+html body #bz-main .ax-what{overflow:hidden;position:relative}
+.ax-pic2{display:block;width:100%;height:130px;object-fit:contain;background:#c9f03f;border-bottom:1.5px solid #111}
+html body #bz-main .ax-what{padding:0 0 20px!important;color:#111!important}
+html body #bz-main .ax-what>*:not(img){margin-left:20px!important;margin-right:20px!important}
+html body #bz-main .ax-what>.tl-eyebrow{display:block;color:#888!important}
+html body #bz-main .ax-what li,html body #bz-main .ax-what li span{color:#555!important}
+html body #bz-main .ax-what li b{display:block;color:#111!important;font-weight:600}
+html body #bz-main .ax-what .ax-pic2{width:100%!important;margin:0 0 14px!important;height:130px}
+html body #bz-main .ax-side>.ax-from{padding:16px 20px!important}
+
+/* colour pop-ups: never clipped, never under the formula bar */
+html body #bz-main .wb{overflow:visible}
+.wb-head{border-radius:28px 28px 0 0}.wb-foot{border-radius:0 0 28px 28px}
+html body #bz-main .wb .bz-gridwrap{overflow:auto}
+html body #bz-main .wb-tool{overflow:visible!important;flex-wrap:wrap!important;position:relative;z-index:30}
+html body #bz-main .wb-tool .relative{position:relative;z-index:31}
+html body #bz-main .wb-tool .relative>div.absolute{z-index:80!important;top:100%!important;padding-top:6px!important}
+html body #bz-main .wb-tool .relative>div.absolute .bz-panel{background:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 18px 40px -12px rgba(0,0,0,.28)!important;padding:10px!important;gap:8px!important}
+html body #bz-main .wb-tool .bz-sw{width:24px;height:24px;border-radius:50%!important;border:1px solid #e6e6e0!important;box-shadow:none!important;transition:transform .12s}
+html body #bz-main .wb-tool .bz-sw:hover{transform:scale(1.15)}
+html body #bz-main .wb-fx{position:relative;z-index:1}
+
+/* bigger workbook */
+html body #bz-main .wb .bz-gridwrap{max-height:calc(100vh - 235px)!important;min-height:560px!important}
+html body #bz-main .bz-grid{font-size:14.5px}
+html body #bz-main .bz-grid th,html body #bz-main .bz-grid td{height:36px!important;padding:0 10px!important}
+html body #bz-main .bz-grid tbody th{width:52px}
+html body #bz-main .wb-head{padding:26px 34px 18px}.wb-tool{padding:12px 30px}.wb-fx{margin:0 30px 16px}.wb-foot{padding:14px 34px}
+html body #bz-main .wb-tool .bz-tb{width:36px;height:36px;font-size:14.5px}
+html body #bz-main #ref,html body #bz-main #fx{height:44px;font-size:14px}
+html body #bz-main .wb-title{font-size:21px!important}
+@media(max-width:640px){html body #bz-main .wb .bz-gridwrap{min-height:420px!important;max-height:calc(100vh - 300px)!important}.wb-head{padding:16px}.wb-fx{margin:0 12px 12px}.wb-tool{padding:8px 12px}}
+
+/* saved spreadsheets: file cards */
+html body #bz-main #list{gap:16px!important;margin-top:16px!important}
+html body #bz-main .sh-file{background:#fff;border-radius:26px;padding:10px;box-shadow:0 14px 30px -22px rgba(31,61,54,.4);transition:transform .22s,box-shadow .22s;display:flex;flex-direction:column;min-width:0}
+html body #bz-main .sh-file:hover{transform:translateY(-4px);box-shadow:0 22px 36px -22px rgba(31,61,54,.5)}
+.sh-fc{display:block;position:relative;height:120px;border-radius:18px;overflow:hidden;background:#c9f03f}
+.sh-fc.orange{background:#e4572e}.sh-fc.cream{background:#f1e7dc}.sh-fc.forest{background:#1f3d36}
+.sh-sheet{position:absolute;left:20px;right:20px;top:22px;bottom:-14px;border-radius:12px 12px 0 0;background:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.35);overflow:hidden;background-image:linear-gradient(#eeede8 1px,transparent 1px),linear-gradient(90deg,#eeede8 1px,transparent 1px);background-size:100% 20px,64px 100%;background-position:0 28px,0 0;transition:transform .3s}
+.sh-sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:28px;background:#111}
+.sh-fc.cream .sh-sheet::before,.sh-fc.lime .sh-sheet::before{background:#111}.sh-fc.orange .sh-sheet::before{background:#1f3d36}.sh-fc.forest .sh-sheet::before{background:#c9f03f}
+.sh-sheet i{position:absolute;height:10px;border-radius:6px;background:#e4572e;top:40px;left:12px;width:46px;opacity:.9}.sh-sheet i:nth-child(2){top:60px;width:30px;background:#111;opacity:.8}.sh-sheet i:nth-child(3){top:80px;left:76px;width:52px;background:#c9f03f}
+.sh-file:hover .sh-sheet{transform:translateY(-6px)}
+.sh-fb{padding:14px 8px 6px;display:flex;flex-direction:column;gap:10px;flex:1}
+.sh-ft{display:block;color:#111;text-decoration:none}.sh-ft b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 17px/1.25 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.sh-fm{display:flex;flex-wrap:wrap;gap:6px}.sh-fm span{display:inline-flex;gap:6px;align-items:center;background:#f4f3ee;border-radius:99px;padding:5px 11px;font-size:12px;color:#666}.sh-fm i{font-size:11px;color:#999}
+.sh-fa{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px}
+.sh-fo{flex:1;text-align:center;background:#111;color:#fff;border-radius:99px;padding:10px 0;font-size:13px;font-weight:600;text-decoration:none;transition:.15s}.sh-fo:hover{background:#c9f03f;color:#111}
+.sh-fa button{width:38px;height:38px;border-radius:50%;border:0;background:#f4f3ee;color:#111;cursor:pointer;font-size:13px;flex:none;transition:.15s}.sh-fa button:hover{background:#c9f03f}.sh-fa button.del{color:#e4572e}.sh-fa button.del:hover{background:#fde4dc}
+
+/* saved spreadsheets: pill rows */
+html body #bz-main #list{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
+html body #bz-main .sh-file{flex-direction:row!important;align-items:center;gap:16px;border-radius:99px!important;padding:8px 14px 8px 8px!important}
+html body #bz-main .sh-file:hover{transform:translateY(-2px)}
+html body #bz-main .sh-fc{width:60px;height:60px;flex:none;border-radius:50%!important;display:grid;place-items:center}
+html body #bz-main .sh-fc img{width:34px;height:34px;object-fit:contain}
+html body #bz-main .sh-fb{flex:1;min-width:0;flex-direction:row!important;align-items:center;padding:0!important;gap:12px!important}
+html body #bz-main .sh-ft{flex:1;min-width:0}
+html body #bz-main .sh-ft b{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+html body #bz-main .sh-ft small{display:block;color:#8a8a82;font-size:12.5px;margin-top:2px}
+html body #bz-main .sh-fm{display:none}
+html body #bz-main .sh-fa{margin:0!important;padding:0!important;flex:none}
+html body #bz-main .sh-fo{flex:none;padding:10px 22px}
+@media(max-width:560px){html body #bz-main .sh-file{border-radius:28px!important;flex-wrap:wrap}html body #bz-main .sh-fb{flex-wrap:wrap}html body #bz-main .sh-fa{width:100%}html body #bz-main .sh-fo{flex:1}}

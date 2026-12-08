@@ -437,7 +437,7 @@ window.SheetExplain = (() => {
     else s.push("Nothing looks wrong with it.");
     return s;
   }
-  // compact text version of everything, for Tally AI
+  // compact text version of everything, for Deckly AI
   function forAI(fileName, profiles, sheets) {
     let out = `FILE: ${fileName}\n`;
     profiles.forEach((p, i) => {

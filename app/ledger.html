@@ -6,27 +6,27 @@
 <title>Ledger · Deckly</title>
 <meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
 <meta name="theme-color" content="#F7F7F5">
-<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<script>(function(){try{var p="light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
 <link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
-<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/app.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/site.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796737613">
 <script src="/vendor/convex/browser.bundle.js"></script>
-<script src="../js/config.js?v=9.1796717299"></script>
-<script src="../js/core.js?v=9.1796717299"></script>
-<script src="../js/motion.js?v=9.1796717299"></script>
-<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script>
-<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="stylesheet" href="../css/lt.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<script src="../js/config.js?v=9.1796737613"></script>
+<script src="../js/core.js?v=1796741365000"></script>
+<script src="../js/motion.js?v=9.1796737613"></script>
+<script src="../js/kit.js?v=9.1796737613"></script><script src="/vendor/xlsx.full.min.js"></script><script src="/vendor/pdf.min.js"></script><script src="../js/statement.js?v=9.1796737613"></script><script src="../js/modules.js?v=1796751241"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796737613"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="stylesheet" href="../css/lt.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/statement.css?v=9.1796737613"><link rel="stylesheet" href="../css/deckly.css?v=1796748350000"></head>
 <body>
 <main id="bz-main" hidden>
 <div class="lg2">
 <div class="lg2-hd">
   <div><h2>Ledger</h2><p>Every sale and expense, day by day.</p></div>
-  <div class="lg2-act"><select id="range" class="lg2-sel" aria-label="Period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="month" selected>This month</option><option value="lastmonth">Last month</option><option value="90">Last 3 months</option><option value="year">This year</option></select>
+  <div class="lg2-act"><button type="button" id="impSt" class="lg2-imp"><i class="fa-solid fa-building-columns"></i>Import statement</button><select id="range" class="lg2-sel" aria-label="Period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="month" selected>This month</option><option value="lastmonth">Last month</option><option value="90">Last 3 months</option><option value="year">This year</option></select>
   <div class="dk-combo"><div class="dk-sw" id="addSw" data-mode="sale"><button type="button" class="lab on" data-m="sale">Sale</button><span class="knob" role="switch" aria-label="Sale or expense" tabindex="0"></span><button type="button" class="lab" data-m="expense">Expense</button></div><button id="addGo" data-add="sale" class="dk-addgo"><i class="fa-solid fa-plus"></i><span>Add sale</span></button></div><button id="csv" class="lg2-ic" title="Download CSV"><i class="fa-solid fa-download"></i></button></div>
 </div>
 <div id="sum" class="lg2-kp"></div>
@@ -43,6 +43,7 @@
 const me = await BZ.boot({ page: "ledger", title: "Ledger" });
 const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, empty } = BZ;
 
+document.getElementById("impSt").onclick = () => TLStatement.open({ onDone: load });
 document.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => Slat.entryForm({ type: b.dataset.add, onSaved: load })));
 (function(){ const w=document.getElementById("addSw"), go=document.getElementById("addGo");
   const set=(m)=>{ w.dataset.mode=m; go.dataset.add=m; w.querySelectorAll(".lab").forEach((b)=>b.classList.toggle("on",b.dataset.m===m)); go.querySelector("i").className="fa-solid "+(m==="sale"?"fa-plus":"fa-minus"); go.querySelector("span").textContent="Add "+m; };
@@ -108,4 +109,4 @@ async function load() { const [f, t] = range(); const r = await api.q("ledger:li
 load();
 
 })();
-</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/art2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>
+</script><script src="../js/app2.js?v=1796744139000"></script><script src="../js/art2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796741365000"></script></body></html>

@@ -51,6 +51,7 @@
     if (side && mob && mob.children.length && window.BZ && BZ.me) { clearInterval(t); build(side, mob); } else if (++tries > 200) clearInterval(t);
   }, 100);
   function build(side, mob) {
+    return; /* the phone drawer is built in deckly.js (same look as the desktop sidebar) */
     if (side.dataset.nv) return; side.dataset.nv = "1";
     const me = BZ.me || {}, biz = (me.businessName || me.name || "Your business").trim();
     const col = /^#E4572E$/i.test(me.bannerColor || "") || !me.bannerColor ? "#E4572E" : me.bannerColor;

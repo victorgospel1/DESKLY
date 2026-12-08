@@ -6,28 +6,29 @@
 <title>Spreadsheet · Deckly</title>
 <meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
 <meta name="theme-color" content="#F7F7F5">
-<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<script>(function(){try{var p="light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
 <link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
-<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/app.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/site.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796737613">
 <script src="/vendor/convex/browser.bundle.js"></script>
-<script src="../js/config.js?v=9.1796717299"></script>
-<script src="../js/core.js?v=9.1796717299"></script>
-<script src="../js/motion.js?v=9.1796717299"></script>
-<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="/vendor/xlsx.full.min.js"></script><script src="../js/sheet-engine.js?v=9.1796717299"></script><script src="../js/sheet-editor.js?v=9.1796717299"></script>
-<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<script src="../js/config.js?v=9.1796737613"></script>
+<script src="../js/core.js?v=1796741365000"></script>
+<script src="../js/motion.js?v=9.1796737613"></script>
+<script src="../js/kit.js?v=9.1796737613"></script><script src="../js/modules.js?v=1796751241"></script><script src="/vendor/xlsx.full.min.js"></script><script src="../js/sheet-engine.js?v=9.1796737613"></script><script src="../js/sheet-editor.js?v=9.1796753238"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796737613"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796748350000"></head>
 <body>
 <main id="bz-main" hidden>
+<div class="wb">
 
-<div class="flex flex-wrap items-center gap-3">
+<div class="wb-head">
   <a href="sheets.html" class="w-9 h-9 grid place-items-center rounded-lg border border-line bg-white" aria-label="Back to spreadsheets"><i class="fa-solid fa-arrow-left"></i></a>
   <span class="w-9 h-9 rounded-lg grid place-items-center text-white" style="background:#E4572E"><i class="fa-solid fa-table-cells"></i></span>
-  <input id="title" class="font-display font-bold text-xl bg-transparent border border-transparent hover:border-line focus:border-ledger focus:bg-white rounded-lg px-2 py-1 min-w-0 flex-1 sm:flex-none sm:w-80 outline-none" aria-label="Spreadsheet name">
+  <div class="wb-ti"><small>Workbook</small><input id="title" class="wb-title" aria-label="Spreadsheet name"></div>
   <span id="status" class="text-sm text-muted"><i class="fa-solid fa-check text-green mr-1.5"></i>Saved</span>
   <div class="ml-auto flex flex-wrap gap-2">
     <button id="help" class="bz-btn bz-btn-ghost bz-btn-sm"><i class="fa-solid fa-square-root-variable"></i><span class="hidden sm:inline">Formulas</span></button>
@@ -40,7 +41,7 @@
     <button id="del" class="bz-btn bz-btn-danger bz-btn-sm" aria-label="Delete spreadsheet"><i class="fa-solid fa-trash"></i></button>
   </div>
 </div>
-<div class="bz-panel mt-4 px-2 py-1.5 flex flex-wrap items-center gap-0.5" role="toolbar" aria-label="Formatting">
+<div class="wb-tool" role="toolbar" aria-label="Formatting">
   <button class="bz-tb" id="tb-undo" title="Undo (Ctrl+Z)" aria-label="Undo"><i class="fa-solid fa-rotate-left"></i></button>
   <button class="bz-tb" id="tb-redo" title="Redo (Ctrl+Y)" aria-label="Redo"><i class="fa-solid fa-rotate-right"></i></button>
   <span class="w-px h-6 bg-line mx-1"></span>
@@ -64,13 +65,14 @@
   <button class="bz-tb text-sm" id="tb-addrows" title="Add 20 rows">+20 rows</button>
   <button class="bz-tb text-sm" id="tb-addcol" title="Add column">+ column</button>
 </div>
-<div class="flex items-stretch mt-2 bz-panel !rounded-xl overflow-hidden">
+<div class="wb-fx">
   <span id="ref" class="w-24 shrink-0 grid place-items-center text-sm font-semibold border-r border-line bg-paper">A1</span>
   <span class="px-3 grid place-items-center text-green font-bold italic">fx</span>
-  <input id="fx" class="flex-1 min-w-0 px-2 py-2 outline-none text-sm" placeholder="Type a value or a formula like =SUM(B2:B10)" aria-label="Formula bar">
+  <input id="fx" class="flex-1 min-w-0 px-2 py-2 outline-none text-sm" placeholder="Type a value or a formula like =SUM(B2:B10)" aria-label="Formula bar"><button type="button" id="fx-ok" class="wb-ck" title="Accept (Enter)" aria-label="Accept"><i class="fa-solid fa-check"></i></button><button type="button" id="fx-no" class="wb-cx" title="Cancel (Esc)" aria-label="Cancel"><i class="fa-solid fa-xmark"></i></button>
 </div>
-<div id="wrap" class="bz-gridwrap mt-2 outline-none"><table id="grid" class="bz-grid"></table></div>
-<div class="flex justify-between text-sm text-muted mt-2 px-1"><span id="stats"></span><span class="hidden sm:inline">Double-click or start typing to edit · Click cells while writing a formula</span></div>
+<div id="wrap" class="bz-gridwrap outline-none"><table id="grid" class="bz-grid"></table></div>
+<div class="wb-foot"><span id="stats"></span><span class="hidden sm:inline">Double-click or start typing to edit · Click cells while writing a formula</span></div>
+</div>
 </main>
 <script>
 (async () => {
@@ -79,7 +81,7 @@ const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, 
 
 const id = param("id"); if (!id) { location.href = "sheets.html"; return; }
 (document.querySelector("header h1") || {}).textContent = "Spreadsheets";
-try { await SheetEditor(id); } catch (e) { toast(e.message, "err"); }
+try { await SheetEditor(id); const fx = document.getElementById("fx"), key = (k) => fx.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })); document.getElementById("fx-ok").onclick = () => key("Enter"); document.getElementById("fx-no").onclick = () => key("Escape"); } catch (e) { toast(e.message, "err"); }
 
 })();
-</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>
+</script><script src="../js/app2.js?v=1796744139000"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><link rel="stylesheet" href="../css/sheets-v9.css?v=9.1796754291"><script src="../js/deckly.js?v=1796741365000"></script></body></html>

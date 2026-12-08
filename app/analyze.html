@@ -6,21 +6,21 @@
 <title>Analyse Excel · Deckly</title>
 <meta name="description" content="Deckly is one app for all your work: tasks, invoices, expenses, receipts, clients, files and your money, set up for your job.">
 <meta name="theme-color" content="#F7F7F5">
-<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<script>(function(){try{var p="light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
 <link rel="icon" type="image/svg+xml" href="/img/icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
-<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/site.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/app.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/site.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/dark.css?v=9.1796737613">
 <script src="/vendor/convex/browser.bundle.js"></script>
-<script src="../js/config.js?v=9.1796717299"></script>
-<script src="../js/core.js?v=9.1796717299"></script>
-<script src="../js/motion.js?v=9.1796717299"></script>
-<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="/vendor/xlsx.full.min.js"></script><script src="/vendor/chart.umd.min.js"></script><script src="../js/sheet-engine.js?v=9.1796717299"></script><script src="../js/sheet-explain.js?v=9.1796717299"></script>
-<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<script src="../js/config.js?v=9.1796737613"></script>
+<script src="../js/core.js?v=1796741365000"></script>
+<script src="../js/motion.js?v=9.1796737613"></script>
+<script src="../js/kit.js?v=9.1796737613"></script><script src="../js/modules.js?v=1796751241"></script><script src="/vendor/xlsx.full.min.js"></script><script src="/vendor/chart.umd.min.js"></script><script src="../js/sheet-engine.js?v=9.1796737613"></script><script src="../js/sheet-explain.js?v=9.1796737613"></script>
+<link rel="stylesheet" href="../css/tw.css?v=9.1796737613"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796748350000"></head>
 <body>
 <main id="bz-main" hidden>
 
@@ -41,13 +41,14 @@
   <div class="ax-side">
     <div class="ax-from"><span class="bz-label">Or explain one of my spreadsheets</span><select id="saved" class="bz-input"><option value="">Choose a spreadsheet…</option></select></div>
     <div class="ax-what">
+      <img class="ax-pic2" src="../img/tours/c/t4-lime.jpg" alt="" loading="lazy">
       <span class="tl-eyebrow">What you get</span>
       <ul>
         <li><i class="fa-solid fa-align-left"></i><span><b>The story of the file</b>What it is, what's in it, and the key numbers</span></li>
         <li><i class="fa-solid fa-table-columns"></i><span><b>Every column explained</b>Type, totals, blanks and the most common values</span></li>
         <li><i class="fa-solid fa-square-root-variable"></i><span><b>Every formula in plain English</b>=D5*E5 becomes “Qty × Unit price”</span></li>
         <li><i class="fa-solid fa-triangle-exclamation"></i><span><b>Mistakes to fix</b>Errors, copies, typed-in totals, numbers saved as text</span></li>
-        <li><i class="fa-solid fa-wand-magic-sparkles"></i><span><b>Ask Tally AI</b>Questions about the file, answered from every cell</span></li>
+        <li><i class="fa-solid fa-wand-magic-sparkles"></i><span><b>Ask Deckly AI</b>Questions about the file, answered from every cell</span></li>
       </ul>
     </div>
   </div>
@@ -57,7 +58,7 @@
   <div class="ax-file">
     <span class="ax-file-ic"><i class="fa-solid fa-file-excel"></i></span>
     <div class="min-w-0 flex-1"><b id="fname">file.xlsx</b><small id="fmeta"></small></div>
-    <button class="bz-btn bz-btn-dark" id="askBtn"><i class="fa-solid fa-wand-magic-sparkles text-yellow"></i>Ask Tally AI</button>
+    <button class="bz-btn bz-btn-dark" id="askBtn"><i class="fa-solid fa-wand-magic-sparkles text-yellow"></i>Ask Deckly AI</button>
     <button class="bz-btn bz-btn-ghost" id="again"><i class="fa-solid fa-rotate"></i>Another file</button>
   </div>
   <div class="ax-whole" id="whole" hidden></div>
@@ -84,11 +85,11 @@
 </section>
 
 <div class="ax-askwrap" id="askWrap" hidden>
-  <aside class="ax-ask" role="dialog" aria-label="Ask Tally AI about this file">
+  <aside class="ax-ask" role="dialog" aria-label="Ask Deckly AI about this file">
     <header><span class="ax-ask-ic"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div class="min-w-0 flex-1"><b>Ask about this file</b><small id="askFile"></small></div><button class="bz-icbtn" id="askX" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></header>
     <div class="ax-msgs" id="askMsgs"></div>
     <form id="askF" class="ax-askf"><textarea id="askIn" rows="1" placeholder="e.g. What does column F mean?" maxlength="1500"></textarea><button class="bz-btn bz-btn-primary" aria-label="Ask"><i class="fa-solid fa-arrow-up"></i></button></form>
-    <p class="ax-askfoot">Tally AI reads the whole file: every sheet, column, formula and the first rows of data.</p>
+    <p class="ax-askfoot">Deckly AI reads the whole file: every sheet, column, formula and the first rows of data.</p>
   </aside>
 </div>
 
@@ -179,7 +180,7 @@ function drawExplain(P) {
     ${P.kv ? `<section class="ax-card"><h3>Key figures<span class="fade">.</span></h3><p class="ax-sub">Each figure on this sheet and how it's worked out.</p><div class="ax-kv">${P.kv.map((k) => `<div class="${k.err ? "err" : ""}"><small>${esc(k.label)} · ${k.a}</small><b>${k.err ? esc(String(k.v)) : esc(X.valueText(k.v))}</b>${k.words ? `<p>${md(k.words)}</p>` : `<p class="text-muted">Typed in</p>`}</div>`).join("")}</div></section>` : ""}
     ${C.length ? `<section class="ax-card"><div class="flex flex-wrap items-end justify-between gap-2"><div><h3>Every column, in one line<span class="fade">.</span></h3><p class="ax-sub">Open the Columns tab for the full detail on each one.</p></div></div>
       <div class="ax-colist">${C.map((k) => `<button data-col="${k.c}"><span class="ax-L">${k.L}</span><span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><b>${esc(k.name)}</b>${chip(k.type)}</span><small>${md(k.say)}</small></span><i class="fa-solid fa-chevron-right"></i></button>`).join("")}</div></section>` : ""}
-    <section class="ax-card ax-askcta"><div class="min-w-0 flex-1"><h3>Still not sure what something means?</h3><p class="ax-sub">Ask Tally AI. It has read the whole file.</p></div>
+    <section class="ax-card ax-askcta"><div class="min-w-0 flex-1"><h3>Still not sure what something means?</h3><p class="ax-sub">Ask Deckly AI. It has read the whole file.</p></div>
       <div class="flex flex-wrap gap-2">${["Explain this sheet like I'm new to Excel", "What mistakes should I fix?", "What do these numbers say about my business?"].map((q) => `<button class="ax-sugg" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div></section>`;
   $("vExplain").querySelectorAll("[data-col]").forEach((b) => (b.onclick = () => { view = "cols"; drawViews(); document.getElementById("col-" + b.dataset.col)?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
 }
@@ -235,12 +236,12 @@ function drawData(P) {
   if ($("dmore")) $("dmore").onclick = () => { dataLimit += 500; drawData(P); };
 }
 
-// ---------- Ask Tally AI ----------
+// ---------- Ask Deckly AI ----------
 let askMsgs = [];
 function drawAsk() {
   $("askFile").textContent = fname;
   $("askMsgs").innerHTML = askMsgs.length ? askMsgs.map((m) => `<div class="ax-m ${m.role === "user" ? "me" : "ai"}">${m.role === "user" ? esc(m.content) : mdFull(m.content)}</div>`).join("")
-    : `<div class="ax-ask0"><b>Ask anything about ${esc(fname)}</b><span>Tally AI has read every sheet, column and formula.</span>${["Explain this sheet like I'm new to Excel", "How is the total worked out?", "What mistakes should I fix?", "Summarise the numbers in 3 points"].map((q) => `<button class="ax-sugg" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+    : `<div class="ax-ask0"><b>Ask anything about ${esc(fname)}</b><span>Deckly AI has read every sheet, column and formula.</span>${["Explain this sheet like I'm new to Excel", "How is the total worked out?", "What mistakes should I fix?", "Summarise the numbers in 3 points"].map((q) => `<button class="ax-sugg" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
   $("askMsgs").scrollTop = $("askMsgs").scrollHeight;
 }
 const mdFull = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^#{1,4}\s*(.+)$/gm, "<b>$1</b>").replace(/^\s*[-*•]\s+(.+)$/gm, "<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m}</ul>`).replace(/\n{2,}/g, "<br><br>").replace(/\n/g, "<br>");
@@ -259,7 +260,7 @@ async function send(q) {
     const sheetNote = `The user is looking at the ${JSON.stringify(PROF[cur].name)} sheet right now. Explain spreadsheets in plain, friendly words for someone who may be new to Excel. Refer to columns by their heading and letter, and rows by number. Use ONLY the file details below for questions about the file.\n\n`;
     const r = await api.a("ai:chat", { messages: askMsgs.slice(-8).map(({ role, content }) => ({ role, content })), context: sheetNote + aiText });
     askMsgs.push({ role: "assistant", content: r.text });
-  } catch (e) { askMsgs.push({ role: "assistant", content: e.message || "Tally AI couldn't answer right now." }); }
+  } catch (e) { askMsgs.push({ role: "assistant", content: e.message || "Deckly AI couldn't answer right now." }); }
   asking = false; drawAsk();
 }
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("askWrap").hidden) closeAsk(); });
@@ -352,4 +353,4 @@ function analyse() {
 }
 
 })();
-</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>
+</script><script src="../js/app2.js?v=1796744139000"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><link rel="stylesheet" href="../css/sheets-v9.css?v=9.1796754291"><script src="../js/deckly.js?v=1796741365000"></script></body></html>

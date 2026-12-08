@@ -19,9 +19,9 @@ window.SheetEditor = async function (sheetId) {
   $("title").value = doc.title; document.title = doc.title;
 
   // ---------- render ----------
-  const W = (c) => widths[c] || (c === 0 ? 150 : 120);
+  const W = (c) => widths[c] || (c === 0 ? 180 : 140);
   function render() {
-    let h = `<colgroup><col style="width:46px">`;
+    let h = `<colgroup><col style="width:52px">`;
     for (let c = 0; c < cols; c++) h += `<col data-col="${c}" style="width:${W(c)}px">`;
     h += `</colgroup><thead><tr><th></th>`;
     for (let c = 0; c < cols; c++) h += `<th data-hc="${c}" style="position:sticky">${S.colName(c)}<span class="rz" data-rz="${c}"></span></th>`;

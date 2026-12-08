@@ -1,5 +1,5 @@
-/* Tally AI start screen, after the reference: faint rings with floating app icons, a big greeting,
-   the question box, and three stacked cards of things Tally AI noticed. The chat itself is unchanged. */
+/* Deckly AI start screen, after the reference: faint rings with floating app icons, a big greeting,
+   the question box, and three stacked cards of things Deckly AI noticed. The chat itself is unchanged. */
 (() => {
   "use strict";
   const ai = document.querySelector(".tl-ai"); if (!ai) return;
@@ -25,7 +25,7 @@
     const top = document.createElement("div"); top.id = "ai2Top"; top.className = "ai2-top";
     top.innerHTML = `<span><i class="fa-solid fa-circle-check"></i>Answers from your records are free</span><span class="dot"></span><span><i class="fa-solid fa-lock"></i>Private to your workspace</span>`;
     hero.prepend(top);
-    const sub = $("heroSub"); if (sub) sub.textContent = "Ask about your money, customers, stock or docs. Tally AI reads your whole workspace and answers in plain words.";
+    const sub = $("heroSub"); if (sub) sub.textContent = "Ask about your money, customers, stock or docs. Deckly AI reads your whole workspace and answers in plain words.";
   }
 
   /* three stacked cards under the question box */
@@ -34,7 +34,7 @@
   stack.innerHTML = `<div class="ai2-glow"></div>` + [0, 1, 2].map((i) => `<button type="button" class="ai2-card c${i}" data-i="${i}"><span class="ai2-tag">${["Customers","This month","Today"][i]}</span><span class="ai2-av sk"></span><span class="ai2-tx"><b class="sk"></b><small class="sk"></small></span><span class="ai2-go"><i class="fa-solid fa-arrow-right"></i></span></button>`).join("");
   if (composer) composer.after(stack);
   const reads = document.createElement("div"); reads.className = "ai2-reads"; reads.id = "ai2Reads";
-  reads.innerHTML = `<small>Tally AI reads everything in your workspace</small><div>${[["fa-book", "Ledger"], ["fa-users", "Customers"], ["fa-tag", "Products"], ["fa-file-invoice", "Invoices"], ["fa-list-check", "Tasks"], ["fa-file-lines", "Docs"], ["fa-receipt", "Receipts"]].map(([i, t]) => `<span><i class="fa-solid ${i}"></i>${t}</span>`).join("")}</div>`;
+  reads.innerHTML = `<small>Deckly AI reads everything in your workspace</small><div>${[["fa-book", "Ledger"], ["fa-users", "Customers"], ["fa-tag", "Products"], ["fa-file-invoice", "Invoices"], ["fa-list-check", "Tasks"], ["fa-file-lines", "Docs"], ["fa-receipt", "Receipts"]].map(([i, t]) => `<span><i class="fa-solid ${i}"></i>${t}</span>`).join("")}</div>`;
   stack.after(reads);
 
   /* quick prompt chips under the question box */
@@ -44,6 +44,20 @@
   if (composer) composer.after(chipRow);
   chipRow.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { const t = $("q"); if (!t) return; t.value = b.dataset.q; t.dispatchEvent(new Event("input", { bubbles: true })); if (composer.requestSubmit) composer.requestSubmit(); else $("send").click(); } });
 
+
+  /* Perplexity-style: tabs live inside the question box, two big info cards underneath */
+  (() => {
+    const tabs = $("tabs"), comp = $("composer"); if (!tabs || !comp || tabs.dataset.moved) return;
+    const row = comp.querySelector(".flex.items-center.gap-1\\.5.mt-2"); const plus = $("scopeBtn");
+    if (row && plus) { tabs.dataset.moved = "1"; tabs.classList.add("dk-tabs-in"); plus.parentElement.after(tabs); }
+    const qq = $("q"); if (qq) qq.placeholder = "Ask anything…"; const sk = $("skillBtn"); if (sk && sk.parentElement) sk.parentElement.style.display = "none";
+    if (!$("dkCards")) {
+      const c = document.createElement("div"); c.id = "dkCards"; c.className = "dk-cards";
+      c.innerHTML = `<button type="button" data-a="ask"><b><i class="fa-solid fa-magnifying-glass"></i>Ask anything</b><small>Get fast, accurate answers from your own records: money, customers, stock and docs.</small></button><button type="button" data-a="skills"><b><i class="fa-solid fa-bolt"></i>Get work done with Skills<em>NEW</em></b><small>Run ready-made jobs on your workspace: reminders, summaries and scans.</small></button>`;
+      (stack || comp).after(c);
+      c.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.a === "ask") { const q = $("q"); q && q.focus(); } else { const t = tabs.querySelector('[data-tab="skills"]'); t && t.click(); } });
+    }
+  })();
   let PROMPTS = ["Who owes me money?", "How did I do this month?", "Plan my day"];
   const ask = (q) => { const t = $("q"); if (!t) return; t.value = q; t.dispatchEvent(new Event("input", { bubbles: true })); if (composer.requestSubmit) composer.requestSubmit(); else $("send").click(); };
   stack.addEventListener("click", (e) => { const b = e.target.closest(".ai2-card"); if (b) ask(PROMPTS[+b.dataset.i]); });

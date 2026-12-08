@@ -10,45 +10,50 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
-<link rel="stylesheet" href="../css/app.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/motion.css?v=9.1796717299">
+<link rel="stylesheet" href="../css/app.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/motion.css?v=9.1796737613">
 <script src="/vendor/convex/browser.bundle.js"></script>
-<script src="../js/config.js?v=9.1796717299"></script>
-<script src="../js/core.js?v=9.1796717299"></script>
-<script src="../js/motion.js?v=9.1796717299"></script>
-<script src="../js/kit.js?v=9.1796717299"></script><script src="../js/modules.js?v=9.1796717299"></script><script src="../js/docs.js?v=9.1796717299"></script>
-<script>(function(){try{var p=localStorage.getItem("tl_theme")||"light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
-<link rel="stylesheet" href="../css/dark.css?v=9.1796717299">
-<link rel="stylesheet" href="../css/tw.css?v=9.1796717299"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/deckly.css?v=1796583601109"></head>
+<script src="../js/config.js?v=9.1796737613"></script>
+<script src="../js/core.js?v=1796741365000"></script>
+<script src="../js/motion.js?v=9.1796737613"></script>
+<script src="../js/kit.js?v=9.1796737613"></script><script src="../js/modules.js?v=1796751241"></script><script src="../js/docs.js?v=9.1796737613"></script>
+<script>(function(){try{var p="light",t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(/[/](app|admin)[/]/.test(location.pathname)&&t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})()</script>
+<link rel="stylesheet" href="../css/dark.css?v=9.1796737613">
+<link rel="stylesheet" href="../css/tw.css?v=9.1796737613"><link rel="stylesheet" href="../css/fun.css?v=1793642822"><link rel="stylesheet" href="../css/app2.css?v=1793642822"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deckly"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script src="/js/offline.js"></script><script src="/js/pwa.js" defer></script><link rel="stylesheet" href="../css/docs-v8.css?v=9.1796737613"><link rel="stylesheet" href="../css/deckly.css?v=1796748350000"></head>
 <body>
 <main id="bz-main" hidden>
 
-<div class="flex flex-wrap items-center justify-between gap-3">
-  <h2 class="text-[1.35rem] font-extrabold tracking-tight">All docs</h2>
-  <div class="flex gap-2">
-    <label class="bz-btn bz-btn-ghost cursor-pointer"><i class="fa-solid fa-file-import"></i>Import<input type="file" id="imp" accept=".md,.txt,.markdown,text/plain,text/markdown" multiple class="sr-only"></label>
-    <div class="relative"><button id="newdoc" class="bz-btn bz-btn-dark"><i class="fa-solid fa-plus"></i>New doc<i class="fa-solid fa-chevron-down text-[10px] ml-1 opacity-70"></i></button>
+<div class="dk-head">
+  <h2>All docs <span id="cnt">0</span></h2>
+  <div class="flex gap-2 flex-wrap">
+    <label class="dk-btn cursor-pointer"><i class="fa-solid fa-file-import"></i>Import<input type="file" id="imp" accept=".md,.txt,.markdown,text/plain,text/markdown" multiple class="sr-only"></label>
+    <div class="relative"><button id="newdoc" class="dk-btn pri"><i class="fa-solid fa-plus"></i>New doc<i class="fa-solid fa-chevron-down text-[10px] opacity-80"></i></button>
       <div id="newpop" class="hidden absolute right-0 mt-2 w-64 bz-menu z-30"><a href="doc.html?new=1"><span class="ic bg-paper"><i class="fa-regular fa-file"></i></span>Blank doc</a><div class="h-px bg-line my-1"></div><div id="tplmenu"></div></div></div>
   </div>
 </div>
 
-<form id="ai" class="tl-aibox mt-6 mx-auto">
-  <textarea id="aiq" rows="2" placeholder="Describe what you want to create… e.g. “A proposal for a wedding outfit order of 6 aso-ebi”" aria-label="Describe a doc to create"></textarea>
-  <div class="flex items-center justify-between gap-2">
-    <div class="relative"><button type="button" id="aiplus" class="tl-aib" title="Start from a template" aria-label="Templates"><i class="fa-solid fa-plus"></i></button></div>
-    <div class="flex items-center gap-2"><button type="button" id="mic" class="tl-aib" title="Speak" aria-label="Speak"><i class="fa-solid fa-microphone"></i></button><button id="aigo" class="tl-aisend" aria-label="Create doc" data-busy="Writing…"><i class="fa-solid fa-arrow-up"></i></button></div>
+<form id="ai" class="dk-ai">
+  <div class="dk-ai-box">
+    <span class="dk-ai-ic"><img src="../img/deckly-mark.svg" alt="" width="26" height="26"></span>
+    <textarea id="aiq" rows="1" placeholder="Describe the doc you want…" aria-label="Describe a doc to create"></textarea>
+    <button type="button" id="aiplus" class="dk-ib" title="Start from a template" aria-label="Templates"><i class="fa-solid fa-table-cells-large"></i></button>
+    <button type="button" id="mic" class="dk-ib" title="Speak" aria-label="Speak"><i class="fa-solid fa-microphone"></i></button>
+    <button id="aigo" class="dk-send" aria-label="Create doc" data-busy="Writing…"><i class="fa-solid fa-arrow-up"></i></button>
   </div>
+  <div class="dk-chips"><span>Try:</span><button type="button" data-p="A proposal for a wedding outfit order of 6 aso-ebi">Client proposal</button><button type="button" data-p="Meeting notes template with agenda, decisions and action items">Meeting notes</button><button type="button" data-p="A weekly plan with top 3 priorities and a checklist">Weekly plan</button><button type="button" data-p="An invoice follow-up message for a customer who has not paid">Payment reminder</button></div>
 </form>
 
-<div id="tpls" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5 max-w-[1000px] mx-auto"></div>
+<div class="dk-sec"><h3>Start from a template</h3></div>
+<div id="tpls" class="dk-tpls"></div>
 
-<div class="flex flex-wrap items-center gap-2 mt-8">
-  <div class="relative"><button id="fbtn" class="tl-fb"><i class="fa-solid fa-filter"></i>Folder: <b id="flabel">All</b></button><div id="fpop" class="hidden absolute left-0 mt-2 w-56 bz-menu z-30"></div></div>
-  <button id="sbtn" class="tl-fb"><i class="fa-solid fa-arrow-down-wide-short"></i>Sort: <b id="slabel">Last updated</b></button>
-  <span class="w-px h-5 bg-line mx-1"></span><div id="ftags" class="flex flex-wrap gap-1.5"></div>
-  <div class="ml-auto relative"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted"></i><input id="q" class="bz-input !pl-8 !py-2 sm:!w-60 !text-sm" placeholder="Search docs" aria-label="Search docs"></div>
+<div class="dk-sec"><h3>Your docs</h3></div>
+<div class="dk-bar">
+  <div class="relative"><button id="fbtn" class="dk-pill"><i class="fa-solid fa-filter"></i>Folder: <b id="flabel">All</b></button><div id="fpop" class="hidden absolute left-0 mt-2 w-56 bz-menu z-30"></div></div>
+  <button id="sbtn" class="dk-pill"><i class="fa-solid fa-arrow-down-wide-short"></i>Sort: <b id="slabel">Last updated</b></button>
+  <div id="ftags" class="flex flex-wrap gap-1.5"></div>
+  <div class="dk-search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Search docs" aria-label="Search docs"></div>
 </div>
-<div id="list" class="mt-3"></div>
+<div id="list"></div>
 </main>
 <script>
 (async () => {
@@ -58,10 +63,13 @@ const { api, money, moneyShort, date, esc, toast, modal, busy, formData, param, 
 const $ = (id) => document.getElementById(id), T = window.TDocs;
 let rows = [], folder = "", sort = "updated";
 const SORTS = [["updated", "Last updated"], ["created", "Date created"], ["name", "Name"]];
-$("tpls").innerHTML = T.TEMPLATES.map((t) => `<a href="doc.html?new=1&t=${t.k}" class="tl-tpl"><span class="w-9 h-9 rounded-xl bg-paper grid place-items-center text-sm"><i class="fa-solid ${t.icon}"></i></span><span class="min-w-0"><b class="block text-[13.5px] truncate">${t.t}</b><span class="block text-xs text-muted truncate">${t.d}</span></span></a>`).join("");
+const hs = (t) => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const CROPS = [[220, 30, 72], [300, 15, 7], [260, 78, 83], [260, 80, 19], [260, 1, 29], [260, 85, 51], [300, 28, 36], [260, 46, 4], [260, 100, 12], [220, 4, 90], [300, 57, 75], [220, 99, 63]];
+const cover = (k) => { const [z, x, y] = CROPS[hs(k) % CROPS.length]; return `background-image:url(../img/pattern-files.jpg);background-size:${z}%;background-position:${x}% ${y}%`; };
+$("tpls").innerHTML = T.TEMPLATES.map((t) => `<a href="doc.html?new=1&t=${t.k}" class="dk-tpl"><div class="th" style="${cover(t.k)}"></div><span class="ic"><i class="fa-solid ${t.icon}"></i></span><div class="bd"><b>${t.t}</b><small>${t.d}</small></div></a>`).join("");
 $("tplmenu").innerHTML = T.TEMPLATES.map((t) => `<a href="doc.html?new=1&t=${t.k}"><span class="ic bg-paper"><i class="fa-solid ${t.icon}"></i></span>${t.t}</a>`).join("");
-$("newdoc").onclick = (e) => { e.stopPropagation(); $("newpop").classList.toggle("hidden"); };
-$("aiplus").onclick = (e) => { e.stopPropagation(); $("newpop").classList.toggle("hidden"); $("newdoc").scrollIntoView({ block: "nearest" }); };
+$("newdoc").onclick = (e) => { e.stopPropagation(); const n = $("newpop"); n.style.cssText = ""; n.classList.toggle("hidden"); };
+$("aiplus").onclick = (e) => { e.stopPropagation(); const n = $("newpop"), open = !n.classList.contains("hidden") && n.style.position === "fixed"; if (open) return n.classList.add("hidden"); n.classList.remove("hidden"); const r = e.currentTarget.getBoundingClientRect(), w = 256; n.style.cssText = `position:fixed;z-index:9999;width:${w}px;top:${r.bottom + 8}px;left:${Math.max(8, Math.min(innerWidth - w - 8, r.right - w))}px;right:auto;max-height:60vh;overflow:auto`; };
 document.addEventListener("click", (e) => { if (!e.target.closest("#newpop,#fpop")) { $("newpop").classList.add("hidden"); $("fpop").classList.add("hidden"); } });
 $("aiq").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ai").requestSubmit(); } });
 // voice input where the browser supports it
@@ -90,18 +98,18 @@ $("q").oninput = render;
 function render() {
   const s = $("q").value.toLowerCase();
   const fs = [...new Set(rows.map((r) => r.data?.folder).filter(Boolean))];
-  $("ftags").innerHTML = fs.slice(0, 8).map((f) => `<button data-tag="${esc(f)}" class="tl-tag ${f === folder ? "on" : ""}">${esc(f)}</button>`).join("");
+  $("ftags").innerHTML = fs.slice(0, 8).map((f) => `<button data-tag="${esc(f)}" class="dk-pill ${f === folder ? "on" : ""}">${esc(f)}</button>`).join("");
   $("ftags").querySelectorAll("[data-tag]").forEach((b) => (b.onclick = () => { folder = folder === b.dataset.tag ? "" : b.dataset.tag; $("flabel").textContent = folder || "All"; render(); }));
   let list = rows.filter((r) => (!folder || r.data?.folder === folder) && (!s || (r.title + " " + (r.data?.body || "")).toLowerCase().includes(s)));
   list.sort((a, b) => (!!b.data?.pinned - !!a.data?.pinned) || (sort === "name" ? a.title.localeCompare(b.title) : sort === "created" ? b.createdAt - a.createdAt : (b.updatedAt || 0) - (a.updatedAt || 0)));
-  $("list").innerHTML = !rows.length ? `<div class="tl-table p-10 text-center"><span class="w-14 h-14 mx-auto rounded-2xl bg-blue-soft text-blue grid place-items-center text-xl"><i class="fa-solid fa-file-lines"></i></span><p class="font-extrabold mt-4">No docs yet</p><p class="text-sm text-muted mt-1">Describe one above, pick a template, or start blank.</p><a href="doc.html?new=1" class="bz-btn bz-btn-primary mt-4">New doc</a></div>`
-    : `<div class="tl-table"><table><thead><tr><th class="tl-tname">Name</th><th>Folder</th><th>Words</th><th>Date updated</th><th>Created</th><th class="tl-tact"></th></tr></thead><tbody>${list.map((r) => `<tr data-id="${r._id}">
-      <td class="tl-tname"><span class="flex items-center gap-3"><i class="fa-solid fa-file-lines text-blue"></i><b class="truncate">${esc(r.title)}</b>${r.data?.pinned ? '<i class="fa-solid fa-thumbtack text-yellow-deep text-xs"></i>' : ""}</span></td>
-      <td>${r.data?.folder ? `<span class="inline-flex items-center gap-1.5"><i class="fa-regular fa-folder text-muted"></i>${esc(r.data.folder)}</span>` : '<span class="text-[#C4C6CD]">—</span>'}</td>
-      <td class="text-muted">${T.words(r.data?.body)}</td><td>${date(r.updatedAt || r.createdAt)}</td><td class="text-muted">${date(r.createdAt)}</td>
-      <td class="tl-tact"><button class="bz-icbtn !w-8 !h-8" data-pin title="${r.data?.pinned ? "Unpin" : "Pin"}" aria-label="Pin"><i class="fa-solid fa-thumbtack"></i></button><button class="bz-icbtn !w-8 !h-8 hover:!text-danger" data-del title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("") || `<tr><td colspan="6" class="text-center text-muted py-8">No docs match.</td></tr>`}</tbody></table></div>`;
+  $("cnt").textContent = rows.length;
+  const card = (r) => `<div class="dk-doc" data-id="${r._id}"><div class="th" style="${cover(r._id)}"><span class="ti"><i class="fa-solid fa-file-lines"></i></span><button class="pin del" data-del title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button><button class="pin ${r.data?.pinned ? "on" : ""}" data-pin title="${r.data?.pinned ? "Unpin" : "Pin"}" aria-label="Pin"><i class="fa-solid fa-thumbtack"></i></button></div>
+    <div class="bd"><div class="dk-nm">${esc(r.title)}</div><div class="dk-sn">${esc((r.data?.body || "").replace(/\s+/g, " ").trim().slice(0, 140)) || "Empty doc"}</div>
+    <div class="dk-ft">${r.data?.folder ? `<span class="dk-chip"><i class="fa-regular fa-folder"></i>${esc(r.data.folder)}</span>` : `<span>${T.words(r.data?.body)} words</span>`}<span>${date(r.updatedAt || r.createdAt)}</span></div></div></div>`;
+  $("list").innerHTML = !rows.length ? `<div class="dk-empty"><p class="font-extrabold text-lg">No docs yet</p><p class="text-sm text-muted mt-1">Describe one above, pick a template, or start blank.</p><a href="doc.html?new=1" class="dk-btn pri mt-4">New doc</a></div>`
+    : `<div class="dk-grid">${list.map(card).join("")}<a href="doc.html?new=1" class="dk-new"><i class="fa-solid fa-plus"></i>New doc</a></div>${list.length ? "" : '<p class="text-center text-muted py-8">No docs match.</p>'}`;
 }
-$("list").onclick = async (e) => { const tr = e.target.closest("tr[data-id]"); if (!tr) return; const r = rows.find((x) => x._id === tr.dataset.id);
+$("list").onclick = async (e) => { const tr = e.target.closest(".dk-doc[data-id]"); if (!tr) return; const r = rows.find((x) => x._id === tr.dataset.id);
   if (e.target.closest("[data-pin]")) { await api.m("records:patchData", { id: r._id, data: { pinned: !r.data?.pinned } }); return load(); }
   if (e.target.closest("[data-del]")) { if (await BZ.confirm(`Delete “${r.title}”?`)) { await api.m("records:remove", { id: r._id }); toast("Doc deleted"); load(); } return; }
   location.href = "doc.html?id=" + r._id; };
@@ -109,4 +117,4 @@ async function load() { rows = await api.q("records:list", { module: "notes" });
 window.BZ_RELOAD = load; load();
 
 })();
-</script><script src="../js/app2.js?v=1793642822"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796583601109"></script></body></html>
+</script><script>(function(){const q=document.getElementById("aiq");if(!q)return;const fit=()=>{q.style.height="auto";q.style.height=Math.min(q.scrollHeight,140)+"px"};q.addEventListener("input",fit);document.querySelectorAll(".dk-chips [data-p]").forEach(b=>b.onclick=()=>{q.value=b.dataset.p;fit();q.focus()})})();</script><script src="../js/app2.js?v=1796744139000"></script><script src="../js/fun.js?v=1793642822"></script><script src="../js/welcome.js?v=1793642822"></script><script src="../js/deckly.js?v=1796741365000"></script></body></html>

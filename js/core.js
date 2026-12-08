@@ -326,7 +326,7 @@
       { k: "files", label: "Files", icon: "fa-folder-open", title: "Files", items: [["files", "My files", "fa-folder-open", "files.html"]] },
       { k: "sheets", label: "Sheets", icon: "fa-table-cells", title: "Spreadsheets", items: [["sheets", "All spreadsheets", "fa-table-cells", "sheets.html"], ["analyze", "Analyse Excel", "fa-magnifying-glass-chart", "analyze.html"]] },
       { k: "team", label: "Team", icon: "fa-people-group", title: "Team & meet", items: [["team", "Teams", "fa-people-group", "team.html"], ["meet", "Meet", "fa-video", "meet.html"]] },
-      { k: "ai", label: "AI", icon: "fa-wand-magic-sparkles", title: "Tally AI", items: [["ai", "Ask Tally AI", "fa-wand-magic-sparkles", "ai.html"], ["ai-skills", "Skills", "fa-bolt", "ai.html?tab=skills"], ["ai-scan", "Workspace scan", "fa-wave-square", "ai.html?tab=scan"]], dyn: "ai" },
+      { k: "ai", label: "AI", icon: "fa-wand-magic-sparkles", title: "Deckly AI", items: [["ai", "Ask Deckly AI", "fa-wand-magic-sparkles", "ai.html"], ["ai-skills", "Skills", "fa-bolt", "ai.html?tab=skills"], ["ai-scan", "Workspace scan", "fa-wave-square", "ai.html?tab=scan"]], dyn: "ai" },
       { k: "games", label: "Games", icon: "fa-gamepad", title: "Games", items: [["games", "All games", "fa-gamepad", "games.html"], ["g-chess", "Chess", "fa-chess-knight", "game.html?g=chess#chess"], ["games-board", "Board games", "fa-chess-board", "games.html?c=board#board"], ["games-puzzle", "Puzzles", "fa-puzzle-piece", "games.html?c=puzzle#puzzle"], ["games-arcade", "Arcade", "fa-rocket", "games.html?c=arcade#arcade"], ["games-brain", "Brain & word", "fa-brain", "games.html?c=brain#brain"], ["games-cards", "Cards", "fa-heart", "games.html?c=cards#cards"]] },
       { k: "more", label: "More", icon: "fa-grip", title: "More", items: [["tools", "Business tools", "fa-calculator", "tools.html"], ...(isDev ? [["devtools", "Developer tools", "fa-terminal", "devtools.html"]] : []), ["links", "Quick links", "fa-link", "links.html"], ["qr", "QR codes", "fa-qrcode", "qr.html"], ["pdf-tools", "PDF tools", "fa-file-pdf", "pdf-tools.html"],
         ["sections", "All sections", "fa-grip", "sections.html"], ["profile", "Profile", "fa-user", "profile.html"], ["privacy", "Lock & privacy", "fa-lock", "privacy.html"], ["staff", "Staff", "fa-user-group", "staff.html"], ...((me.staffOf || []).length || me.staffInvites ? [["counter", "Shop counter", "fa-cash-register", (me.staffOf || []).length === 1 ? "counter.html?s=" + me.staffOf[0] : "counter.html"]] : []), ["activity", "Activity history", "fa-clock-rotate-left", "activity.html"], ["trash", "Recycle bin", "fa-trash-can", "trash.html"], ["billing", "Plan & billing", "fa-credit-card", "billing.html"], ["help", "Help", "fa-circle-question", "help.html"], ...(me.role === "admin" ? [["admin", "Admin panel", "fa-shield-halved", "../admin/index.html"]] : [])] },
@@ -423,7 +423,7 @@
   };
   function introFor(key, label, desc) {
     if (INTROS[key]) return INTROS[key];
-    return { h: `${label}, sorted.`, p: desc || `Keep every ${label.toLowerCase()} in one place, track progress and share with customers.`, go: [["fa-plus", "Add new", "#add"], ["fa-wand-magic-sparkles", "Ask Tally AI", "ai.html"]],
+    return { h: `${label}, sorted.`, p: desc || `Keep every ${label.toLowerCase()} in one place, track progress and share with customers.`, go: [["fa-plus", "Add new", "#add"], ["fa-wand-magic-sparkles", "Ask Deckly AI", "ai.html"]],
       cards: [["board", "Track every job", "See what's new, in progress and done at a glance."], ["cal", "Never miss a date", "Due dates and reminders land on your calendar."], ["share", "Share with customers", "Send a neat link or PDF on WhatsApp."], ["chart", "See the numbers", "Totals and trends update as you work."]] };
   }
   function fxIntro(main, key, label, desc) {
@@ -817,7 +817,7 @@
     customers: ["Your people", "Save them once; pick them on sales, invoices and bookings.", [["Who owes me?", "fa-wand-magic-sparkles", "ai.html?skill=owed"], ["New invoice", "fa-file-invoice", "m.html?k=invoices"]]],
     products: ["Products & prices", "Add a cost price to see profit per sale.", [["Price list maker", "fa-list", "tools.html"], ["Markup calculator", "fa-calculator", "tools.html"]]],
     docs: ["Docs", "Write plans, notes and proposals. Pin the ones you use most.", [["Draft a doc with AI", "fa-wand-magic-sparkles", "ai.html?skill=doc"], ["Meeting notes template", "fa-people-group", "doc.html?new=1&t=meeting"]]],
-    doc: ["Writing tips", "Type / for blocks: headings, checklists, quotes and dividers. It saves as you type.", [["All docs", "fa-file-lines", "docs.html"], ["Ask Tally AI", "fa-wand-magic-sparkles", "ai.html"]]],
+    doc: ["Writing tips", "Type / for blocks: headings, checklists, quotes and dividers. It saves as you type.", [["All docs", "fa-file-lines", "docs.html"], ["Ask Deckly AI", "fa-wand-magic-sparkles", "ai.html"]]],
     sheets: ["Spreadsheets", "Start from a template or import Excel. Formulas like =SUM work.", [["Analyse an Excel file", "fa-magnifying-glass-chart", "analyze.html"], ["Blank spreadsheet", "fa-plus", "sheets.html?new=1"]]],
     sheet: ["Spreadsheet tips", "Double-click a cell to edit. Click other cells while typing a formula to add them.", [["All spreadsheets", "fa-table-cells", "sheets.html"]]],
     files: ["Files", "Drag files or whole folders in. Projects keep their own folders.", [["Projects", "fa-diagram-project", "m.html?k=projects"]]],
@@ -1074,8 +1074,8 @@
   });
 
   // ---------- light / dark ----------
-  function themeOf(pref) { return pref === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pref === "dark" ? "dark" : "light"; }
-  function getThemePref() { try { return localStorage.getItem("tl_theme") || "light"; } catch { return "light"; } }
+  function themeOf(pref) { return "light"; }
+  function getThemePref() { return "light"; }
   function setTheme(pref) {
     try { localStorage.setItem("tl_theme", pref); } catch {}
     const t = themeOf(pref); document.documentElement.dataset.theme = t;

@@ -676,6 +676,7 @@ window.Mods = (function () {
   const aIcon = (a, r) => { const i = typeof a.icon === "function" ? a.icon(r) : a.icon; return i.startsWith("fa-brands") ? i : "fa-solid " + i; };
 
   function card(k, r, board) {
+    if (k === "goals" && window.ModsDash && ModsDash.goalCard) return ModsDash.goalCard(r, { esc, money, date });
     const cfg = M[k], st = statusOf(cfg, r.status || cfg.def), img = r.imageUrls?.[0];
     const red = (cfg.overdue && cfg.overdue(r)) || (cfg.low && cfg.low(r));
     const keys = actKeys(cfg, r), first = keys[0], rest = keys.slice(1, 4);
@@ -765,7 +766,7 @@ window.Mods = (function () {
     let view = VIEWS.includes(pv) ? pv : (localStorage.getItem("bz_view_" + k) || VIEWS[0]); if (!VIEWS.includes(view)) view = VIEWS[0];
     root.innerHTML = `<div class="tl-ph flex flex-wrap items-end justify-between gap-4"><div class="flex items-center gap-3.5"><span class="w-12 h-12 shrink-0 rounded-full bg-ink text-yellow grid place-items-center text-[17px] shadow-[0_10px_20px_-10px_rgba(21,23,31,.6)]"><i class="fa-solid ${cfg.icon}"></i></span><div><h2 class="text-2xl font-extrabold tracking-tight">${cfg.label}</h2><p class="text-muted max-w-xl">${cfg.desc}</p></div></div>
       <div class="flex gap-2">${cfg.public ? `<button id="pub" class="bz-btn bz-btn-ghost"><i class="fa-solid fa-share-nodes"></i><span class="hidden sm:inline">${cfg.public.label}</span></button>` : ""}<button id="add" class="bz-btn bz-btn-primary"><i class="fa-solid fa-plus"></i>New ${cfg.singular}</button></div></div>
-      <div id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5"></div>
+      <div id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5"></div><div id="dash"></div>
       <div class="flex flex-wrap items-center gap-2 mt-5 pb-3 border-b border-[#ECEDF1]"><div class="tl-views" id="views">${VIEWS.map((v) => `<button data-v="${v}" class="${v === view ? "on" : ""}"><i class="fa-solid ${{ list: "fa-list", board: "fa-table-columns", calendar: "fa-calendar", cards: "fa-grip" }[v]}"></i>${{ list: "List", board: "Board", calendar: "Calendar", cards: "Cards" }[v]}</button>`).join("")}</div>
         ${cfg.statuses ? `<select id="fst" class="bz-input !w-auto" aria-label="Filter by status"><option value="">All statuses</option>${cfg.statuses.map((s) => `<option value="${s.k}">${s.label}</option>`).join("")}</select>` : ""}
         <input id="q" class="bz-input sm:!w-64 sm:ml-auto" placeholder="Search" aria-label="Search"></div>
@@ -826,7 +827,8 @@ window.Mods = (function () {
           ${shut ? "" : `<div class="tl-table"><table><thead>${head}</thead><tbody>${g.map(row).join("")}${addRow(s.k)}</tbody></table></div>`}</div>`; }).join("");
     }
     function render() {
-      stats(); const list = filtered(), B = $("body");
+      stats(); try { window.ModsDash && ModsDash.render({ cfg, k, rows, root: $("dash"), esc, money, moneyShort, date, open: (r) => openView(k, r, load) }); } catch (e) { console.error(e); } const list = filtered(), B = $("body");
+      if (!rows.length && window.ModsDash) { B.innerHTML = ""; return; }
       if (!rows.length) { B.innerHTML = `<div class="bz-card">${BZ.empty(cfg.icon, `No ${cfg.label.toLowerCase()} yet`, cfg.desc, `<button class="bz-btn bz-btn-primary" onclick="document.getElementById('add').click()">New ${cfg.singular}</button>`)}</div>`; return; }
       if (view === "board" && cfg.statuses) { B.innerHTML = `<div class="grid gap-4 md:grid-cols-2 ${cfg.statuses.length >= 4 ? "2xl:grid-cols-4" : "xl:grid-cols-3"}">${cfg.statuses.map((s) => { const col = list.filter((r) => (r.status || cfg.def || cfg.statuses[0].k) === s.k);
         return `<div><div class="flex items-center gap-2 mb-3"><span class="w-2.5 h-2.5 rounded-full ${s.tone === "blue" ? "bg-blue" : s.tone === "yellow" ? "bg-yellow" : s.tone === "red" ? "bg-danger" : "bg-ink"}"></span><b>${s.label}</b><span class="bz-chip">${col.length}</span></div><div class="space-y-3">${col.map((r) => card(k, r, true)).join("") || '<div class="rounded-2xl border-2 border-dashed border-line p-5 text-center text-sm text-muted">Empty</div>'}</div></div>`; }).join("")}</div>`; }
